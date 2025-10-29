@@ -10,248 +10,367 @@ GoMeta is a modular, extensible code generation framework for Go that automatica
 
 ```
 /Users/kousha/Sites/Local/GoMeta/
-├── GoMeta/                    # Project source code
-│   ├── core/                  # Core runtime, registry, context, and module interface
-│   ├── modules/               # Pipeline modules (parser, generator, builder, etc.)
-│   ├── plugins/               # Dynamic plugin extensions
-│   ├── templates/             # Code generation templates
-│   ├── database/migrations/   # Database migration files
-│   ├── generated/             # Auto-generated code output
-│   ├── bin/                   # Compiled binaries
-│   ├── go.mod                 # Module definition
-│   └── main.go                # Entry point
-└── *.md files                 # Documentation in root directory
+├── GoMeta-HTTP/              # Main Go codebase
+│   ├── core/                 # Core runtime, registry, context, module interface
+│   │   ├── config.go         # Configuration system with validation
+│   │   ├── context.go        # Thread-safe shared context
+│   │   ├── registry.go       # Module registry with DAG-based dependency resolution
+│   │   ├── runtime.go        # Pipeline orchestration
+│   │   ├── eventbus.go       # Pub/sub event system
+│   │   ├── transaction.go    # Transactional context updates
+│   │   ├── logger.go         # Structured logging with slog
+│   │   ├── validators.go     # Custom configuration validators
+│   │   ├── dag.go            # Dependency graph for module ordering
+│   │   └── module.go         # Module interface definition
+│   ├── modules/              # Pipeline modules
+│   │   └── parser/           # AST-based model parser (only implemented module)
+│   ├── app/                  # Model definitions
+│   ├── generated/            # Auto-generated code output
+│   ├── templates/            # Code generation templates
+│   ├── plugins/              # Dynamic plugin extensions
+│   ├── bin/                  # Compiled binaries
+│   ├── go.mod                # Module definition
+│   └── main.go               # Application entry point
+├── tasks/                    # Product owner task definitions
+└── *.md files                # Documentation in root directory
 ```
 
-**Important**: All Go code lives in `GoMeta/` subdirectory. Documentation files (*.md) are in the root directory.
+**Important**: The Go code lives in `GoMeta-HTTP/` subdirectory. Documentation files (*.md) are in the root directory.
 
 ## Build Commands
 
+All commands should be run from the `GoMeta-HTTP/` directory:
+
 ### Build the binary
 ```bash
-cd GoMeta
+cd GoMeta-HTTP
 go build -o bin/gometa .
 ```
 
 ### Run the application
 ```bash
-cd GoMeta
+cd GoMeta-HTTP
 ./bin/gometa
 # or
 go run main.go
 ```
 
-### Run tests
+### Run all tests
 ```bash
-cd GoMeta
+cd GoMeta-HTTP
 go test ./...
+```
+
+### Run tests for specific package
+```bash
+cd GoMeta-HTTP
+go test -v ./core/
+go test -v ./modules/parser/
+```
+
+### Run a single test
+```bash
+cd GoMeta-HTTP
+go test -v -run TestConfigValidation ./core/
+go test -v -run TestRegistryDAG ./core/
+```
+
+### Run benchmarks
+```bash
+cd GoMeta-HTTP
+go test -bench=. ./core/
+go test -bench=BenchmarkEventBus ./core/
+```
+
+### Generate test coverage
+```bash
+cd GoMeta-HTTP
+go test -coverprofile=coverage.out ./...
+go tool cover -html=coverage.out
 ```
 
 ### Format code
 ```bash
-cd GoMeta
-goimports -w .
+cd GoMeta-HTTP
 go fmt ./...
 ```
 
 ### Add dependencies
 ```bash
-cd GoMeta
+cd GoMeta-HTTP
 go get <package>
 go mod tidy
 ```
 
 ## Architecture
 
-### Core Pipeline
+### Core Pipeline Architecture
 
-GoMeta uses a **pipeline-based modular architecture** where code generation flows through sequential stages:
+GoMeta uses a **pipeline-based modular architecture** where code generation flows through sequential stages. The system is built around three core concepts:
 
-1. **Parser** → Reads Go model files, extracts struct definitions, annotations, and tags
-2. **Template Engine** → Loads and prepares templates
-3. **Generator** → Applies templates to metadata to generate code
-4. **Builder** → Compiles generated code into binary artifacts
+1. **Runtime** (`core/runtime.go`) - Orchestrates the complete module lifecycle
+2. **Context** (`core/context.go`) - Thread-safe shared state with event bus and transactions
+3. **Registry** (`core/registry.go`) - DAG-based module dependency resolution
 
-Each stage is a **Module** that implements this interface:
+### Module Interface
+
+All modules implement this interface (`core/module.go:4`):
 
 ```go
 type Module interface {
     Name() string
+    DependsOn() []string  // NEW: Dependency declaration
     Init(ctx *Context) error
     Process(ctx *Context) error
     Shutdown(ctx *Context) error
 }
 ```
 
-### Shared Context
+**Key difference from documented spec**: Modules now declare dependencies via `DependsOn()` instead of being manually ordered. The Registry automatically resolves execution order using a DAG (Directed Acyclic Graph).
 
-All modules communicate through a shared `Context` (`core/context.go`):
-- Thread-safe data storage via `Set()` and `Get()` methods
-- Propagates configuration, logger, and metadata between modules
-- Each module reads/writes data like `models`, `templates`, `plugins`, `output`
+### Context System
 
-### Module Lifecycle
+The Context (`core/context.go:9`) provides:
+- **Thread-safe storage**: `Set()` and `Get()` with mutex protection
+- **EventBus integration**: Pub/sub communication between modules
+- **Transaction support**: Atomic context updates with rollback capability
+- **Logger**: Structured logging with `log/slog`
 
-The `Runtime` (`core/runtime.go`) manages module execution:
-1. Register modules via `runtime.Register(module)`
-2. Initialize all modules in sequence (`Init()`)
-3. Process each module (`Process()`)
-4. Shutdown in reverse order (`Shutdown()`)
-
-### Current Modules
-
-| Module | Location | Status | Purpose |
-|--------|----------|--------|---------|
-| parser | `modules/parser/` | ✓ Implemented | Parse model files and extract metadata |
-| generator | `modules/generator/` | Planned | Generate code from templates |
-| builder | `modules/builder/` | Planned | Compile generated code |
-| template | `modules/template/` | Planned | Template engine and injection |
-| policy | `modules/policy/` | Planned | Authorization rule generation |
-| admin | `modules/admin/` | Planned | Admin UI metadata generation |
-| cli | `modules/cli/` | Planned | CLI command registration |
-
-## Model Definition System
-
-Models are Go structs with special annotations:
-
+Example usage:
 ```go
-// @model: User
-// @table: users
-// @policy: default=owner
-// @http: base=/api/users
-type User struct {
-    ID    uint   `db:"id" gorm:"primaryKey" myfw:"label=ID"`
-    Name  string `db:"name" validate:"required" myfw:"label=Full Name"`
-    Email string `db:"email" validate:"required,email" myfw:"unique"`
+ctx.Set("models", parsedModels)
+models, ok := ctx.Get("models")
+ctx.EventBus.Publish("parser.complete", models)
+```
+
+### Registry and Dependency Resolution
+
+The Registry (`core/registry.go:8`) provides:
+- **DAG-based ordering**: Modules executed in topologically sorted order
+- **Circular dependency detection**: Prevents invalid module graphs
+- **Parallel execution groups**: Identifies modules that can run concurrently
+- **Self-reference validation**: Prevents modules from depending on themselves
+
+Key methods:
+- `Register(module Module)` - Register with dependency validation
+- `GetExecutionOrder()` - Returns modules in dependency-safe order
+- `GetParallelGroups()` - Groups modules by dependency level
+- `Validate()` - Check for circular dependencies
+
+### Event System
+
+The EventBus (`core/eventbus.go`) enables decoupled module communication:
+- **Asynchronous dispatch**: Events processed in separate goroutines
+- **Type-safe subscribers**: Generic subscription with type parameters
+- **Concurrent-safe**: Protected by sync.RWMutex
+- **Logging integration**: All events logged for debugging
+
+Example:
+```go
+// Subscribe
+ctx.EventBus.Subscribe("parser.complete", func(data ModelData) {
+    // Handle event
+})
+
+// Publish
+ctx.EventBus.Publish("parser.complete", modelData)
+```
+
+### Transaction System
+
+The Transaction system (`core/transaction.go`) provides ACID-like guarantees:
+- **Begin()**: Start transaction with isolated snapshot
+- **Commit()**: Apply changes atomically
+- **Rollback()**: Discard changes
+- **Auto-rollback**: Transactions rollback if not committed
+
+Example:
+```go
+tx := ctx.BeginTransaction()
+tx.Set("key1", "value1")
+tx.Set("key2", "value2")
+if err := validate(tx.Data); err != nil {
+    tx.Rollback()
+    return err
+}
+tx.Commit()
+```
+
+## Configuration System
+
+GoMeta uses a comprehensive configuration system with two-phase validation:
+
+### Configuration Files
+
+Configuration is loaded using Viper with support for YAML/JSON/TOML formats. Config files are named `gometa.{env}.yaml` where env is `dev`, `prod`, etc.
+
+Example `gometa.dev.yaml`:
+```yaml
+project:
+  name: "my-project"
+  module: "github.com/user/project"
+  root: "."
+
+paths:
+  models: "./app"
+  generated: "./generated"
+  templates: "./templates"
+  plugins: "./plugins"
+
+logging:
+  level: "info"    # debug, info, warn, error
+  format: "text"   # text, json
+  output: "stdout" # stdout, stderr
+
+plugins:
+  enabled: false
+  autoload: false
+```
+
+### Validation System
+
+Configuration validation happens in two phases (`core/validators.go`):
+
+1. **Struct validation**: Field-level validation using `go-playground/validator` tags
+2. **Business rules**: Cross-field validation (e.g., generated dir ≠ models dir)
+
+Custom validators:
+- `direxists` - Directory must exist
+- `loglevel` - Must be debug/info/warn/error
+- `logformat` - Must be text/json
+- `logoutput` - Must be stdout/stderr
+- `alphanum_dash` - Alphanumeric with dashes only
+
+Loading with validation:
+```go
+config, err := core.LoadConfigWithDefaults()
+if err != nil {
+    // Detailed validation errors with suggestions
+    fmt.Fprintf(os.Stderr, "Configuration error: %v\n", err)
+    os.Exit(1)
 }
 ```
 
-**Directive Comments**: Special `@model`, `@table`, `@http`, `@policy` comments define metadata
-**Field Tags**: `db`, `gorm`, `validate`, `myfw` tags control database mapping, validation, and UI
+## Current Implementation Status
 
-## Technology Stack
+### Implemented
+- ✅ Core runtime with module lifecycle management
+- ✅ Thread-safe context with transactions
+- ✅ DAG-based module registry
+- ✅ Event bus pub/sub system
+- ✅ Configuration system with validation
+- ✅ Structured logging with slog
+- ✅ Parser module (basic AST parsing)
 
-### Core Libraries (Planned)
-- **AST Parsing**: `go/ast`, `go/parser`, `go/types` (standard library)
-- **Code Generation**: `text/template` (standard library) + `dave/jennifer` for complex Go code
-- **CLI Framework**: `spf13/cobra`
-- **Configuration**: `spf13/viper`
-- **Validation**: `go-playground/validator`
-- **Plugins**: `hashicorp/go-plugin` (RPC-based process isolation)
-- **Migrations**: `golang-migrate/migrate`
-- **Logging**: `log/slog` (standard library)
+### Planned (not yet implemented)
+- ⏳ Template engine module
+- ⏳ Generator module
+- ⏳ Builder module
+- ⏳ Migration module
+- ⏳ Policy module
+- ⏳ Admin module
+- ⏳ CLI module
+- ⏳ Plugin system (hashicorp/go-plugin)
 
-### Current Dependencies
-Check `GoMeta/go.mod` for current dependencies. As of now, only Go 1.24.0 is required.
-
-## Plugin System
-
-GoMeta supports dynamic plugins using `hashicorp/go-plugin`:
-- **Process isolation**: Plugins run in separate processes (can't crash main application)
-- **Extension points**: `before.parse`, `after.parse`, `before.generate`, `after.generate`
-- **Plugin interface**: Extends base `Module` interface with lifecycle hooks
-
-## Code Generation Flow
-
-1. **Parse**: Read `.go` files → AST → Extract structs, comments, tags → Output JSON metadata
-2. **Validate**: Metadata → Validation rules → Validated metadata
-3. **Transform**: Metadata + Templates → Code structures
-4. **Generate**: Code structures → Formatted `.go` files
-5. **Build**: Generated files → Compiler → Binary
-
-## Working Directory
-
-Always ensure you're in the correct directory:
-- **For go commands**: Work from `/Users/kousha/Sites/Local/GoMeta/GoMeta/`
-- **For documentation**: Work from `/Users/kousha/Sites/Local/GoMeta/`
-
-Example:
-```bash
-# Build
-cd /Users/kousha/Sites/Local/GoMeta/GoMeta
-go build -o bin/gometa .
-
-# Edit docs
-cd /Users/kousha/Sites/Local/GoMeta
-# edit *.md files here
-```
-
-## Development Guidelines
+## Development Patterns
 
 ### Adding a New Module
 
-1. Create directory: `modules/<module-name>/`
-2. Implement `core.Module` interface
-3. Register in `main.go`: `runtime.Register(yourmodule.New())`
-4. Module should read/write to context: `ctx.Set("key", value)` / `ctx.Get("key")`
+1. Create module file in `modules/<name>/`
+2. Implement the `Module` interface
+3. Declare dependencies via `DependsOn()`
+4. Register in `main.go`
 
-### Module Development Pattern
-
+Example:
 ```go
-package yourmodule
+package generator
 
 import "github.com/kousha/gometa/core"
 
-type YourModule struct{}
+type Generator struct{}
 
-func New() *YourModule {
-    return &YourModule{}
+func New() *Generator {
+    return &Generator{}
 }
 
-func (m *YourModule) Name() string {
-    return "yourmodule"
+func (g *Generator) Name() string {
+    return "generator"
 }
 
-func (m *YourModule) Init(ctx *core.Context) error {
-    ctx.Logger.Println("Initializing yourmodule")
+func (g *Generator) DependsOn() []string {
+    return []string{"parser"}  // Runs after parser
+}
+
+func (g *Generator) Init(ctx *core.Context) error {
+    ctx.Logger.Info("Initializing generator")
     return nil
 }
 
-func (m *YourModule) Process(ctx *core.Context) error {
-    // Read from context
-    data := ctx.Get("some_key")
+func (g *Generator) Process(ctx *core.Context) error {
+    // Get parsed models from context
+    models, ok := ctx.Get("models")
+    if !ok {
+        return fmt.Errorf("models not found in context")
+    }
 
-    // Do work
-    result := doWork(data)
+    // Generate code
+    generated := generate(models)
 
-    // Write to context
-    ctx.Set("output_key", result)
+    // Store result
+    ctx.Set("generated", generated)
+
+    // Emit event
+    ctx.EventBus.Publish("generator.complete", generated)
+
     return nil
 }
 
-func (m *YourModule) Shutdown(ctx *core.Context) error {
-    ctx.Logger.Println("Shutting down yourmodule")
+func (g *Generator) Shutdown(ctx *core.Context) error {
+    ctx.Logger.Info("Shutting down generator")
     return nil
 }
+```
+
+Register in `main.go`:
+```go
+runtime.Register(parser.New())
+runtime.Register(generator.New())  // Automatically ordered after parser
 ```
 
 ### Error Handling
 
-- Return errors from module methods; Runtime will handle logging
-- Use `fmt.Errorf()` with context: `fmt.Errorf("failed to parse %s: %w", filename, err)`
-- Log informational messages via `ctx.Logger`
+- Return errors from module methods; Runtime logs them
+- Use `fmt.Errorf()` with wrapping: `fmt.Errorf("failed to parse %s: %w", file, err)`
+- Log informational messages via `ctx.Logger` (structured logging)
+- Validation errors include suggested fixes
 
-### Testing Modules
+### Testing Strategy
 
-- Create `*_test.go` files alongside module code
-- Use `core.NewContext()` with test config and logger
-- Test each lifecycle method independently
+- Create `*_test.go` files alongside implementation
 - Use table-driven tests for multiple scenarios
+- Test each lifecycle method independently
+- Use `core.NewContext()` for test contexts
 
-## Generated Code Organization
+Example test:
+```go
+func TestModuleProcess(t *testing.T) {
+    cfg := core.DefaultConfig()
+    logger := core.NewLogger(cfg.Logging)
+    ctx := core.NewContext(cfg, logger)
 
+    module := New()
+
+    if err := module.Init(ctx); err != nil {
+        t.Fatalf("Init failed: %v", err)
+    }
+
+    if err := module.Process(ctx); err != nil {
+        t.Fatalf("Process failed: %v", err)
+    }
+}
 ```
-GoMeta/generated/
-├── meta/              # JSON metadata from parser
-│   └── models.json
-├── http/              # HTTP controllers and routes
-│   ├── controller_user.go
-│   └── routes.go
-└── admin/             # Admin UI metadata
-    └── user_admin.json
-```
 
-## Import Path Pattern
+## Import Paths
 
 All imports use: `github.com/kousha/gometa/<package>`
 
@@ -263,29 +382,65 @@ import (
 )
 ```
 
-## Configuration
+## Key Dependencies
 
-Default configuration (see `core/config.go`):
-- **ProjectRoot**: `.` (current directory)
-- **ModelDir**: `./app` (where model definitions live)
-- **GeneratedDir**: `./generated` (output directory)
-- **TemplatesDir**: `./templates` (template files)
+Current dependencies (see `GoMeta-HTTP/go.mod`):
+- **go-playground/validator/v10** - Struct validation
+- **spf13/viper** - Configuration management
+- **log/slog** - Structured logging (stdlib)
 
-## Key Design Principles
+Planned dependencies:
+- **dave/jennifer** - Go code generation
+- **spf13/cobra** - CLI framework
+- **hashicorp/go-plugin** - Plugin system
+- **golang-migrate/migrate** - Database migrations
 
-1. **Deterministic**: Same input always produces same output
-2. **Modular**: Each module operates independently through shared context
-3. **Extensible**: Plugins add functionality without core changes
-4. **AI-Friendly**: All metadata stored as structured JSON/YAML
-5. **Type-Safe**: Leverage Go's type system throughout
+## Design Principles
+
+1. **Dependency-aware execution**: Modules automatically ordered by dependencies (DAG)
+2. **Event-driven communication**: Modules publish/subscribe to decouple logic
+3. **Transactional updates**: Context changes are atomic with rollback support
+4. **Fail-fast validation**: Configuration validated before execution starts
+5. **Structured logging**: All logs use slog with structured attributes
+6. **Type-safe**: Leverage Go's type system throughout
+7. **Testable**: Each module independently testable
+
+## Common Tasks
+
+### View dependency graph
+```go
+runtime := core.NewRuntime(config)
+runtime.Register(moduleA)
+runtime.Register(moduleB)
+
+groups, _ := runtime.registry.GetParallelGroups()
+// groups[0] = modules with no dependencies
+// groups[1] = modules depending only on groups[0]
+```
+
+### Debug event flow
+Events are automatically logged by EventBus. Set log level to `debug`:
+```yaml
+logging:
+  level: "debug"
+```
+
+### Validate configuration before deployment
+```go
+config, err := core.LoadConfigWithDefaults()
+if err != nil {
+    // Prints detailed validation errors with fixes
+    log.Fatal(err)
+}
+```
 
 ## Documentation Files
 
 Reference these documents for detailed information:
-- `README.md` - Project overview and quick start
+- `README.md` - Project overview and goals
 - `ARCHITECTURE.md` - Detailed architecture specification
-- `MODULES.md` - Module system documentation
-- `MODEL_SPEC.md` - Model annotation specification
-- `PLUGIN_SYSTEM.md` - Plugin development guide
-- `TECHNOLOGY_STACK.md` - Library selection and rationale
+- `GoMeta-HTTP/README.md` - Quick start guide
+- `GoMeta-HTTP/VALIDATION.md` - Configuration validation system
+- `GoMeta-HTTP/LOGGING.md` - Logging system documentation
 - `DEVELOPMENT_PHASES.md` - Development roadmap
+- `tasks/` - Product owner task definitions
