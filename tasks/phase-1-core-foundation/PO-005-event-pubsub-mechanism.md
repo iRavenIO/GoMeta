@@ -1,7 +1,11 @@
 # Task: PO-005 - Event Pub/Sub Mechanism
 
-**Status**: ✅ COMPLETED
-**Score**: 10/10
+**Status**: ⏳ NOT STARTED
+**Priority**: P1 (High)
+**Phase**: 1 - Core Foundation
+**Assignee**: TBD
+**Estimated Effort**: 3 days
+**Score**: 0/10
 
 ---
 
