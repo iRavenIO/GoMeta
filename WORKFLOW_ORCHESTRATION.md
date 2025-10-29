@@ -39,6 +39,20 @@ This document defines the complete automated development lifecycle for the GoMet
 - ✅ **Test coverage**: ≥80% for all code
 - ✅ **Documentation completeness**: 100%
 
+### Dual-Repository Architecture
+
+GoMeta uses a **dual-repository structure**:
+
+1. **GoMeta** (github.com:iRavenIO/GoMeta.git) - `/Users/kousha/Sites/Local/GoMeta/`
+   - Branch: `master`
+   - Contains: Documentation, tasks, workflows, reports
+
+2. **GoMeta-HTTP** (github.com:iRavenIO/GoMeta-HTTP.git) - `/Users/kousha/Sites/Local/GoMeta/GoMeta-HTTP/`
+   - Branch: `main`
+   - Contains: Go code, tests, implementation
+
+**Important:** All Git operations (branching, committing, PR creation, merging) must be performed on **BOTH repositories**. See [DUAL_REPO_GIT_WORKFLOW.md](DUAL_REPO_GIT_WORKFLOW.md) for complete Git workflow procedures.
+
 ---
 
 ## Complete Workflow Diagram
@@ -51,18 +65,30 @@ This document defines the complete automated development lifecycle for the GoMet
                          │
                          ▼
 ╔════════════════════════════════════════════════════════════════╗
-║ PHASE 0️⃣: PREPARATION                                          ║
+║ PHASE 0️⃣: PREPARATION (BOTH REPOSITORIES)                     ║
 ║ Agent: DevOps Infrastructure Engineer                         ║
 ║ Duration: ~2 minutes                                           ║
 ╠════════════════════════════════════════════════════════════════╣
-║ Actions:                                                       ║
-║ 1. git checkout main && git pull origin main                  ║
-║ 2. git checkout -b feature/<task-id>-<description>            ║
-║ 3. Verify clean environment (git status, go version)          ║
-║ 4. go mod tidy                                                 ║
+║ Actions (GoMeta repo):                                         ║
+║ 1. cd /Users/kousha/Sites/Local/GoMeta                        ║
+║ 2. git checkout master && git pull origin master              ║
+║ 3. git checkout -b feature/<task-id>-<description>            ║
 ║                                                                ║
-║ Output: PREP-YYYY-MM-DD-NNN report                            ║
+║ Actions (GoMeta-HTTP repo):                                    ║
+║ 4. cd GoMeta-HTTP                                              ║
+║ 5. git checkout main && git pull origin main                  ║
+║ 6. git checkout -b feature/<task-id>-<description> (SAME NAME)║
+║ 7. go mod tidy                                                 ║
+║                                                                ║
+║ Verification:                                                  ║
+║ • Both repos on same feature branch name                       ║
+║ • Clean working trees (git status)                             ║
+║ • Go version check                                             ║
+║                                                                ║
+║ Output: PREP-YYYY-MM-DD-NNN report (documents both repos)     ║
 ║ Next: Product Owner Agent                                      ║
+║                                                                ║
+║ See: DUAL_REPO_GIT_WORKFLOW.md (Phase 0 section)             ║
 ╚════════════════════════════════════════════════════════════════╝
                          │
                          ▼
@@ -169,29 +195,33 @@ This document defines the complete automated development lifecycle for the GoMet
                     │               with specific fix tasks
                     ▼
 ╔════════════════════════════════════════════════════════════════╗
-║ PHASE 5️⃣: CI/CD INTEGRATION                                    ║
+║ PHASE 5️⃣: CI/CD INTEGRATION (BOTH REPOSITORIES)               ║
 ║ Agent: CI/CD Tester                                            ║
-║ Duration: ~5 minutes (commit, push, PR creation)              ║
+║ Duration: ~5 minutes (commit, push, PR creation × 2 repos)    ║
 ╠════════════════════════════════════════════════════════════════╣
-║ Actions:                                                       ║
-║ 1. git add . (stage all changes)                              ║
-║ 2. git commit -m "feat(<scope>): <description>                ║
+║ PART A: GoMeta-HTTP Repository (Code)                         ║
+║ 1. cd /Users/kousha/Sites/Local/GoMeta/GoMeta-HTTP            ║
+║ 2. Verify all code changes committed                           ║
+║ 3. git push -u origin feature/<task-id>-<description>         ║
+║ 4. gh pr create --title "feat(PO-XXX): ..." --body "..."      ║
+║ 5. Capture PR number and URL                                   ║
 ║                                                                ║
-║    <detailed body>                                             ║
+║ PART B: GoMeta Repository (Documentation)                     ║
+║ 6. cd /Users/kousha/Sites/Local/GoMeta                        ║
+║ 7. Verify all documentation committed                          ║
+║ 8. git push -u origin feature/<task-id>-<description>         ║
+║ 9. gh pr create --title "docs(PO-XXX): ..." --body "..."      ║
+║ 10. Reference GoMeta-HTTP PR number in description             ║
 ║                                                                ║
-║    Closes: PM-XXX, DEV-XXX                                     ║
-║    Reviewed-by: REV-XXX"                                       ║
-║ 3. git push origin feature/<task-id>-<description>            ║
-║ 4. Create Pull Request with comprehensive description:         ║
-║    • Summary of changes                                        ║
-║    • Links to PM task, ARCH review, DEV task, CODE review     ║
-║    • Test coverage and results                                 ║
-║    • Breaking changes (if any)                                 ║
-║    • Deployment notes                                          ║
-║ 5. Add labels: feature/bugfix/refactor/docs                   ║
+║ Cross-Linking:                                                 ║
+║ • GoMeta-HTTP PR references GoMeta PR                          ║
+║ • GoMeta PR references GoMeta-HTTP PR                          ║
+║ • Both PRs include task IDs and review scores                  ║
 ║                                                                ║
-║ Output: PR created, URL returned                               ║
-║ Next: Pipeline Validation Phase                                ║
+║ Output: TWO PRs created with cross-references                  ║
+║ Next: Pipeline Validation Phase (GoMeta-HTTP only)            ║
+║                                                                ║
+║ See: DUAL_REPO_GIT_WORKFLOW.md (Phase 5 section)             ║
 ╚════════════════════════════════════════════════════════════════╝
                          │
                          ▼
@@ -224,33 +254,40 @@ This document defines the complete automated development lifecycle for the GoMet
                  YES          NO
                   │            │
                   ▼            ▼
-  ╔═════════════════════════╗  ╔══════════════════════════════╗
-  ║ PHASE 7A: SUCCESS PATH  ║  ║ PHASE 7B: FAILURE PATH       ║
-  ║ Agent: CI/CD Tester     ║  ║ Agent: CI/CD Tester          ║
-  ╠═════════════════════════╣  ╠══════════════════════════════╣
-  ║ Auto-Merge Conditions:  ║  ║ Failure Analysis:            ║
-  ║ ✅ All CI checks green  ║  ║ 1. Extract failure logs      ║
-  ║ ✅ Review approved      ║  ║ 2. Categorize issue type:    ║
-  ║ ✅ No merge conflicts   ║  ║    • Test failures           ║
-  ║ ✅ Coverage ≥80%        ║  ║    • Build errors            ║
-  ║ ✅ Security scan passed ║  ║    • Linting violations      ║
-  ║ ✅ No manual flags      ║  ║    • Security issues         ║
-  ║                         ║  ║ 3. Determine responsible:    ║
-  ║ Execute Merge:          ║  ║    • Dev (tests, code)       ║
-  ║ 1. git checkout main    ║  ║    • DevOps (infra)          ║
-  ║ 2. git pull origin main ║  ║    • Architect (design)      ║
-  ║ 3. git merge --squash   ║  ║ 4. Create fix instructions   ║
-  ║ 4. git push origin main ║  ║ 5. Generate failure report   ║
-  ║ 5. Delete feature branch║  ║                              ║
-  ║                         ║  ║ Notify:                      ║
-  ║ Post-Merge:             ║  ║ • Master Orchestrator        ║
-  ║ • Generate success rpt  ║  ║ • Product Owner              ║
-  ║ • Notify stakeholders   ║  ║ • Responsible agent          ║
-  ║ • Trigger documentation ║  ║                              ║
-  ║ • Voice summary         ║  ║ Output: Failure report with  ║
-  ║                         ║  ║ root cause and fix tasks     ║
-  ║ Next: Documentation     ║  ║                              ║
-  ╚═════════════════════════╝  ║ Next: Return to Developer    ║
+  ╔═══════════════════════════════╗  ╔══════════════════════════════╗
+  ║ PHASE 7A: SUCCESS PATH        ║  ║ PHASE 7B: FAILURE PATH       ║
+  ║ (MERGE BOTH REPOSITORIES)     ║  ║ Agent: CI/CD Tester          ║
+  ║ Agent: CI/CD Tester           ║  ╠══════════════════════════════╣
+  ╠═══════════════════════════════╣  ║ Failure Analysis:            ║
+  ║ Auto-Merge Conditions:        ║  ║ 1. Extract failure logs      ║
+  ║ ✅ All CI checks green        ║  ║ 2. Categorize issue type:    ║
+  ║ ✅ Review approved            ║  ║    • Test failures           ║
+  ║ ✅ No merge conflicts         ║  ║    • Build errors            ║
+  ║ ✅ Coverage ≥80%              ║  ║    • Linting violations      ║
+  ║ ✅ Security scan passed       ║  ║    • Security issues         ║
+  ║ ✅ No manual flags            ║  ║ 3. Determine responsible:    ║
+  ║                               ║  ║    • Dev (tests, code)       ║
+  ║ Merge Order (CRITICAL):       ║  ║    • DevOps (infra)          ║
+  ║ 1. GoMeta-HTTP first          ║  ║    • Architect (design)      ║
+  ║    gh pr merge <PR#> --squash ║  ║ 4. Create fix instructions   ║
+  ║ 2. GoMeta second              ║  ║ 5. Generate failure report   ║
+  ║    gh pr merge <PR#> --squash ║  ║                              ║
+  ║                               ║  ║ Notify:                      ║
+  ║ Post-Merge (BOTH REPOS):      ║  ║ • Master Orchestrator        ║
+  ║ 3. cd GoMeta-HTTP             ║  ║ • Product Owner              ║
+  ║    git checkout main && pull  ║  ║ • Responsible agent          ║
+  ║ 4. cd GoMeta                  ║  ║                              ║
+  ║    git checkout master && pull║  ║ Output: Failure report with  ║
+  ║ 5. Verify clean working trees ║  ║ root cause and fix tasks     ║
+  ║ 6. Generate success report    ║  ║                              ║
+  ║ 7. Notify stakeholders        ║  ║ Next: Return to Developer    ║
+  ║ 8. Voice summary              ║  ║                              ║
+  ║                               ║  ║                              ║
+  ║ See: DUAL_REPO_GIT_WORKFLOW.md║  ║                              ║
+  ║ (Phase 7 section)             ║  ║                              ║
+  ║                               ║  ║                              ║
+  ║ Next: Documentation           ║  ║                              ║
+  ╚═══════════════════════════════╝  ║                              ║
                   │             ╚══════════════════════════════╝
                   │                          │
                   │                          │
