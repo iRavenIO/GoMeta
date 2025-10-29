@@ -1,0 +1,289 @@
+# PO-016: AST Parser Implementation
+
+**Status**: ⏸ Blocked
+**Score**: 0/10
+**Priority**: P0 (Critical)
+**Phase**: Phase 2 - Essential Modules
+**Assigned**: Unassigned
+**Created**: 2025-10-29
+**Estimated**: 3 days
+**Blocked By**: Phase 1 < 80%
+
+## Description
+
+Implement the core AST (Abstract Syntax Tree) parser that reads Go source files and extracts struct definitions using Go's built-in `go/ast` and `go/parser` packages. This is the foundation of the entire code generation pipeline.
+
+## Requirements
+
+- [ ] Parse Go source files using go/ast
+- [ ] Traverse AST to find struct declarations
+- [ ] Extract struct names and comments
+- [ ] Extract field information (name, type, tags)
+- [ ] Handle embedded structs
+- [ ] Support multiple files in a package
+- [ ] Error handling for invalid Go code
+- [ ] Performance optimization for large files
+
+## Acceptance Criteria
+
+- [ ] Successfully parse valid Go files
+- [ ] Extract all struct declarations
+- [ ] Capture field details accurately
+- [ ] Handle syntax errors gracefully
+- [ ] Parse 100+ files per second
+- [ ] Test coverage >85%
+- [ ] Documentation with examples
+- [ ] No memory leaks
+
+## Technical Design
+
+### API Design
+
+```go
+package parser
+
+import (
+    "go/ast"
+    "go/parser"
+    "go/token"
+)
+
+// ASTParser parses Go source files
+type ASTParser struct {
+    fileSet *token.FileSet
+}
+
+// ParseFile parses a single Go file
+func (p *ASTParser) ParseFile(path string) (*ast.File, error)
+
+// ParsePackage parses all Go files in a package
+func (p *ASTParser) ParsePackage(dir string) ([]*ast.File, error)
+
+// ExtractStructs extracts all struct declarations from AST
+func (p *ASTParser) ExtractStructs(file *ast.File) ([]*StructDefinition, error)
+
+// StructDefinition represents a parsed struct
+type StructDefinition struct {
+    Name     string
+    Comments []string
+    Fields   []*FieldDefinition
+    File     string
+    Package  string
+}
+
+// FieldDefinition represents a struct field
+type FieldDefinition struct {
+    Name     string
+    Type     string
+    Tags     map[string]string
+    Comments []string
+}
+```
+
+### Example Usage
+
+```go
+// Initialize parser
+parser := NewASTParser()
+
+// Parse a file
+file, err := parser.ParseFile("app/models/user.go")
+if err != nil {
+    return err
+}
+
+// Extract structs
+structs, err := parser.ExtractStructs(file)
+for _, s := range structs {
+    fmt.Printf("Found struct: %s with %d fields\n", s.Name, len(s.Fields))
+}
+```
+
+## Implementation Tasks
+
+1. [ ] Set up go/ast and go/parser imports
+2. [ ] Implement ParseFile() method
+3. [ ] Implement ParsePackage() method
+4. [ ] Create AST visitor for structs
+5. [ ] Extract struct names
+6. [ ] Extract field information
+7. [ ] Parse struct tags (PO-019)
+8. [ ] Handle embedded structs
+9. [ ] Add error handling
+10. [ ] Optimize performance
+11. [ ] Write unit tests
+12. [ ] Write integration tests
+13. [ ] Add documentation
+
+## Files to Create
+
+### New Files
+- `GoMeta/modules/parser/ast_parser.go` - Main implementation
+- `GoMeta/modules/parser/ast_parser_test.go` - Tests
+- `GoMeta/modules/parser/ast_visitor.go` - AST visitor pattern
+- `GoMeta/modules/parser/types.go` - Type definitions
+
+### Modified Files
+- `GoMeta/modules/parser/parser.go` - Integrate AST parser
+- `GoMeta/go.mod` - Add dependencies (stdlib, no new deps)
+
+## Dependencies
+
+**Depends On**:
+- Phase 1 >= 80% (blocked until complete)
+- PO-012: Error Handling System (for error types)
+
+**Blocks**:
+- PO-017: Struct Definition Extraction (uses this)
+- PO-018: Annotation Parser (uses this)
+- All other Phase 2 tasks (foundation)
+
+## Testing Requirements
+
+### Unit Tests
+
+```go
+func TestParseFile(t *testing.T) {
+    parser := NewASTParser()
+    file, err := parser.ParseFile("testdata/simple.go")
+    assert.NoError(t, err)
+    assert.NotNil(t, file)
+}
+
+func TestExtractStructs(t *testing.T) {
+    // Test with various struct types
+    tests := []struct{
+        name string
+        input string
+        expected int
+    }{
+        {"simple struct", "type User struct { ID int }", 1},
+        {"multiple structs", "type A struct{} type B struct{}", 2},
+        {"embedded struct", "type User struct { Person }", 1},
+    }
+    // ...
+}
+```
+
+### Test Data
+Create `testdata/` directory with sample Go files:
+- `simple.go` - Basic struct
+- `complex.go` - Multiple structs with various field types
+- `embedded.go` - Embedded structs
+- `invalid.go` - Invalid syntax (for error testing)
+
+## External Dependencies
+
+None - uses Go standard library only:
+- `go/ast`
+- `go/parser`
+- `go/token`
+
+## Performance Considerations
+
+### Optimization Strategies
+1. **Reuse FileSet**: Share token.FileSet across multiple files
+2. **Parallel Parsing**: Parse multiple files concurrently
+3. **Caching**: Cache parsed ASTs for unchanged files
+4. **Lazy Evaluation**: Only parse when needed
+
+### Performance Targets
+- Parse single file: <10ms
+- Parse 100 files: <1 second
+- Memory usage: <50MB for 1000 files
+
+## Example Input/Output
+
+### Input: user.go
+```go
+package models
+
+// @model: User
+// @table: users
+type User struct {
+    ID    uint   `db:"id" gorm:"primaryKey"`
+    Name  string `db:"name" validate:"required"`
+    Email string `db:"email" validate:"required,email"`
+}
+```
+
+### Output: StructDefinition
+```go
+StructDefinition{
+    Name: "User",
+    Comments: []string{"@model: User", "@table: users"},
+    Package: "models",
+    File: "user.go",
+    Fields: []*FieldDefinition{
+        {
+            Name: "ID",
+            Type: "uint",
+            Tags: map[string]string{
+                "db": "id",
+                "gorm": "primaryKey",
+            },
+        },
+        {
+            Name: "Name",
+            Type: "string",
+            Tags: map[string]string{
+                "db": "name",
+                "validate": "required",
+            },
+        },
+        // ... Email field
+    },
+}
+```
+
+## Edge Cases to Handle
+
+- [ ] Empty structs
+- [ ] Structs with no fields (type aliases)
+- [ ] Nested struct definitions
+- [ ] Anonymous structs
+- [ ] Struct methods (ignore for now)
+- [ ] Unexported structs (include or exclude?)
+- [ ] Files with syntax errors
+- [ ] Files with no structs
+
+## Success Metrics
+
+- [ ] Parses all valid Go files without errors
+- [ ] Extracts 100% of struct definitions
+- [ ] Performance meets targets
+- [ ] Test coverage >85%
+- [ ] Zero memory leaks
+- [ ] Clean code (passes golangci-lint)
+
+## Documentation Needs
+
+- [ ] API documentation (godoc)
+- [ ] Usage examples
+- [ ] Performance characteristics
+- [ ] Limitations and edge cases
+
+## References
+
+Study these for implementation guidance:
+- Go AST documentation: https://pkg.go.dev/go/ast
+- AST parser tutorial: https://go.dev/blog/ast
+- Similar projects: go-swagger, gorm, etc.
+
+## Notes
+
+This is the most critical component of Phase 2. Take time to understand Go's AST structure thoroughly. Consider using `go/types` in future tasks for more advanced type information.
+
+The parser should be:
+- **Fast**: Don't become a bottleneck
+- **Accurate**: Extract all necessary information
+- **Robust**: Handle edge cases gracefully
+- **Extensible**: Easy to add new extraction features
+
+## Related Tasks
+
+- PO-017: Struct Definition Extraction (next step)
+- PO-018: Annotation Parser (uses comments)
+- PO-019: Tag Parser (uses field tags)
+- PO-024: Package Discovery (provides files to parse)
+- PO-033: Essential Module Tests (comprehensive testing)

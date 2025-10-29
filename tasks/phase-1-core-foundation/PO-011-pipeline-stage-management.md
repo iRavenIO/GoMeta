@@ -1,0 +1,154 @@
+# Task: PO-011 - Pipeline Stage Management
+
+**Status**: ⏳ NOT STARTED
+**Priority**: P1 (High)
+**Phase**: 1 - Core Foundation
+**Assignee**: TBD
+**Estimated Effort**: 2 days
+**Score**: 0/10
+
+---
+
+## Overview
+
+Enhance the Runtime to support explicit pipeline stages with lifecycle hooks, stage isolation, and stage-level error handling.
+
+## Goals
+
+1. ✅ Define explicit pipeline stages
+2. ✅ Support stage-level Init/Process/Shutdown
+3. ✅ Enable stage skipping and conditional execution
+4. ✅ Track stage execution state and metrics
+
+---
+
+## Requirements
+
+### Functional Requirements
+
+1. **Pipeline Stages**
+   ```
+   Stage 1: Initialization (config, logging, plugins)
+   Stage 2: Parsing (model discovery, AST parsing)
+   Stage 3: Generation (template application, code generation)
+   Stage 4: Build (compilation, linking)
+   Stage 5: Deployment (optional)
+   ```
+
+2. **Stage Management**
+   - Stages execute sequentially
+   - Each stage can contain multiple modules
+   - Stage failure stops pipeline
+   - Stages can be skipped via config
+
+3. **Stage Hooks**
+   ```go
+   type Stage interface {
+       Name() string
+       Modules() []Module
+       BeforeStage(ctx *Context) error
+       AfterStage(ctx *Context) error
+       OnError(ctx *Context, err error) error
+   }
+   ```
+
+---
+
+## Design
+
+```go
+// core/stage.go - NEW FILE
+
+type Stage struct {
+    name    string
+    modules []Module
+    hooks   StageHooks
+}
+
+type StageHooks struct {
+    BeforeStage func(ctx *Context) error
+    AfterStage  func(ctx *Context) error
+    OnError     func(ctx *Context, err error) error
+}
+
+func (s *Stage) Execute(ctx *Context) error {
+    // Before hook
+    if s.hooks.BeforeStage != nil {
+        if err := s.hooks.BeforeStage(ctx); err != nil {
+            return err
+        }
+    }
+
+    // Execute modules
+    for _, module := range s.modules {
+        if err := module.Process(ctx); err != nil {
+            if s.hooks.OnError != nil {
+                if hookErr := s.hooks.OnError(ctx, err); hookErr != nil {
+                    return hookErr
+                }
+            }
+            return err
+        }
+    }
+
+    // After hook
+    if s.hooks.AfterStage != nil {
+        if err := s.hooks.AfterStage(ctx); err != nil {
+            return err
+        }
+    }
+
+    return nil
+}
+```
+
+### Runtime Integration
+
+```go
+// core/runtime.go - UPDATE
+
+type Runtime struct {
+    context  *Context
+    registry *Registry
+    stages   []*Stage  // NEW
+}
+
+func (r *Runtime) AddStage(name string, modules []Module, hooks StageHooks) {
+    stage := &Stage{
+        name:    name,
+        modules: modules,
+        hooks:   hooks,
+    }
+    r.stages = append(r.stages, stage)
+}
+
+func (r *Runtime) Run() error {
+    for _, stage := range r.stages {
+        r.context.Logger.Printf("Starting stage: %s", stage.name)
+
+        if err := stage.Execute(r.context); err != nil {
+            return fmt.Errorf("stage %s failed: %w", stage.name, err)
+        }
+
+        r.context.Logger.Printf("Completed stage: %s", stage.name)
+    }
+
+    return nil
+}
+```
+
+---
+
+## Acceptance Criteria
+
+- [ ] Stage struct with lifecycle hooks
+- [ ] Runtime supports stages
+- [ ] Stage-level error handling
+- [ ] Stage execution metrics
+- [ ] Tests with 80%+ coverage
+
+---
+
+**Created**: 2025-10-29
+**Target Completion**: Week 2 of Phase 1
+**Estimated Effort**: 2 days
