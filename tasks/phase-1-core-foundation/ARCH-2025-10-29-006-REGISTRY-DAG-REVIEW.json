@@ -1,0 +1,572 @@
+{
+  "architecture_review_id": "ARCH-2025-10-29-006",
+  "original_task_id": "PM-2025-10-29-006",
+  "technical_feasibility": "APPROVED",
+  "architecture_decisions": [
+    {
+      "decision": "Use Kahn's algorithm (BFS-based) for topological sorting",
+      "rationale": "Queue-based approach is more intuitive than recursive DFS, produces natural level-order traversal for parallel execution, and provides simple cycle detection when result count < node count",
+      "alternatives_considered": ["DFS-based topological sort", "Tarjan's strongly connected components"],
+      "trade_offs": "Pros: O(V+E) complexity, clear implementation, level detection. Cons: Requires upfront in-degree calculation, less cycle path information than DFS"
+    },
+    {
+      "decision": "Implement adjacency list with dual map representation",
+      "rationale": "Memory efficient O(V+E) storage for sparse module dependency graphs, with both forward edges (module→dependencies) and reverse edges (module→dependents) for efficient traversal",
+      "alternatives_considered": ["Adjacency matrix O(V²)", "Single map with scanning", "Graph database"],
+      "trade_offs": "Pros: Memory efficient, fast lookups, cache-friendly. Cons: Slightly complex with dual maps, must maintain consistency"
+    },
+    {
+      "decision": "Extend Module interface with DependsOn() method returning []string",
+      "rationale": "Dependencies are module's internal knowledge, enables static analysis, enforced by interface, self-documenting in module code",
+      "alternatives_considered": ["Registry.SetDependencies()", "Configuration file", "Annotations/tags"],
+      "trade_offs": "Pros: Encapsulation, type safety, clear API. Cons: All modules must be updated, cannot change dependencies at runtime"
+    },
+    {
+      "decision": "Hybrid validation approach: eager at registration, lazy sorting with caching",
+      "rationale": "Catch missing dependencies and self-references early during Register() for better developer experience, compute expensive topological sort only when GetExecutionOrder() called",
+      "alternatives_considered": ["All validation at registration", "All validation at resolution", "No caching"],
+      "trade_offs": "Pros: Fast registration, early error detection, efficient with caching. Cons: Some errors detected late, cache invalidation complexity"
+    },
+    {
+      "decision": "No forward references - dependencies must exist before dependent registration",
+      "rationale": "Simpler implementation avoiding two-pass registration, clear registration order requirement, no deferred validation complexity",
+      "alternatives_considered": ["Deferred validation", "Two-phase registration", "Lazy dependency resolution"],
+      "trade_offs": "Pros: Simple, predictable, fail-fast. Cons: Registration order matters, less flexible for dynamic systems"
+    },
+    {
+      "decision": "Full thread-safety with RWMutex for concurrent operations",
+      "rationale": "Real-world usage includes concurrent plugin registration, RWMutex optimizes for read-heavy workload (many GetExecutionOrder calls), prevents race conditions",
+      "alternatives_considered": ["Single mutex", "Lock-free structures", "No concurrency support"],
+      "trade_offs": "Pros: Safe concurrent usage, optimized for reads, future-proof. Cons: Lock overhead, slightly more complex"
+    },
+    {
+      "decision": "Detailed error messages with actionable suggestions",
+      "rationale": "Clear errors reduce debugging time and support burden, actionable suggestions help developers fix issues quickly, structured error types enable programmatic handling",
+      "alternatives_considered": ["Simple error strings", "Error codes only", "Verbose stack traces"],
+      "trade_offs": "Pros: Excellent developer experience, self-service problem resolution. Cons: More code to maintain, longer error messages"
+    },
+    {
+      "decision": "Export to DOT format for dependency graph visualization",
+      "rationale": "DOT is industry standard for graph visualization, leverage existing tools like GraphViz, optional feature only when needed for debugging",
+      "alternatives_considered": ["JSON export", "Custom visualization", "No visualization"],
+      "trade_offs": "Pros: Standard format, powerful debugging, external tool ecosystem. Cons: Additional code, not used in production"
+    }
+  ],
+  "research_requests": [],
+  "design_requests": [],
+  "external_consultation": [],
+  "technical_approach": "The DAG system will be implemented as an enhancement to the existing Registry, adding a DependencyGraph structure that maintains module dependencies using an adjacency list representation. The Module interface will be extended with a DependsOn() method that returns a slice of dependency module names. During registration, the system validates that dependencies exist and checks for self-references. When GetExecutionOrder() is called, the system performs a topological sort using Kahn's algorithm to determine the correct execution order, detecting circular dependencies if present.\n\nThe implementation uses a dual-map approach for the graph representation: forward edges (module to its dependencies) and reverse edges (module to its dependents), enabling efficient traversal in both directions. This is critical for the topological sort algorithm which needs to process dependents when a module is completed. The system includes caching of the topological sort result to avoid recomputation, with cache invalidation on any graph modification.\n\nThread-safety is achieved through RWMutex at both the Registry and DependencyGraph levels, optimizing for the read-heavy workload where GetExecutionOrder() is called frequently but Register() is called rarely. The design supports future enhancements including parallel execution groups (via ComputeLevels()), optional dependencies, and plugin systems, all without breaking the current API.",
+  "data_model_changes": {
+    "new_tables": [],
+    "migrations": [],
+    "api_changes": [
+      "Module interface extended with DependsOn() []string method",
+      "Registry.GetExecutionOrder() ([]Module, error) - returns topologically sorted modules",
+      "Registry.GetParallelGroups() ([][]Module, error) - returns modules grouped by level",
+      "New error types: CircularDependencyError, MissingDependencyError, SelfReferenceError"
+    ]
+  },
+  "subtasks": [
+    {
+      "subtask_id": "DEV-2025-10-29-006-001",
+      "title": "Extend Module interface with DependsOn() method",
+      "description": "Add DependsOn() []string method to the Module interface in core/module.go. Create helper function NoDependencies() that returns empty slice. Update all existing mock modules in test files to implement the new method returning empty dependencies.",
+      "assigned_to": "GO_BACKEND",
+      "dependencies": [],
+      "estimated_effort": "2 hours",
+      "technical_requirements": [
+        "Add DependsOn() []string to Module interface",
+        "Implement NoDependencies() helper returning []string{}",
+        "Update all mock modules in registry_test.go",
+        "Update all mock modules in runtime_test.go",
+        "Ensure backward compatibility"
+      ],
+      "files_to_modify": [
+        "/Users/kousha/Sites/Local/GoMeta/GoMeta-HTTP/core/module.go",
+        "/Users/kousha/Sites/Local/GoMeta/GoMeta-HTTP/core/registry_test.go",
+        "/Users/kousha/Sites/Local/GoMeta/GoMeta-HTTP/core/runtime_test.go"
+      ],
+      "tests_required": [
+        "Verify all existing tests still pass",
+        "Test that DependsOn() can return empty slice",
+        "Test that DependsOn() can return multiple dependencies"
+      ],
+      "documentation_needed": [
+        "Godoc for DependsOn() method",
+        "Godoc for NoDependencies() helper",
+        "Usage examples in comments"
+      ]
+    },
+    {
+      "subtask_id": "DEV-2025-10-29-006-002",
+      "title": "Create DependencyGraph structure and basic operations",
+      "description": "Create new file core/dag.go with DependencyGraph struct containing nodes map, forward/reverse edge maps, and cached result. Implement NewDependencyGraph(), AddNode(), and RemoveNode() methods with proper mutex protection.",
+      "assigned_to": "GO_BACKEND",
+      "dependencies": ["DEV-2025-10-29-006-001"],
+      "estimated_effort": "3 hours",
+      "technical_requirements": [
+        "Create DependencyGraph struct with RWMutex",
+        "Implement dual-map representation (forward and reverse edges)",
+        "Create GraphNode struct with module metadata",
+        "Implement AddNode() with edge management",
+        "Implement RemoveNode() for testing",
+        "Add cache invalidation logic"
+      ],
+      "files_to_modify": [
+        "/Users/kousha/Sites/Local/GoMeta/GoMeta-HTTP/core/dag.go"
+      ],
+      "tests_required": [
+        "Test AddNode with valid dependencies",
+        "Test AddNode with empty dependencies",
+        "Test RemoveNode removes all edges",
+        "Test concurrent AddNode operations",
+        "Test cache invalidation on modification"
+      ],
+      "documentation_needed": [
+        "Godoc for all public methods",
+        "Complexity analysis in comments",
+        "Graph structure explanation"
+      ]
+    },
+    {
+      "subtask_id": "DEV-2025-10-29-006-003",
+      "title": "Implement Kahn's topological sort algorithm",
+      "description": "Implement TopologicalSort() method using Kahn's algorithm with in-degree calculation, queue processing, and deterministic ordering. Include comprehensive cycle detection that returns the actual cycle path.",
+      "assigned_to": "GO_BACKEND",
+      "dependencies": ["DEV-2025-10-29-006-002"],
+      "estimated_effort": "4 hours",
+      "technical_requirements": [
+        "Implement Kahn's algorithm with in-degree calculation",
+        "Add deterministic ordering by sorting queue",
+        "Detect cycles when result count < node count",
+        "Implement findCycleKahn() to extract cycle path",
+        "Add caching of sort result",
+        "Ensure thread-safe access with RWMutex"
+      ],
+      "files_to_modify": [
+        "/Users/kousha/Sites/Local/GoMeta/GoMeta-HTTP/core/dag.go"
+      ],
+      "tests_required": [
+        "Test linear chain A→B→C→D",
+        "Test diamond pattern A→B,C; B→D; C→D",
+        "Test independent nodes A, B, C",
+        "Test simple cycle A→B→A detection",
+        "Test complex cycle A→B→C→A detection",
+        "Test self-reference A→A detection",
+        "Test deterministic ordering with 1000 iterations",
+        "Test performance with 100 nodes"
+      ],
+      "documentation_needed": [
+        "Algorithm explanation in comments",
+        "Time complexity analysis O(V+E)",
+        "Example execution trace"
+      ]
+    },
+    {
+      "subtask_id": "DEV-2025-10-29-006-004",
+      "title": "Implement level computation for parallel execution",
+      "description": "Implement ComputeLevels() method that groups modules by dependency depth for future parallel execution. Level 0 has no dependencies, Level 1 depends only on Level 0, etc.",
+      "assigned_to": "GO_BACKEND",
+      "dependencies": ["DEV-2025-10-29-006-003"],
+      "estimated_effort": "3 hours",
+      "technical_requirements": [
+        "Implement iterative level computation algorithm",
+        "Assign level numbers to GraphNode structs",
+        "Group modules by level for parallel execution",
+        "Sort within levels for determinism",
+        "Cache level computation results",
+        "Handle graphs with multiple components"
+      ],
+      "files_to_modify": [
+        "/Users/kousha/Sites/Local/GoMeta/GoMeta-HTTP/core/dag.go"
+      ],
+      "tests_required": [
+        "Test simple linear produces correct levels",
+        "Test diamond produces 3 levels",
+        "Test wide tree produces 2 levels",
+        "Test deep chain produces many levels",
+        "Test independent modules all in level 0",
+        "Test level computation performance"
+      ],
+      "documentation_needed": [
+        "Level computation algorithm explanation",
+        "Parallel execution strategy documentation",
+        "Example level groupings"
+      ]
+    },
+    {
+      "subtask_id": "DEV-2025-10-29-006-005",
+      "title": "Integrate DependencyGraph into Registry",
+      "description": "Add DependencyGraph field to Registry struct. Enhance Register() method to validate dependencies (check existence, self-reference) and add modules to the graph. Maintain backward compatibility with existing All() method.",
+      "assigned_to": "GO_BACKEND",
+      "dependencies": ["DEV-2025-10-29-006-004"],
+      "estimated_effort": "3 hours",
+      "technical_requirements": [
+        "Add graph *DependencyGraph field to Registry",
+        "Initialize graph in NewRegistry()",
+        "Validate dependencies exist during Register()",
+        "Check for self-references during Register()",
+        "Add module to graph after successful validation",
+        "Maintain registration order in 'order' slice",
+        "Keep All() method unchanged for compatibility"
+      ],
+      "files_to_modify": [
+        "/Users/kousha/Sites/Local/GoMeta/GoMeta-HTTP/core/registry.go"
+      ],
+      "tests_required": [
+        "Test Register with valid dependencies",
+        "Test Register fails for missing dependency",
+        "Test Register fails for self-reference",
+        "Test All() still returns registration order",
+        "Test concurrent Register with dependencies",
+        "Test duplicate module registration still prevented"
+      ],
+      "documentation_needed": [
+        "Document dependency validation behavior",
+        "Document registration order requirements",
+        "Migration guide for existing code"
+      ]
+    },
+    {
+      "subtask_id": "DEV-2025-10-29-006-006",
+      "title": "Implement GetExecutionOrder and GetParallelGroups methods",
+      "description": "Add Registry methods to retrieve modules in dependency order. GetExecutionOrder() returns flat list using topological sort. GetParallelGroups() returns modules grouped by execution level.",
+      "assigned_to": "GO_BACKEND",
+      "dependencies": ["DEV-2025-10-29-006-005"],
+      "estimated_effort": "2 hours",
+      "technical_requirements": [
+        "Implement GetExecutionOrder() calling TopologicalSort()",
+        "Convert sorted names to Module slice",
+        "Return CircularDependencyError if cycle detected",
+        "Implement GetParallelGroups() using ComputeLevels()",
+        "Convert level groups to Module slices",
+        "Ensure thread-safe with proper locking"
+      ],
+      "files_to_modify": [
+        "/Users/kousha/Sites/Local/GoMeta/GoMeta-HTTP/core/registry.go"
+      ],
+      "tests_required": [
+        "Test GetExecutionOrder with linear dependencies",
+        "Test GetExecutionOrder with diamond pattern",
+        "Test GetExecutionOrder detects cycles",
+        "Test GetParallelGroups returns correct levels",
+        "Test concurrent GetExecutionOrder calls",
+        "Test empty registry returns empty slices"
+      ],
+      "documentation_needed": [
+        "Godoc for GetExecutionOrder()",
+        "Godoc for GetParallelGroups()",
+        "Usage examples for both methods"
+      ]
+    },
+    {
+      "subtask_id": "DEV-2025-10-29-006-007",
+      "title": "Create custom error types with detailed messages",
+      "description": "Implement CircularDependencyError, MissingDependencyError, and SelfReferenceError types with actionable error messages that include module names and suggestions for fixes.",
+      "assigned_to": "GO_BACKEND",
+      "dependencies": ["DEV-2025-10-29-006-002"],
+      "estimated_effort": "2 hours",
+      "technical_requirements": [
+        "Create CircularDependencyError with cycle path",
+        "Create MissingDependencyError with module names",
+        "Create SelfReferenceError with module name",
+        "Implement Error() methods with detailed messages",
+        "Include actionable suggestions in messages",
+        "Add helper methods for error construction"
+      ],
+      "files_to_modify": [
+        "/Users/kousha/Sites/Local/GoMeta/GoMeta-HTTP/core/dag.go"
+      ],
+      "tests_required": [
+        "Test error message format for each type",
+        "Test error messages include module names",
+        "Test suggestions are actionable",
+        "Test error types can be checked with errors.As()"
+      ],
+      "documentation_needed": [
+        "Document error types and when they occur",
+        "Provide examples of handling each error",
+        "Document error message format"
+      ]
+    },
+    {
+      "subtask_id": "DEV-2025-10-29-006-008",
+      "title": "Implement graph visualization with DOT export",
+      "description": "Add ExportDOT() method to DependencyGraph that generates GraphViz DOT format output for visualizing the dependency graph, including level information and highlighting cycles if present.",
+      "assigned_to": "GO_BACKEND",
+      "dependencies": ["DEV-2025-10-29-006-004"],
+      "estimated_effort": "2 hours",
+      "technical_requirements": [
+        "Implement ExportDOT() generating valid DOT syntax",
+        "Include subgraphs for each level",
+        "Show all edges with arrow notation",
+        "Add labels with module names and levels",
+        "Optionally highlight cycles in red",
+        "Add DebugDependencies() helper method"
+      ],
+      "files_to_modify": [
+        "/Users/kousha/Sites/Local/GoMeta/GoMeta-HTTP/core/dag.go",
+        "/Users/kousha/Sites/Local/GoMeta/GoMeta-HTTP/core/registry.go"
+      ],
+      "tests_required": [
+        "Test DOT output is valid syntax",
+        "Test all nodes are included",
+        "Test all edges are represented",
+        "Test level subgraphs are correct",
+        "Test output can be parsed by GraphViz"
+      ],
+      "documentation_needed": [
+        "Document DOT export usage",
+        "Provide example GraphViz commands",
+        "Include sample visualizations"
+      ]
+    },
+    {
+      "subtask_id": "DEV-2025-10-29-006-009",
+      "title": "Create comprehensive DAG unit tests",
+      "description": "Write complete test suite for DAG operations covering all edge cases including empty graphs, single nodes, linear chains, diamonds, cycles, self-references, large graphs, and concurrent operations.",
+      "assigned_to": "GO_BACKEND",
+      "dependencies": ["DEV-2025-10-29-006-003", "DEV-2025-10-29-006-007"],
+      "estimated_effort": "4 hours",
+      "technical_requirements": [
+        "Test all 18 identified edge cases",
+        "Test with graphs of varying sizes (1-100 nodes)",
+        "Test deterministic ordering with multiple runs",
+        "Test concurrent operations with race detector",
+        "Test error conditions and messages",
+        "Achieve 85%+ code coverage on dag.go"
+      ],
+      "files_to_modify": [
+        "/Users/kousha/Sites/Local/GoMeta/GoMeta-HTTP/core/dag_test.go"
+      ],
+      "tests_required": [
+        "TestDependencyGraphAddNode",
+        "TestTopologicalSortSimpleLinear",
+        "TestTopologicalSortDiamond",
+        "TestTopologicalSortIndependent",
+        "TestCircularDependencySimple",
+        "TestCircularDependencyComplex",
+        "TestSelfReference",
+        "TestComputeLevels variations",
+        "TestDeterministicOrdering",
+        "TestLargeGraph",
+        "TestConcurrentOperations"
+      ],
+      "documentation_needed": [
+        "Test documentation explaining scenarios",
+        "Visual representations of test graphs",
+        "Coverage report"
+      ]
+    },
+    {
+      "subtask_id": "DEV-2025-10-29-006-010",
+      "title": "Update Registry tests for DAG integration",
+      "description": "Enhance existing Registry tests to cover dependency validation during registration, GetExecutionOrder() method, GetParallelGroups() method, and ensure backward compatibility is maintained.",
+      "assigned_to": "GO_BACKEND",
+      "dependencies": ["DEV-2025-10-29-006-006", "DEV-2025-10-29-006-009"],
+      "estimated_effort": "3 hours",
+      "technical_requirements": [
+        "Add tests for Register with dependencies",
+        "Test missing dependency detection",
+        "Test self-reference detection",
+        "Test GetExecutionOrder returns correct order",
+        "Test GetParallelGroups returns correct levels",
+        "Test concurrent operations with dependencies",
+        "Maintain 100% coverage on registry.go"
+      ],
+      "files_to_modify": [
+        "/Users/kousha/Sites/Local/GoMeta/GoMeta-HTTP/core/registry_test.go"
+      ],
+      "tests_required": [
+        "TestRegistryRegisterWithDependencies",
+        "TestRegistryMissingDependency",
+        "TestRegistrySelfReference",
+        "TestRegistryGetExecutionOrder",
+        "TestRegistryGetParallelGroups",
+        "TestRegistryCircularDependency",
+        "TestRegistryConcurrentWithDeps",
+        "TestRegistryBackwardCompatibility"
+      ],
+      "documentation_needed": [
+        "Document test scenarios",
+        "Update test coverage report",
+        "Document backward compatibility tests"
+      ]
+    },
+    {
+      "subtask_id": "DEV-2025-10-29-006-011",
+      "title": "Update Runtime to use GetExecutionOrder",
+      "description": "Modify Runtime's Run(), Init(), and Shutdown() methods to use GetExecutionOrder() instead of All() for module execution. Handle dependency resolution errors appropriately.",
+      "assigned_to": "GO_BACKEND",
+      "dependencies": ["DEV-2025-10-29-006-010"],
+      "estimated_effort": "2 hours",
+      "technical_requirements": [
+        "Replace registry.All() with GetExecutionOrder()",
+        "Handle CircularDependencyError appropriately",
+        "Update Shutdown to use reverse order",
+        "Add informative error messages",
+        "Ensure backward compatibility for existing code",
+        "Update logging to show execution order"
+      ],
+      "files_to_modify": [
+        "/Users/kousha/Sites/Local/GoMeta/GoMeta-HTTP/core/runtime.go"
+      ],
+      "tests_required": [
+        "Test Runtime executes in dependency order",
+        "Test Runtime handles circular dependencies",
+        "Test Runtime shutdown in reverse order",
+        "Test error propagation from GetExecutionOrder",
+        "Integration test with real modules"
+      ],
+      "documentation_needed": [
+        "Document new execution order behavior",
+        "Update Runtime usage examples",
+        "Document error handling"
+      ]
+    },
+    {
+      "subtask_id": "DEV-2025-10-29-006-012",
+      "title": "Create integration tests with real module pipeline",
+      "description": "Write integration tests that verify the complete system works with real modules having dependencies. Test Parser→Template→Generator→Builder pipeline with proper dependency declaration and execution order.",
+      "assigned_to": "GO_BACKEND",
+      "dependencies": ["DEV-2025-10-29-006-011"],
+      "estimated_effort": "3 hours",
+      "technical_requirements": [
+        "Create mock Parser, Template, Generator, Builder modules",
+        "Implement proper DependsOn() for each module",
+        "Test execution order matches dependencies",
+        "Test data flow through Context between modules",
+        "Test error propagation in pipeline",
+        "Test dynamic module registration"
+      ],
+      "files_to_modify": [
+        "/Users/kousha/Sites/Local/GoMeta/GoMeta-HTTP/core/integration_test.go"
+      ],
+      "tests_required": [
+        "TestRuntimeWithDependencies",
+        "TestComplexPipeline",
+        "TestModuleDependencyViolation",
+        "TestDynamicModuleRegistration",
+        "TestPluginSimulation",
+        "TestDataFlowBetweenModules"
+      ],
+      "documentation_needed": [
+        "Document integration test setup",
+        "Provide pipeline examples",
+        "Document module interaction patterns"
+      ]
+    },
+    {
+      "subtask_id": "DEV-2025-10-29-006-013",
+      "title": "Add performance benchmarks for DAG operations",
+      "description": "Create comprehensive benchmarks measuring performance of topological sort with various graph sizes, Register() overhead with dependencies, GetExecutionOrder() latency, and ComputeLevels() performance.",
+      "assigned_to": "GO_BACKEND",
+      "dependencies": ["DEV-2025-10-29-006-009"],
+      "estimated_effort": "2 hours",
+      "technical_requirements": [
+        "Benchmark topological sort with 10, 50, 100 nodes",
+        "Benchmark Register with dependency validation",
+        "Benchmark GetExecutionOrder with caching",
+        "Benchmark ComputeLevels performance",
+        "Benchmark concurrent operations",
+        "Establish performance baselines"
+      ],
+      "files_to_modify": [
+        "/Users/kousha/Sites/Local/GoMeta/GoMeta-HTTP/core/dag_test.go",
+        "/Users/kousha/Sites/Local/GoMeta/GoMeta-HTTP/core/registry_test.go"
+      ],
+      "tests_required": [
+        "BenchmarkTopologicalSort10Nodes",
+        "BenchmarkTopologicalSort50Nodes",
+        "BenchmarkTopologicalSort100Nodes",
+        "BenchmarkRegisterWithDependencies",
+        "BenchmarkGetExecutionOrder",
+        "BenchmarkComputeLevels",
+        "BenchmarkConcurrentOperations"
+      ],
+      "documentation_needed": [
+        "Document performance targets",
+        "Include benchmark results",
+        "Document optimization strategies"
+      ]
+    },
+    {
+      "subtask_id": "DEV-2025-10-29-006-014",
+      "title": "Update documentation and create examples",
+      "description": "Write comprehensive documentation including godoc comments, architecture updates, module dependency patterns, migration guide, and visual examples of dependency graphs.",
+      "assigned_to": "GO_BACKEND",
+      "dependencies": ["DEV-2025-10-29-006-012"],
+      "estimated_effort": "3 hours",
+      "technical_requirements": [
+        "Complete godoc for all public APIs",
+        "Update ARCHITECTURE.md with DAG section",
+        "Update MODULES.md with dependency patterns",
+        "Create migration guide for existing code",
+        "Provide visual graph examples",
+        "Document error handling strategies"
+      ],
+      "files_to_modify": [
+        "/Users/kousha/Sites/Local/GoMeta/ARCHITECTURE.md",
+        "/Users/kousha/Sites/Local/GoMeta/MODULES.md",
+        "/Users/kousha/Sites/Local/GoMeta/GoMeta-HTTP/core/dag.go",
+        "/Users/kousha/Sites/Local/GoMeta/GoMeta-HTTP/core/registry.go",
+        "/Users/kousha/Sites/Local/GoMeta/GoMeta-HTTP/core/module.go"
+      ],
+      "tests_required": [
+        "Verify examples compile and run",
+        "Test documentation code snippets",
+        "Validate migration guide steps"
+      ],
+      "documentation_needed": [
+        "API reference documentation",
+        "Dependency declaration guide",
+        "Common patterns and anti-patterns",
+        "Troubleshooting guide",
+        "Performance tuning guide"
+      ]
+    }
+  ],
+  "risks": [
+    {
+      "risk": "Performance degradation with large module graphs (100+ modules)",
+      "impact": "MEDIUM",
+      "mitigation": "Implement caching of topological sort results, use efficient adjacency list representation, benchmark with large graphs, optimize hot paths"
+    },
+    {
+      "risk": "Race conditions in concurrent module registration",
+      "impact": "HIGH",
+      "mitigation": "Use RWMutex for read-heavy optimization, extensive testing with -race flag, careful lock ordering, minimize critical sections"
+    },
+    {
+      "risk": "Incorrect cycle detection leading to false positives or negatives",
+      "impact": "HIGH",
+      "mitigation": "Use proven Kahn's algorithm, comprehensive test suite covering all cycle patterns, detailed logging of detection process"
+    },
+    {
+      "risk": "Breaking changes to existing Module interface",
+      "impact": "HIGH",
+      "mitigation": "Provide NoDependencies() helper, default empty implementation, clear migration guide, maintain backward compatibility with All()"
+    },
+    {
+      "risk": "Complex error messages confusing developers",
+      "impact": "MEDIUM",
+      "mitigation": "Include actionable suggestions in errors, provide clear examples, test error messages with real users, iterate based on feedback"
+    },
+    {
+      "risk": "Cache invalidation bugs causing stale execution orders",
+      "impact": "MEDIUM",
+      "mitigation": "Simple invalidation on any modification, comprehensive cache tests, optional cache disable flag for debugging"
+    },
+    {
+      "risk": "Memory leaks from retained module references",
+      "impact": "LOW",
+      "mitigation": "Proper cleanup in RemoveNode(), bounded data structures, memory profiling in tests"
+    },
+    {
+      "risk": "Integration issues with existing Runtime code",
+      "impact": "MEDIUM",
+      "mitigation": "Gradual rollout with feature flag, extensive integration testing, maintain fallback to All() if needed"
+    }
+  ],
+  "estimated_total_effort": "40 hours (5-7 days) broken down by role:\n- GO_BACKEND: 38 hours (core implementation, testing, integration)\n- Documentation: 2 hours (included in subtasks)\n- Code review and refinement: Included in estimates\n\nDay 1 (6h): Module interface update, DAG structure creation\nDay 2 (7h): Topological sort and level computation algorithms\nDay 3 (5h): Registry integration and validation\nDay 4 (6h): GetExecutionOrder, GetParallelGroups, error types\nDay 5 (5h): Runtime integration and pipeline testing\nDay 6 (7h): Comprehensive testing, benchmarks, race detection\nDay 7 (4h): Documentation, examples, final polish"
+}
