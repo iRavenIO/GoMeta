@@ -1,0 +1,17 @@
+# Ignore GoMeta-HTTP subdirectory (has its own repository)
+GoMeta-HTTP/
+
+# IDE and editor files
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Temporary files
+*.tmp
+*.log
