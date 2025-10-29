@@ -1,0 +1,34 @@
+# GoMeta Documentation Code Owners
+# https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners
+
+# Global owners - notified on all PRs
+* @koushamad
+
+# Project documentation
+/*.md @koushamad
+HANDOVER_DOCUMENT.md @koushamad
+README.md @koushamad
+
+# Task definitions
+/tasks/ @koushamad
+/tasks/**/*.md @koushamad
+
+# Reports and deliverables
+/reports/ @koushamad
+/reports/**/*.md @koushamad
+
+# Documentation guides
+/docs/ @koushamad
+DUAL_REPO_GIT_WORKFLOW.md @koushamad
+WORKFLOW_ORCHESTRATION.md @koushamad
+ERROR_RECOVERY_GUIDE.md @koushamad
+USER_GUIDE_AGENT_WORKFLOW.md @koushamad
+
+# Branch protection configuration
+GITHUB_BRANCH_PROTECTION_GUIDE.md @koushamad
+BRANCH_PROTECTION_CHECKLIST.md @koushamad
+GITHUB_PRO_UPGRADE_GUIDE.md @koushamad
+setup-branch-protection.sh @koushamad
+
+# GitHub workflows (if any added)
+/.github/workflows/ @koushamad
