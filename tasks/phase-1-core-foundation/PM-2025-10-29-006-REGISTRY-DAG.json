@@ -1,0 +1,574 @@
+{
+  "task_id": "PM-2025-10-29-006",
+  "original_task": "PO-006",
+  "title": "Implement Directed Acyclic Graph (DAG) System for Module Dependency Resolution",
+  "user_story": "As a GoMeta module developer, I want to declare explicit dependencies between modules, so that the Runtime executes modules in the correct order automatically, preventing initialization errors and ensuring data dependencies are satisfied",
+  "description": "Enhance the existing Registry with a robust Directed Acyclic Graph (DAG) system that manages module dependencies and resolves execution order through topological sorting. This system will allow modules to declare dependencies via a DependsOn() method, detect circular dependencies and missing dependencies at registration time, and provide the Runtime with a guaranteed-correct execution sequence. This is foundational for Phase 2 development where Parser must run before Generator, Generator before Builder, etc. The DAG implementation will use well-established algorithms (Kahn's or DFS-based topological sort) and include comprehensive error detection to prevent runtime failures due to incorrect module ordering.",
+  "business_value": "The DAG system is critical infrastructure that enables the modular, extensible architecture promised by GoMeta. Without dependency management, developers must manually ensure correct module registration order, which is error-prone, brittle, and doesn't scale as the system grows. By automating dependency resolution, we enable: (1) Safe addition of new modules without breaking existing pipelines, (2) Clear documentation of module relationships through code, (3) Early error detection during registration instead of runtime failures, (4) Foundation for future features like parallel execution and dynamic plugin loading. This directly supports GoMeta's goal of being a production-ready, extensible code generation framework that users can confidently customize and extend.",
+  "priority": "P0 (Critical)",
+  "estimated_complexity": "L (Large: 5-7 days)",
+  "dependencies": [
+    "PO-003: Basic Registry Implementation (COMPLETED) - DAG extends existing Registry structure",
+    "PO-002: Basic Context Implementation (COMPLETED) - Modules access Context during execution",
+    "PO-001: Core Module Interface (COMPLETED) - Interface will be extended with DependsOn() method",
+    "PM-2025-10-29-002: Runtime Testing (COMPLETED) - Ensures Runtime can leverage dependency-ordered execution"
+  ],
+  "blocks": [
+    "PO-007: Circular Dependency Detection - Builds on DAG error detection",
+    "All Phase 2 module implementations - Parser, Generator, Template Engine, Builder all require dependency ordering",
+    "PO-011: Pipeline Stages - Pipeline execution depends on correct module ordering",
+    "PO-034: Plugin System - Plugins will declare dependencies on core modules",
+    "Future parallel execution features - DAG levels enable concurrent execution of independent modules"
+  ],
+  "assumptions": [
+    "Module dependencies are declared statically (not computed dynamically at runtime)",
+    "Dependencies form a Directed Acyclic Graph (circular dependencies are errors, not supported)",
+    "All dependencies must be registered before dependent modules (no forward references in v1.0)",
+    "Module execution is currently sequential (parallel execution deferred to future)",
+    "DependsOn() method returns empty slice for modules with no dependencies",
+    "Module names are unique identifiers (enforced by existing Registry)",
+    "Topological sort produces a valid total ordering (one of possibly many valid orderings)",
+    "Missing dependencies are detected at registration time (fail-fast approach)",
+    "Self-referencing modules (A depends on A) are treated as errors",
+    "The number of modules is manageable (<100 modules expected in typical use)"
+  ],
+  "acceptance_criteria": [
+    "AC1: Module interface includes DependsOn() []string method",
+    "AC2: All existing modules (Registry, Context, Runtime) implement DependsOn() returning empty slice",
+    "AC3: DependencyGraph struct exists with AddNode, TopologicalSort, and ComputeLevels methods",
+    "AC4: Registry.Register() validates that all declared dependencies exist before accepting registration",
+    "AC5: Registry.Register() returns descriptive error if dependency is missing (includes module name and missing dependency)",
+    "AC6: Registry provides GetExecutionOrder() method returning []Module in dependency-resolved order",
+    "AC7: Topological sort correctly orders simple linear dependencies (A→B→C produces order A, B, C)",
+    "AC8: Topological sort correctly handles diamond dependencies (A→B,C; B→D; C→D produces valid order)",
+    "AC9: Topological sort correctly handles independent modules (A, B with no deps can be in any order)",
+    "AC10: Circular dependency detection identifies simple cycles (A→B→A)",
+    "AC11: Circular dependency detection identifies complex cycles (A→B→C→A)",
+    "AC12: Self-referencing modules are detected and rejected (A→A)",
+    "AC13: GetExecutionOrder() is deterministic for the same set of modules (repeated calls return same order)",
+    "AC14: ComputeLevels() returns modules grouped by dependency depth (Level 0: no deps, Level 1: depend on Level 0, etc.)",
+    "AC15: Registry remains thread-safe after DAG integration (concurrent Register and GetExecutionOrder calls)",
+    "AC16: Performance: Topological sort completes in <1ms for 100 modules with 200 dependencies",
+    "AC17: All tests pass with 'go test -race' flag (zero race conditions detected)",
+    "AC18: Unit tests achieve minimum 85% code coverage on dag.go",
+    "AC19: Integration test demonstrates Runtime executing modules in correct dependency order",
+    "AC20: Benchmark establishes baseline performance for topological sort with various graph sizes",
+    "AC21: Documentation includes dependency declaration examples for module developers",
+    "AC22: Zero regressions in existing Registry functionality (Register, Get, All methods work unchanged)",
+    "AC23: Error messages include actionable information (which module, which dependency, suggested fix)",
+    "AC24: GetExecutionOrder() returns error (not panic) for unresolvable graphs",
+    "AC25: Empty Registry (zero modules) returns empty execution order without error"
+  ],
+  "success_metrics": [
+    "Test Coverage: Minimum 85% on core/dag.go (target: 90%+)",
+    "Test Coverage: Maintain 100% on core/registry.go",
+    "Overall Core Package Coverage: Maintain or improve 92.6% overall coverage",
+    "Race Condition Detection: Zero race conditions detected with 'go test -race'",
+    "Performance: TopologicalSort() completes in <1ms for 100-node graph",
+    "Performance: Register() overhead <50 nanoseconds for dependency validation",
+    "Concurrency: System handles 100+ concurrent Register calls correctly",
+    "Reliability: 100% detection rate for circular dependencies (no false negatives)",
+    "Reliability: 100% detection rate for missing dependencies",
+    "Test Execution Time: Complete test suite runs in <2 seconds",
+    "Code Quality: Code review score of 9.5/10.0 or higher (exceeding 9.0 target)",
+    "Determinism: GetExecutionOrder() produces same result 1000 consecutive times",
+    "Integration: Zero failures in existing Registry tests after DAG integration",
+    "Edge Case Coverage: All 15+ edge cases have dedicated test functions"
+  ],
+  "functional_requirements": {
+    "module_interface_extension": {
+      "description": "Extend Module interface with dependency declaration",
+      "new_method": "DependsOn() []string - Returns slice of module names this module depends on",
+      "return_value": "Empty slice [] for modules with no dependencies (NOT nil)",
+      "usage_example": "func (m *GeneratorModule) DependsOn() []string { return []string{\"parser\", \"template\"} }",
+      "backward_compatibility": "All existing modules must implement DependsOn() returning []string{}"
+    },
+    "dependency_graph_structure": {
+      "description": "Internal graph representation for dependency management",
+      "components": [
+        "DependencyGraph struct: Container for graph data structures",
+        "nodes map[string]*GraphNode: Maps module name to graph node",
+        "edges map[string][]string: Maps module name to list of dependencies (adjacency list)",
+        "mu sync.RWMutex: Protects concurrent access to graph structures"
+      ],
+      "graph_node_fields": [
+        "Name string: Module identifier",
+        "Module Module: Reference to actual module instance",
+        "DependsOn []string: Copy of dependencies for quick access"
+      ],
+      "data_structure_choice": "Adjacency list (map of slices) for efficient traversal and insertion"
+    },
+    "topological_sort_algorithm": {
+      "description": "Resolve execution order using topological sort",
+      "algorithm": "Kahn's Algorithm (BFS-based)",
+      "rationale": "Easier to detect cycles than DFS, produces intuitive level-order traversal",
+      "steps": [
+        "1. Compute in-degree for each node (count incoming edges)",
+        "2. Initialize queue with all zero in-degree nodes (no dependencies)",
+        "3. Process queue: dequeue node, add to result, decrement neighbors' in-degrees",
+        "4. Add newly zero in-degree nodes to queue",
+        "5. Repeat until queue empty",
+        "6. If result length < node count, cycle exists (error)"
+      ],
+      "complexity": "O(V + E) where V = modules, E = dependencies",
+      "determinism": "Use sorted module names when multiple nodes have same in-degree for consistent ordering"
+    },
+    "dependency_validation": {
+      "description": "Validate dependencies at registration time",
+      "checks": [
+        "Missing dependency: Declared dependency not registered → Error",
+        "Self-reference: Module depends on itself → Error",
+        "Circular dependency: Cycle detected in graph → Error (detected by TopologicalSort)",
+        "Duplicate registration: Module name already exists → Error (existing Registry behavior)"
+      ],
+      "timing": "Validation occurs during Register() call before module is added",
+      "error_format": "fmt.Errorf with module name, dependency name, and actionable message"
+    },
+    "registry_integration": {
+      "description": "Enhance Registry with DAG capabilities",
+      "new_fields": [
+        "graph *DependencyGraph: Internal DAG representation"
+      ],
+      "modified_methods": [
+        "Register(module): Add dependency validation before accepting module",
+        "NewRegistry(): Initialize empty DependencyGraph"
+      ],
+      "new_methods": [
+        "GetExecutionOrder() ([]Module, error): Return topologically sorted modules",
+        "GetParallelGroups() ([][]Module, error): Return modules grouped by dependency level (future use)"
+      ],
+      "unchanged_methods": [
+        "Get(name) (Module, bool): Retrieval unchanged",
+        "All() []Module: Return in registration order (unchanged for backward compatibility)"
+      ]
+    },
+    "execution_order_resolution": {
+      "description": "Provide Runtime with correct execution sequence",
+      "method": "GetExecutionOrder() ([]Module, error)",
+      "behavior": "Perform topological sort on demand, return sorted module slice",
+      "caching": "NOT cached (recompute each call for simplicity in v1.0)",
+      "error_conditions": [
+        "Circular dependency detected during sort → Return error with cycle information",
+        "Graph structure invalid (should not happen) → Return error"
+      ],
+      "success_condition": "Return slice of Module interfaces in valid execution order"
+    },
+    "parallel_execution_groups": {
+      "description": "Group independent modules for future parallel execution",
+      "method": "ComputeLevels() [][]string (internal to DependencyGraph)",
+      "method_public": "GetParallelGroups() ([][]Module, error) (exposed by Registry)",
+      "algorithm": "Iterative level computation starting from zero in-degree nodes",
+      "output": "Slice of slices where each inner slice contains modules that can run in parallel",
+      "example": "[[parser], [template, validator], [generator], [builder]]",
+      "usage": "Not used by Runtime in v1.0, but available for future optimization"
+    },
+    "error_reporting": {
+      "description": "Clear, actionable error messages for dependency issues",
+      "missing_dependency_format": "module '%s' depends on missing module '%s'",
+      "circular_dependency_format": "circular dependency detected: cannot resolve execution order",
+      "self_reference_format": "module '%s' cannot depend on itself",
+      "suggested_action": "Include suggestion in error message when possible (e.g., 'register %s before %s')"
+    }
+  },
+  "non_functional_requirements": {
+    "performance": {
+      "topological_sort_latency": "Complete TopologicalSort() in <1ms for 100 modules with 200 dependencies",
+      "register_overhead": "Dependency validation adds <50ns overhead to Register() call",
+      "get_execution_order_latency": "<1ms for typical 10-20 module pipelines",
+      "memory_overhead": "DependencyGraph struct overhead <10 KB for typical 20-module system",
+      "scalability": "Support up to 100 modules without performance degradation"
+    },
+    "thread_safety": {
+      "race_detection": "Pass 'go test -race' with zero warnings",
+      "concurrent_register": "Support 100+ concurrent Register() calls (write-heavy)",
+      "concurrent_get_execution_order": "Support 1000+ concurrent GetExecutionOrder() calls (read-heavy)",
+      "lock_strategy": "Use sync.RWMutex in DependencyGraph: write lock for modifications, read lock for traversals",
+      "registry_lock_unchanged": "Existing Registry lock behavior unchanged"
+    },
+    "reliability": {
+      "circular_dependency_detection_rate": "100% detection (no false negatives)",
+      "missing_dependency_detection_rate": "100% detection",
+      "false_positive_rate": "0% (no valid graphs rejected)",
+      "deterministic_ordering": "Same module set produces same order 100% of time",
+      "error_recovery": "Registration failure leaves Registry in consistent state (failed module not added)"
+    },
+    "maintainability": {
+      "code_complexity": "Cyclomatic complexity <15 per method (TopologicalSort is inherently complex)",
+      "documentation": "All public methods have godoc comments with complexity analysis",
+      "test_coverage": "Minimum 85% line coverage, 90% branch coverage on dag.go",
+      "code_style": "Follows existing GoMeta conventions (see registry.go and registry_test.go)",
+      "algorithm_comments": "Topological sort implementation includes step-by-step comments"
+    },
+    "usability": {
+      "api_simplicity": "Modules declare dependencies with simple []string return value",
+      "error_clarity": "Error messages identify specific problem and affected modules",
+      "migration_ease": "Existing modules require only adding empty DependsOn() method",
+      "debugging_support": "Error messages include enough context to diagnose issues"
+    }
+  },
+  "edge_cases_to_handle": [
+    "Empty dependency list ([]string{}) → Module treated as having no dependencies, runs in first level",
+    "Single module with no dependencies → Execution order contains one module",
+    "Multiple independent modules (no shared deps) → All can be in Level 0, any order within level is valid",
+    "Long dependency chain (A→B→C→D→E) → Execution order is exactly A, B, C, D, E",
+    "Diamond dependency (A→B,C; B→D; C→D) → D runs after both B and C complete, order is A, (B or C), (C or B), D",
+    "Wide dependency tree (A→B,C,D,E,F) → B-F all in Level 1, can run after A in any order",
+    "Circular dependency (A→B→A) → Detected during TopologicalSort, error returned",
+    "Complex cycle (A→B→C→D→B) → Detected during TopologicalSort, error returned",
+    "Self-reference (A→A) → Detected during Register validation, error returned before graph modification",
+    "Missing dependency (A→B, but B not registered) → Detected during Register validation, error returned",
+    "Module depends on future module (A→B, B registered after A) → Error during A's registration (no forward references)",
+    "Empty Registry → GetExecutionOrder() returns empty slice without error",
+    "Registry with only independent modules → GetExecutionOrder() returns modules in registration order (or sorted by name)",
+    "Concurrent Register and GetExecutionOrder → Both operations complete correctly without race conditions",
+    "Register fails due to missing dependency → Failed module not added to Registry, graph unchanged",
+    "Dependency declared twice (DependsOn returns ['parser', 'parser']) → Treated as single dependency (deduplicated internally)",
+    "Module name with special characters → Treated as opaque string, no special handling",
+    "Very large graph (100 modules, 300 dependencies) → TopologicalSort completes in <1ms"
+  ],
+  "in_scope": [
+    "Extend Module interface with DependsOn() method",
+    "Implement DependencyGraph struct with AddNode, TopologicalSort, ComputeLevels",
+    "Enhance Registry.Register() to validate dependencies",
+    "Implement Registry.GetExecutionOrder() using topological sort",
+    "Implement Registry.GetParallelGroups() for future parallel execution",
+    "Detect missing dependencies at registration time",
+    "Detect circular dependencies during topological sort",
+    "Detect self-referencing modules during registration",
+    "Provide clear, actionable error messages",
+    "Update all existing modules to implement DependsOn()",
+    "Create core/dag.go with graph data structures and algorithms",
+    "Create core/dag_test.go with comprehensive unit tests",
+    "Update core/registry_test.go with DAG integration tests",
+    "Update Runtime to use GetExecutionOrder() instead of All()",
+    "Performance benchmarks for TopologicalSort with various graph sizes",
+    "Documentation of dependency declaration pattern",
+    "Maintain thread-safety with concurrent operations",
+    "Maintain 100% backward compatibility with existing Registry API"
+  ],
+  "out_of_scope": [
+    "Parallel execution of independent modules (use GetParallelGroups(), but Runtime doesn't execute in parallel yet)",
+    "Dynamic dependency resolution at runtime (dependencies are static, declared in code)",
+    "Optional dependencies (all dependencies are required in v1.0)",
+    "Conditional dependencies (no if-then dependency logic)",
+    "Dependency versioning (module names are unique, no versions)",
+    "Dependency injection (modules retrieve dependencies from Context, not passed as parameters)",
+    "Visualization of dependency graph (future enhancement: export to DOT format)",
+    "Caching of topological sort results (recompute each call in v1.0)",
+    "Priority-based execution order (topological sort alone determines order)",
+    "Wildcard dependencies (e.g., 'parser.*' to depend on all parser modules)",
+    "Event-based dependency waiting (events handled by PO-005, not DAG)",
+    "Forward references (module A cannot declare dependency on module B if B not yet registered)"
+  ],
+  "testing_requirements": {
+    "unit_tests_dag": {
+      "file": "core/dag_test.go",
+      "required_tests": [
+        "TestDependencyGraphAddNode: Verify node registration in graph",
+        "TestDependencyGraphTopologicalSortSimpleLinear: A→B→C produces A, B, C",
+        "TestDependencyGraphTopologicalSortDiamond: A→B,C; B→D; C→D produces valid order",
+        "TestDependencyGraphTopologicalSortIndependent: Multiple independent modules",
+        "TestDependencyGraphTopologicalSortComplexDAG: Large graph (20+ nodes) with multiple paths",
+        "TestDependencyGraphCircularDependencySimple: A→B→A detected",
+        "TestDependencyGraphCircularDependencyComplex: A→B→C→A detected",
+        "TestDependencyGraphSelfReference: A→A detected",
+        "TestDependencyGraphEmptyGraph: Zero nodes returns empty order",
+        "TestDependencyGraphSingleNode: One node returns one-element order",
+        "TestDependencyGraphComputeLevels: Verify correct level assignment",
+        "TestDependencyGraphComputeLevelsDiamond: Diamond produces 3 levels",
+        "TestDependencyGraphDeterministicOrdering: Same graph produces same order 1000 times",
+        "TestDependencyGraphDuplicateDependency: ['parser', 'parser'] handled correctly",
+        "TestDependencyGraphLargeScale: 100 nodes with 200 dependencies"
+      ],
+      "coverage_target": "85% minimum, 90% target",
+      "execution_time": "<500ms for all DAG unit tests"
+    },
+    "unit_tests_registry_integration": {
+      "file": "core/registry_test.go (add to existing)",
+      "required_tests": [
+        "TestRegistryRegisterWithDependencies: Simple A→B registration",
+        "TestRegistryRegisterMissingDependency: Error when dependency not registered",
+        "TestRegistryRegisterSelfReference: Error when module depends on itself",
+        "TestRegistryGetExecutionOrderSimple: Verify correct ordering for A→B→C",
+        "TestRegistryGetExecutionOrderDiamond: Verify correct ordering for diamond",
+        "TestRegistryGetExecutionOrderIndependent: Multiple independent modules",
+        "TestRegistryGetExecutionOrderCircular: Circular dependency detected",
+        "TestRegistryGetExecutionOrderEmpty: Empty registry returns empty order",
+        "TestRegistryGetParallelGroups: Verify correct level grouping",
+        "TestRegistryConcurrentRegisterWithDeps: 100 goroutines registering dependent modules",
+        "TestRegistryConcurrentGetExecutionOrder: 1000 goroutines calling GetExecutionOrder()",
+        "TestRegistryBackwardCompatibility: Get() and All() work unchanged",
+        "TestRegistryRollbackOnFailure: Failed registration doesn't corrupt graph"
+      ],
+      "coverage_target": "Maintain 100% on registry.go",
+      "execution_time": "<1 second for all Registry tests (including existing)"
+    },
+    "integration_tests": {
+      "required_tests": [
+        "TestRuntimeWithDependencies: Runtime executes modules in correct order",
+        "TestModuleDependencyViolation: Runtime reports error for circular dependencies",
+        "TestComplexPipeline: Parser→Template→Generator→Builder pipeline executes correctly"
+      ],
+      "execution_time": "<1 second for all integration tests"
+    },
+    "benchmarks": {
+      "required_benchmarks": [
+        "BenchmarkTopologicalSort10Nodes: 10 modules, 15 dependencies",
+        "BenchmarkTopologicalSort50Nodes: 50 modules, 100 dependencies",
+        "BenchmarkTopologicalSort100Nodes: 100 modules, 200 dependencies",
+        "BenchmarkRegisterWithDependencyValidation: Measure Register() overhead",
+        "BenchmarkGetExecutionOrder: Measure GetExecutionOrder() latency",
+        "BenchmarkComputeLevels: Measure parallel group computation"
+      ],
+      "baseline_targets": [
+        "TopologicalSort (10 nodes): <10 μs/op",
+        "TopologicalSort (100 nodes): <1000 μs/op",
+        "Register with validation: <500 ns/op",
+        "GetExecutionOrder: <1000 μs/op for typical pipeline"
+      ]
+    },
+    "quality_requirements": [
+      "All tests pass with 'go test -race' flag",
+      "Zero flaky tests (100% deterministic)",
+      "Well-documented test names describing what is tested",
+      "Table-driven tests for multiple graph topologies",
+      "Helper functions to reduce test code duplication",
+      "Mock modules with configurable dependencies",
+      "Visual representation of test graphs in comments (ASCII art or description)"
+    ]
+  },
+  "implementation_steps": {
+    "day_1": {
+      "focus": "Module interface and basic graph structure",
+      "tasks": [
+        "Update core/module.go to add DependsOn() []string method to Module interface",
+        "Add helper function: func NoDependencies() []string { return []string{} }",
+        "Update all existing mock modules in tests to implement DependsOn() returning []string{}",
+        "Create core/dag.go file",
+        "Define DependencyGraph struct with nodes, edges, mutex",
+        "Define GraphNode struct with Name, Module, DependsOn fields",
+        "Implement NewDependencyGraph() constructor",
+        "Implement AddNode(name, module, deps) method",
+        "Add comprehensive documentation explaining graph representation"
+      ],
+      "deliverables": [
+        "Updated core/module.go",
+        "New core/dag.go (~100 lines)",
+        "Updated test mock modules"
+      ]
+    },
+    "day_2": {
+      "focus": "Topological sort implementation",
+      "tasks": [
+        "Implement TopologicalSort() using Kahn's algorithm",
+        "Add detailed comments explaining each step of algorithm",
+        "Implement in-degree computation",
+        "Implement queue-based processing",
+        "Add deterministic ordering (sort nodes with same in-degree by name)",
+        "Implement cycle detection (result length < node count)",
+        "Return error with context if cycle detected",
+        "Add unit tests for TopologicalSort with various graph shapes"
+      ],
+      "deliverables": [
+        "TopologicalSort() method in dag.go (~80 lines)",
+        "Initial core/dag_test.go with 5-7 test functions"
+      ]
+    },
+    "day_3": {
+      "focus": "Registry integration and dependency validation",
+      "tasks": [
+        "Add graph *DependencyGraph field to Registry struct",
+        "Initialize graph in NewRegistry()",
+        "Update Register() to validate dependencies before accepting module",
+        "Check for missing dependencies (deps not in registry)",
+        "Check for self-references (module depends on itself)",
+        "Add module to graph via graph.AddNode() after validation",
+        "Implement GetExecutionOrder() method",
+        "Call graph.TopologicalSort() and convert names to modules",
+        "Handle errors from TopologicalSort gracefully",
+        "Add registry integration tests"
+      ],
+      "deliverables": [
+        "Updated core/registry.go",
+        "Added tests to core/registry_test.go",
+        "GetExecutionOrder() method functional"
+      ]
+    },
+    "day_4": {
+      "focus": "Parallel groups and advanced features",
+      "tasks": [
+        "Implement ComputeLevels() in DependencyGraph",
+        "Use iterative algorithm: find nodes with all deps processed, assign to current level",
+        "Implement GetParallelGroups() in Registry",
+        "Convert level names to module slices",
+        "Add tests for ComputeLevels with various graph shapes",
+        "Add tests for GetParallelGroups",
+        "Document parallel execution capability (not yet used by Runtime)",
+        "Benchmark topological sort with various graph sizes"
+      ],
+      "deliverables": [
+        "ComputeLevels() and GetParallelGroups() implemented",
+        "Benchmarks in dag_test.go",
+        "Documentation of parallel execution design"
+      ]
+    },
+    "day_5": {
+      "focus": "Runtime integration and comprehensive testing",
+      "tasks": [
+        "Update Runtime.Run() to call registry.GetExecutionOrder() instead of registry.All()",
+        "Handle errors from GetExecutionOrder() gracefully",
+        "Update Runtime.Init() similarly",
+        "Update Runtime.Shutdown() to use reverse of execution order",
+        "Add integration tests with Runtime using dependent modules",
+        "Test circular dependency detection in full pipeline",
+        "Test missing dependency detection in full pipeline",
+        "Update runtime_test.go with dependency-aware tests",
+        "Verify all existing Runtime tests still pass"
+      ],
+      "deliverables": [
+        "Updated core/runtime.go",
+        "Updated core/runtime_test.go",
+        "Integration tests in place"
+      ]
+    },
+    "day_6": {
+      "focus": "Edge case testing and thread-safety",
+      "tasks": [
+        "Add tests for all 18 edge cases listed above",
+        "Add concurrent Register tests with dependent modules",
+        "Add concurrent GetExecutionOrder tests",
+        "Run 'go test -race' extensively, fix any race conditions",
+        "Add stress tests (large graphs, many concurrent operations)",
+        "Test determinism (same graph 1000 times)",
+        "Add test for registration rollback on failure",
+        "Verify zero regressions in existing Registry tests"
+      ],
+      "deliverables": [
+        "Comprehensive edge case tests",
+        "Zero race conditions",
+        "Stress test results"
+      ]
+    },
+    "day_7": {
+      "focus": "Documentation, examples, and polish",
+      "tasks": [
+        "Add godoc comments to all public methods in dag.go",
+        "Add usage examples in module.go showing how to declare dependencies",
+        "Update ARCHITECTURE.md with DAG system section",
+        "Update MODULES.md with dependency declaration pattern",
+        "Create example modules showing dependency patterns (linear, diamond, wide)",
+        "Document error messages and how to diagnose issues",
+        "Add complexity analysis to TopologicalSort documentation",
+        "Run full test suite, verify all success metrics met",
+        "Generate coverage report, verify >85% on dag.go",
+        "Prepare code for review"
+      ],
+      "deliverables": [
+        "Complete documentation",
+        "Usage examples",
+        "Coverage report >85%",
+        "Code ready for review"
+      ]
+    }
+  },
+  "questions_for_architecture": [
+    "Q1: Should we use Kahn's algorithm (BFS-based) or DFS-based topological sort? Kahn's is easier to understand and naturally detects cycles, but DFS can provide more information about cycle structure.",
+    "Q2: Should DependsOn() return []string (slice of strings) or []ModuleName (custom type)? Custom type provides type safety but adds complexity.",
+    "Q3: Should GetExecutionOrder() cache the topological sort result, or recompute each call? Caching improves performance but adds complexity and invalidation logic.",
+    "Q4: How should we handle the case where modules are registered out of dependency order? Current design requires dependencies to be registered first (no forward references). Is this acceptable?",
+    "Q5: Should we allow modules to dynamically modify their dependencies after registration? Current design assumes static dependencies. Is dynamic modification needed?",
+    "Q6: Should ComputeLevels() sort modules within each level by name for determinism, or leave them in arbitrary order?",
+    "Q7: Should we provide a visualization method (e.g., ExportDOT() to generate GraphViz DOT format) for debugging dependency graphs?",
+    "Q8: How verbose should error messages be? Should circular dependency errors include the full cycle path (A→B→C→A) or just indicate a cycle exists?",
+    "Q9: Should we track and report unused modules (modules registered but not depended on by anything)? This could help identify dead code.",
+    "Q10: Should Register() return a multi-error if multiple dependencies are missing, or fail fast on first missing dependency?",
+    "Q11: Should we add a ValidateGraph() method that checks graph integrity without performing registration? This could help with testing and debugging.",
+    "Q12: What should happen if a module's DependsOn() returns duplicates (e.g., ['parser', 'parser'])? Deduplicate silently or return error?",
+    "Q13: Should we support optional dependencies (soft dependencies that don't fail if missing)? If so, how should they be declared?",
+    "Q14: Should GetExecutionOrder() be a method on Registry or a standalone function that takes a Registry? Method is more OOP, function is more testable.",
+    "Q15: Should we add telemetry/metrics (e.g., graph size, sort duration, number of levels) for monitoring and debugging?"
+  ],
+  "architectural_considerations": [
+    "Kahn's algorithm vs DFS: Kahn's produces level-order traversal which naturally groups independent modules, making it easier to implement parallel execution later. DFS-based topological sort can provide more detailed cycle information but is harder to parallelize.",
+    "Adjacency list representation: Using map[string][]string for edges is memory-efficient and provides O(1) lookup for a node's dependencies. Alternative matrix representation would use O(V²) memory.",
+    "Deterministic ordering: When multiple nodes have the same in-degree, sorting by name ensures GetExecutionOrder() returns the same sequence each time for the same module set. This aids debugging and testing.",
+    "No caching of topological sort: Recomputing each call simplifies invalidation logic and reduces state management. Performance cost is negligible (<1ms) for expected graph sizes.",
+    "Fail-fast validation: Detecting missing dependencies at registration time (not execution time) provides earlier feedback to developers. Tradeoff: modules must be registered in dependency order.",
+    "Read-write lock strategy: DependencyGraph uses RWMutex to allow concurrent reads (GetExecutionOrder) while serializing writes (Register). Assumes reads are more frequent than writes.",
+    "No forward references: Requiring dependencies to exist before dependents simplifies implementation and avoids complex two-pass registration. Tradeoff: registration order matters.",
+    "Static dependencies: DependsOn() is called once during registration and result is cached in graph. Dynamic dependency modification would require graph rebuilding and validation.",
+    "Thread-safety boundary: DependencyGraph is internal and thread-safe. Registry exposes thread-safe methods. Modules don't need to worry about concurrency.",
+    "Error recovery: Failed registration leaves Registry and DependencyGraph in consistent state (no partial updates). This is critical for reliability."
+  ],
+  "risks_and_mitigations": [
+    {
+      "risk": "Complex graphs cause topological sort to exceed 1ms target",
+      "impact": "MEDIUM - Slower startup time",
+      "probability": "LOW - Expected graphs are small (<20 modules)",
+      "mitigation": "Benchmark with 100-node graphs, optimize algorithm if needed, document performance characteristics"
+    },
+    {
+      "risk": "Race conditions in concurrent Register and GetExecutionOrder",
+      "impact": "HIGH - Data corruption, incorrect execution order",
+      "probability": "MEDIUM - Complex concurrent access patterns",
+      "mitigation": "Comprehensive -race testing, careful RWMutex usage, verify lock scopes, stress testing"
+    },
+    {
+      "risk": "False positive cycle detection (valid DAG rejected as cyclic)",
+      "impact": "HIGH - Blocks valid module configurations",
+      "probability": "LOW - Kahn's algorithm is well-tested",
+      "mitigation": "Extensive unit tests with known DAGs, verify against manual topological sorts"
+    },
+    {
+      "risk": "Missing dependencies not detected (false negative)",
+      "impact": "CRITICAL - Runtime failures, incorrect execution",
+      "probability": "LOW - Simple validation logic",
+      "mitigation": "Comprehensive tests for all missing dependency scenarios, code review focus on validation"
+    },
+    {
+      "risk": "DependsOn() implementation errors by module developers",
+      "impact": "MEDIUM - Incorrect execution order",
+      "probability": "MEDIUM - Human error in dependency declaration",
+      "mitigation": "Clear documentation, examples, validation errors with actionable messages, integration tests"
+    },
+    {
+      "risk": "Backward compatibility broken (existing Registry users affected)",
+      "impact": "HIGH - Existing code breaks",
+      "probability": "LOW - All() method unchanged",
+      "mitigation": "Comprehensive regression tests, maintain All() behavior, document migration path"
+    },
+    {
+      "risk": "Performance regression in Registry operations",
+      "impact": "MEDIUM - Slower module registration",
+      "probability": "LOW - Validation is O(D) where D = dependency count",
+      "mitigation": "Benchmark Register() before/after, ensure <50ns overhead, profile if needed"
+    },
+    {
+      "risk": "Insufficient error context for debugging dependency issues",
+      "impact": "MEDIUM - Hard to diagnose configuration problems",
+      "probability": "MEDIUM - Error messages need careful design",
+      "mitigation": "Include module names, dependency names, suggestions in errors, test error messages"
+    }
+  ],
+  "reference_implementation_style": "Follow the quality standards established by PM-2025-10-29-002 (Runtime testing: 100% coverage, 10.0/10.0 review) and PM-2025-10-29-001 (Registry testing: 100% coverage, perfect benchmarks). Use registry.go as a style reference for code structure, registry_test.go for testing patterns (mocks, table-driven tests, concurrency tests), and transaction_test.go for concurrent operation patterns. Aim for 90%+ coverage on dag.go, deterministic tests, comprehensive edge case coverage, and clear documentation.",
+  "migration_path": {
+    "existing_modules": "Add empty DependsOn() method: func (m *ModuleName) DependsOn() []string { return []string{} }",
+    "new_modules": "Declare dependencies explicitly: func (m *GeneratorModule) DependsOn() []string { return []string{\"parser\", \"template\"} }",
+    "runtime": "Runtime automatically uses GetExecutionOrder() after upgrade, no changes needed by Runtime users",
+    "testing": "Existing tests continue to work, new tests should use modules with dependencies to verify ordering",
+    "rollback": "If needed, can rollback by reverting Runtime to use All() instead of GetExecutionOrder()"
+  },
+  "future_enhancements": [
+    "Parallel execution using GetParallelGroups() - Execute all modules in same level concurrently",
+    "Optional dependencies - Soft dependencies that don't fail if missing (e.g., DependsOnOptional())",
+    "Dependency visualization - Export to DOT format for GraphViz rendering",
+    "Conditional dependencies - Dependencies that apply only under certain conditions",
+    "Dependency constraints - Version constraints, feature flags affecting dependencies",
+    "Dynamic dependency resolution - Modules can modify dependencies at runtime",
+    "Dependency injection - Auto-wire dependencies instead of Context lookup",
+    "Telemetry - Track graph metrics (size, depth, sort duration) for monitoring",
+    "Incremental topological sort - Update sort result incrementally when modules added",
+    "Dependency conflict resolution - Detect and resolve conflicting dependency requirements"
+  ],
+  "next_agent": "ARCHITECTURE"
+}
