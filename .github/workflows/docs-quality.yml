@@ -1,0 +1,65 @@
+name: Documentation Quality
+
+on:
+  push:
+    branches: [master]
+    paths: ['**.md']
+  pull_request:
+    branches: [master]
+    paths: ['**.md']
+
+jobs:
+  link-checker:
+    name: Check Markdown Links
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Run Lychee link checker
+        uses: lycheeverse/lychee-action@v1
+        with:
+          args: >
+            --offline
+            --no-progress
+            './**/*.md'
+          fail: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  markdown-lint:
+    name: Lint Markdown
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Run markdownlint
+        uses: nosborn/github-action-markdown-cli@v3.3.0
+        with:
+          files: .
+          config_file: '.markdownlint.json'
+          args: --fix --ignore node_modules --ignore .git
+
+      - name: Check for changes
+        run: |
+          if [ -n "$(git diff --name-only)" ]; then
+            echo "Markdown formatting issues detected:"
+            git diff
+            exit 1
+          fi
+
+  spell-check:
+    name: Check Spelling
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Run CSpell spell checker
+        uses: streetsidesoftware/cspell-action@v2
+        with:
+          files: '**/*.md'
+          config: '.cspell.json'
+          inline: true
+          check_dot_files: false
