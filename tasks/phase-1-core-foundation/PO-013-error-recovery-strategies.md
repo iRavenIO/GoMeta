@@ -98,7 +98,7 @@ func (rs *RetryStrategy) Retry(fn func() error, maxAttempts int) error {
 
     return fmt.Errorf("retry exhausted after %d attempts: %w", maxAttempts, lastErr)
 }
-```text
+```
 
 ---
 
@@ -114,3 +114,14 @@ func (rs *RetryStrategy) Retry(fn func() error, maxAttempts int) error {
 **Created**: 2025-10-29
 **Target Completion**: Week 2 of Phase 1
 **Estimated Effort**: 1 day
+## Related Tasks
+
+### Dependencies
+
+- [PO-012](./PO-012-*.md) - Must complete before this task
+
+### Dependents
+
+- [PO-015](./PO-015-*.md) - Depends on this task
+
+

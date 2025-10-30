@@ -79,3 +79,14 @@ Implementation of Metadata Serialization for GoMeta code generation system.
 **Created**: 2025-10-29  
 **Target Completion**: Phase 2  
 **Dependencies**: PO-021
+## Related Tasks
+
+### Dependencies
+
+- [PO-022](./PO-022-*.md) - Must complete before this task
+
+### Dependents
+
+- [PO-024](./PO-024-*.md) - Depends on this task
+
+

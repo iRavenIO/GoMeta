@@ -79,3 +79,15 @@ Implementation of Plugin Manager Core for GoMeta plugin architecture using hashi
 **Created**: 2025-10-29  
 **Target Completion**: Phase 3  
 **Dependencies**: Phase 2 complete
+## Related Tasks
+
+### Dependencies
+
+- [PO-033](./PO-033-*.md) - Must complete before this task
+
+### Dependents
+
+- [PO-035](./PO-035-*.md) - Depends on this task
+- [PO-037](./PO-037-*.md) - Depends on this task
+
+

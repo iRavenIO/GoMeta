@@ -366,6 +366,172 @@ Creates CLI commands:
 - Flag parsing
 - Help text generation
 
+## Architectural Patterns
+
+GoMeta employs several key architectural patterns throughout its implementation:
+
+### Strategy Pattern
+
+The **Strategy Pattern** is used extensively for pluggable behavior:
+
+**Implementation in Error Recovery** (`errors/recovery.go`):
+```go
+// Strategy interface for recovery mechanisms
+type RecoveryStrategy interface {
+    Recover(fn func() error) error
+}
+
+// Concrete strategies
+type RetryStrategy struct { /* ... */ }
+type FallbackStrategy struct { /* ... */ }
+type CircuitBreaker struct { /* ... */ }
+```
+
+**Benefits:**
+- Interchangeable recovery mechanisms
+- Easy to add new strategies without modifying existing code
+- Testable in isolation
+- Runtime strategy selection based on context
+
+**Used In:**
+- Error recovery strategies (retry, fallback, circuit breaker)
+- Module implementations (each module is a strategy)
+- Plugin system (plugins are strategies for code generation)
+
+### Functional Options Pattern
+
+The **Functional Options Pattern** is used for configuration throughout the codebase:
+
+**Implementation Example** (`errors/recovery.go`):
+```go
+type retryOption func(*RetryStrategy)
+
+// Option functions
+func WithMaxAttempts(max int) retryOption {
+    return func(rs *RetryStrategy) {
+        rs.maxAttempts = max
+    }
+}
+
+func WithJitter(enable bool) retryOption {
+    return func(rs *RetryStrategy) {
+        rs.useJitter = enable
+    }
+}
+
+// Constructor using options
+func NewRetryStrategy(opts ...retryOption) *RetryStrategy {
+    rs := &RetryStrategy{
+        maxAttempts: 3,  // defaults
+        initialBackoff: 100 * time.Millisecond,
+    }
+    for _, opt := range opts {
+        opt(rs)
+    }
+    return rs
+}
+```
+
+**Usage:**
+```go
+retry := NewRetryStrategy(
+    WithMaxAttempts(5),
+    WithJitter(true),
+    WithInitialBackoff(200*time.Millisecond),
+)
+```
+
+**Benefits:**
+- Clear default values
+- Optional parameters without many constructors
+- Backward compatible when adding new options
+- Self-documenting API
+- Compile-time type safety
+
+**Used In:**
+- All module constructors
+- Configuration builders
+- Recovery strategy initialization
+- Plugin configuration
+
+### Dependency Injection
+
+**Dependency Injection** is used throughout to avoid global state and improve testability:
+
+**Implementation** (Module Interface):
+```go
+type Module interface {
+    Name() string
+    DependsOn() []string  // Declare dependencies
+    Init(ctx *Context) error    // Receive injected context
+    Process(ctx *Context) error // All dependencies available
+    Shutdown(ctx *Context) error
+}
+```
+
+**Benefits:**
+- No global state
+- Easy to mock dependencies in tests
+- Clear dependency graph
+- Explicit contracts between components
+
+**Used In:**
+- Module system (Context injected to all modules)
+- Registry (modules declare dependencies)
+- Event bus (subscribers receive context)
+- Plugin system (plugins receive runtime context)
+
+### Observer Pattern (Event Bus)
+
+The **Observer Pattern** via Event Bus enables decoupled communication:
+
+**Implementation** (`core/eventbus.go`):
+```go
+// Subscribe to events
+eventBus.Subscribe("parser.complete", func(ctx context.Context, data interface{}) error {
+    // React to parser completion
+    return nil
+})
+
+// Publish events
+eventBus.Publish(ctx, "parser.complete", metadata)
+```
+
+**Benefits:**
+- Modules don't need to know about each other
+- Easy to add new listeners without changing publishers
+- Asynchronous event processing
+- Testable event flows
+
+**Used In:**
+- Inter-module communication
+- Progress reporting
+- Error notification
+- Plugin lifecycle events
+
+### Factory Pattern
+
+The **Factory Pattern** is used for creating modules and strategies:
+
+**Implementation:**
+```go
+// Module factories
+func NewParserModule() Module { return &Parser{} }
+func NewGeneratorModule() Module { return &Generator{} }
+
+// Strategy factories
+func NewRetryStrategy(opts ...retryOption) RecoveryStrategy
+func NewCircuitBreaker(name string, opts ...cbOption) RecoveryStrategy
+```
+
+**Benefits:**
+- Consistent creation interface
+- Easy to add new implementations
+- Testable with mock factories
+- Encapsulates creation logic
+
+---
+
 ## Design Principles
 
 1. **Deterministic**: Same input always produces same output

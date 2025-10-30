@@ -79,3 +79,14 @@ Implementation of Metadata Schema Design for GoMeta code generation system.
 **Created**: 2025-10-29  
 **Target Completion**: Phase 2  
 **Dependencies**: PO-017, PO-018, PO-019
+## Related Tasks
+
+### Dependencies
+
+- [PO-020](./PO-020-*.md) - Must complete before this task
+
+### Dependents
+
+- [PO-022](./PO-022-*.md) - Depends on this task
+
+

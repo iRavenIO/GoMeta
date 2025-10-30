@@ -79,3 +79,14 @@ Implementation of Built-in Templates for GoMeta code generation system.
 **Created**: 2025-10-29  
 **Target Completion**: Phase 2  
 **Dependencies**: PO-026, PO-027
+## Related Tasks
+
+### Dependencies
+
+- [PO-029](./PO-029-*.md) - Must complete before this task
+
+### Dependents
+
+- [PO-031](./PO-031-*.md) - Depends on this task
+
+

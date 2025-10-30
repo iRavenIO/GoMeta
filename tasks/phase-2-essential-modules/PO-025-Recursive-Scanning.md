@@ -79,3 +79,14 @@ Implementation of Recursive Scanning for GoMeta code generation system.
 **Created**: 2025-10-29  
 **Target Completion**: Phase 2  
 **Dependencies**: PO-024
+## Related Tasks
+
+### Dependencies
+
+- [PO-024](./PO-024-*.md) - Must complete before this task
+
+### Dependents
+
+- [PO-026](./PO-026-*.md) - Depends on this task
+
+

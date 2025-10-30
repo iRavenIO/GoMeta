@@ -79,3 +79,14 @@ Implementation of Command Registration System for GoMeta extension modules syste
 **Created**: 2025-10-29  
 **Target Completion**: Phase 4  
 **Dependencies**: Phase 2 complete
+## Related Tasks
+
+### Dependencies
+
+- [PO-059](./PO-059-*.md) - Must complete before this task
+
+### Dependents
+
+- [PO-061](./PO-061-*.md) - Depends on this task
+
+

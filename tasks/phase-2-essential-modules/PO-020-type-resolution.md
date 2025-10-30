@@ -66,3 +66,15 @@ Resolve Go types to determine database types, validation rules, and code generat
 - [ ] Tests with 80%+ coverage
 
 **Dependencies**: PO-017
+## Related Tasks
+
+### Dependencies
+
+- [PO-017](./PO-017-*.md) - Must complete before this task
+- [PO-019](./PO-019-*.md) - Must complete before this task
+
+### Dependents
+
+- [PO-021](./PO-021-*.md) - Depends on this task
+
+

@@ -79,3 +79,14 @@ Implementation of Code Formatting Integration for GoMeta code generation system.
 **Created**: 2025-10-29  
 **Target Completion**: Phase 2  
 **Dependencies**: PO-031
+## Related Tasks
+
+### Dependencies
+
+- [PO-031](./PO-031-*.md) - Must complete before this task
+
+### Dependents
+
+- [PO-033](./PO-033-*.md) - Depends on this task
+
+
