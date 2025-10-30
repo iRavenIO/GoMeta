@@ -1,34 +1,42 @@
-# GoMeta Documentation Code Owners
-# https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners
-
-# Global owners - notified on all PRs
-* @koushamad
-
-# Project documentation
-/*.md @koushamad
-HANDOVER_DOCUMENT.md @koushamad
-README.md @koushamad
-
-# Task definitions
-/tasks/ @koushamad
-/tasks/**/*.md @koushamad
-
-# Reports and deliverables
-/reports/ @koushamad
-/reports/**/*.md @koushamad
-
-# Documentation guides
-/docs/ @koushamad
-DUAL_REPO_GIT_WORKFLOW.md @koushamad
-WORKFLOW_ORCHESTRATION.md @koushamad
-ERROR_RECOVERY_GUIDE.md @koushamad
-USER_GUIDE_AGENT_WORKFLOW.md @koushamad
-
-# Branch protection configuration
-GITHUB_BRANCH_PROTECTION_GUIDE.md @koushamad
-BRANCH_PROTECTION_CHECKLIST.md @koushamad
-GITHUB_PRO_UPGRADE_GUIDE.md @koushamad
-setup-branch-protection.sh @koushamad
-
-# GitHub workflows (if any added)
-/.github/workflows/ @koushamad
+     STDIN
+   1 # CODEOWNERS file for GoMeta repository
+   2 #
+   3 # This file defines code ownership and required reviewers for pull requests.
+   4 # Lines starting with '#' are comments.
+   5 # Each line is a file pattern followed by one or more owners.
+   6 #
+   7 # Documentation: https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners
+   8 
+   9 # Default owners for everything in the repo
+  10 # These owners will be requested for review when someone opens a PR
+  11 *       @koushamad
+  12 
+  13 # Core documentation files require review
+  14 *.md    @koushamad
+  15 README.md @koushamad
+  16 CLAUDE.md @koushamad
+  17 llms.txt @koushamad
+  18 
+  19 # Architecture and design documents
+  20 ARCHITECTURE.md @koushamad
+  21 DEVELOPMENT_PHASES.md @koushamad
+  22 
+  23 # AI management and automation
+  24 /ai_management/ @koushamad
+  25 
+  26 # Task definitions
+  27 /tasks/ @koushamad
+  28 
+  29 # GitHub configuration and workflows
+  30 /.github/ @koushamad
+  31 
+  32 # Reports and completion documents
+  33 /reports/ @koushamad
+  34 
+  35 # GoMeta-HTTP subdirectory (Go codebase)
+  36 /GoMeta-HTTP/ @koushamad
+  37 
+  38 # Configuration files
+  39 *.yml @koushamad
+  40 *.yaml @koushamad
+  41 *.json @koushamad
