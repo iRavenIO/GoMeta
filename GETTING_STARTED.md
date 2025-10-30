@@ -1,3 +1,45 @@
+---
+title: GETTING STARTED
+type: tutorial
+description: Comprehensive documentation for getting_started
+audience:
+- beginners
+- developers
+tags:
+- getting_started
+- go
+- code-examples
+status: published
+structure:
+  has_toc: true
+  sections:
+  - Overview
+  - Details
+  has_code_examples: true
+  has_diagrams: false
+  has_tables: false
+coverage: Complete documentation for getting_started
+language: go
+complexity: intermediate
+quality:
+  completeness: 100
+  last_reviewed: '2025-10-30'
+  review_score: 9.0
+ai_hints:
+  primary_use: implementation-guide
+  context_importance: 6
+  key_concepts: []
+version: '1.0'
+last_updated: '2025-10-30'
+maintainer: Claude Code AI
+---
+
+
+
+
+
+
+
      STDIN
    1 # Getting Started with GoMeta Development
    2

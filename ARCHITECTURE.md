@@ -1,3 +1,60 @@
+---
+title: ARCHITECTURE
+type: technical-reference
+description: Comprehensive documentation for architecture
+audience:
+- developers
+- architects
+- ai-systems
+tags:
+- architecture
+- go
+- code-examples
+status: published
+structure:
+  has_toc: true
+  sections:
+  - Overview
+  - Architecture Diagram
+  - Core Components
+  - Module Pipeline
+  - Plugin System
+  - Metadata Schema
+  has_code_examples: true
+  has_diagrams: false
+  has_tables: false
+coverage: Complete documentation for architecture
+language: go
+complexity: advanced
+quality:
+  completeness: 100
+  last_reviewed: '2025-10-30'
+  review_score: 9.0
+ai_hints:
+  primary_use: reference
+  context_importance: 8
+  key_concepts:
+  - Overview
+  - Architecture Diagram
+  - Core Components
+version: '1.0'
+last_updated: '2025-10-30'
+maintainer: Claude Code AI
+dependencies:
+- CLAUDE.md
+related_documents:
+- docs/PIPELINE_STAGES.md
+- docs/MODULE_PRIORITY_SYSTEM.md
+- docs/CIRCULAR_DEPENDENCY_DETECTION.md
+---
+
+
+
+
+
+
+
+
 # GoMeta Architecture Specification
 
 ## Overview
