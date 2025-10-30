@@ -4,6 +4,7 @@
   "MD013": false,
   "MD029": false,
   "MD036": false,
+  "MD040": false,
   "MD051": false,
   "no-hard-tabs": true,
   "proper-names": true,
@@ -28,7 +29,7 @@
   "heading-increment": true,
   "first-line-h1": false,
   "no-inline-html": false,
-  "single-title": true,
+  "single-title": false,
   "no-trailing-spaces": true,
   "unordered-list-marker-space": true,
   "no-duplicate-heading": {

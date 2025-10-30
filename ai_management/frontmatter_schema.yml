@@ -41,7 +41,7 @@ type:
     - "feature-guide"         # Feature-specific documentation
     - "ai-guidance"           # AI system instructions
     - "best-practices"        # Development patterns and practices
-    - "workflow-documentation" # Process and workflow guides
+    - "workflow-documentation"  # Process and workflow guides
     - "api-reference"         # API and interface documentation
     - "troubleshooting"       # Error resolution and debugging
     - "tutorial"              # Step-by-step learning materials
@@ -281,7 +281,7 @@ ai_hints:
     type: string
     enum:
       - "context-setting"      # Use to establish baseline understanding
-      - "implementation-guide" # Use for step-by-step implementation
+      - "implementation-guide"  # Use for step-by-step implementation
       - "code-generation"      # Use for generating code
       - "debugging"            # Use for problem diagnosis
       - "learning"             # Use for educational purposes
@@ -555,7 +555,6 @@ implementation:
     - "Dependency graph validator"
 
 ---
-
-**Schema Status:** Ready for Phase 0.5 Implementation
-**Created:** 2025-10-30
-**Version:** 1.0
+# Schema Status: Ready for Phase 0.5 Implementation
+# Created: 2025-10-30
+# Version: 1.0

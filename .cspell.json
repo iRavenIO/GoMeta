@@ -6,6 +6,7 @@
     "GoMeta",
     "iRavenIO",
     "Kousha",
+    "llms",
     "Codecov",
     "golangci",
     "govulncheck",

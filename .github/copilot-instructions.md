@@ -66,7 +66,7 @@ quality:
 
 ## Section 1: Project Context
 
-### What is GoMeta?
+### What is GoMeta
 
 GoMeta is a **Go metadata generation framework** that automatically generates boilerplate code from metadata definitions. It's designed to be:
 
@@ -77,7 +77,7 @@ GoMeta is a **Go metadata generation framework** that automatically generates bo
 
 ### Architecture Overview
 
-```
+```text
 ┌─────────────────────────────────────────────────────────┐
 │                    GoMeta Framework                      │
 ├─────────────────────────────────────────────────────────┤
@@ -237,7 +237,7 @@ func (cb *CircuitBreaker) Recover(fn func() error) error { ... }
 
 **GOOD:**
 
-```
+```text
 gometa-http/
   ├── core/              # Core runtime, events, registry
   │   ├── runtime.go
@@ -478,7 +478,7 @@ func process(processor *DataProcessor) error {
 
 **GOOD:**
 
-```
+```text
 Package A (higher level)
     ↓ imports
 Package B (lower level)
@@ -493,7 +493,7 @@ Example:
 
 **BAD:**
 
-```
+```text
 Package A ↔ Package B (circular imports)
 Package A → Package B → Package A
 
@@ -865,7 +865,7 @@ if err := criticalOperation(); err != nil {
 
 **Example Response:**
 
-```
+```text
 ✅ APPROVED
 
 Strengths:
@@ -890,7 +890,7 @@ No changes needed.
 
 **Example Response:**
 
-```
+```text
 🟡 CHANGES REQUESTED
 
 1. Line 45: Missing error check
@@ -906,6 +906,7 @@ No changes needed.
 3. Add test for error case
 
 4. Consider using exponential backoff (reference: PO-013)
+
 ```
 
 ### When to Suggest Improvements
@@ -920,7 +921,8 @@ No changes needed.
 
 **Example Response:**
 
-```
+```text
+
 💡 SUGGESTIONS FOR IMPROVEMENT
 
 1. Consider circuit breaker for external API calls
@@ -934,6 +936,7 @@ No changes needed.
 
 3. Consider functional options for configuration
    Reference: PO-009 (Configuration System)
+
 ```
 
 ---
@@ -1120,6 +1123,7 @@ Use it like this...
 ```
 
 **Why This Matters:**
+
 - READMEs score 5/10 when missing these elements
 - With proper structure, READMEs score 9.5/10
 - AI systems rely heavily on frontmatter for context loading
@@ -1128,6 +1132,7 @@ Use it like this...
 **Before/After Example:**
 
 **BEFORE (5.0/10):**
+
 ```markdown
 # GoMeta-HTTP
 
@@ -1139,6 +1144,7 @@ This is the implementation repository.
 ```
 
 **AFTER (9.5/10):**
+
 ```markdown
 ---
 [64 lines of comprehensive frontmatter]
@@ -1235,7 +1241,7 @@ When reviewing ANY code, check in this order:
 
 ### File Locations
 
-```
+```text
 /Users/kousha/Sites/Local/GoMeta/
 ├── GoMeta-HTTP/
 │   ├── core/
@@ -1267,11 +1273,11 @@ When reviewing ANY code, check in this order:
 
 ### Key Documentation Files
 
-- **[CLAUDE.md](/CLAUDE.md)** - Claude-specific development guidance
-- **[ARCHITECTURE.md](/ARCHITECTURE.md)** - System design and components
-- **[llms.txt](/llms.txt)** - General AI project guidance
-- **[ai_management/FRAMEWORK_DOCUMENTATION.md](/ai_management/FRAMEWORK_DOCUMENTATION.md)** - Framework documentation
-- **[ai_management/frontmatter_schema.yml](/ai_management/frontmatter_schema.yml)** - Markdown frontmatter schema
+- **[CLAUDE.md](../CLAUDE.md)** - Claude-specific development guidance
+- **[ARCHITECTURE.md](../ARCHITECTURE.md)** - System design and components
+- **[llms.txt](../llms.txt)** - General AI project guidance
+- **[ai_management/FRAMEWORK_DOCUMENTATION.md](../ai_management/FRAMEWORK_DOCUMENTATION.md)** - Framework documentation
+- **[ai_management/frontmatter_schema.yml](../ai_management/frontmatter_schema.yml)** - Markdown frontmatter schema
 
 ### Phase References
 
@@ -1338,7 +1344,7 @@ When asked to review code:
 
 ### Example Review Response Format
 
-```markdown
+```text
 ## Code Review: [filename.go]
 
 ### ✅ Strengths
@@ -1366,6 +1372,7 @@ When asked to review code:
    **Rationale:** [Why it's better]
    **Reference:** [Example or standard]
    **Example:**
+
    ```go
    [Code example]
    ```
@@ -1381,6 +1388,7 @@ When asked to review code:
 - [ ] Approved as-is
 - [ ] Needs changes (specified above)
 - [ ] Needs suggestions addressed before merge
+
 ```
 
 ---
