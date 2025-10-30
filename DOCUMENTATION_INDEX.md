@@ -141,19 +141,19 @@ System architecture and technical design documents.
   - Context and transaction system
 
 ### Feature Documentation
-- **[docs/PIPELINE_STAGES.md](./docs/PIPELINE_STAGES.md)** (842 lines)
+- **[PIPELINE_STAGES.md](https://github.com/iRavenIO/GoMeta-HTTP/blob/master/docs/PIPELINE_STAGES.md)** (842 lines)
   - Pipeline stage management system
   - Lifecycle hooks
   - Per-stage metrics
   - Usage examples
 
-- **[docs/MODULE_PRIORITY_SYSTEM.md](./docs/MODULE_PRIORITY_SYSTEM.md)** (460 lines)
+- **[MODULE_PRIORITY_SYSTEM.md](https://github.com/iRavenIO/GoMeta-HTTP/blob/master/docs/MODULE_PRIORITY_SYSTEM.md)** (460 lines)
   - Priority-based execution (P0-P3)
   - Modified Kahn's algorithm
   - Deterministic ordering
   - Best practices
 
-- **[docs/CIRCULAR_DEPENDENCY_DETECTION.md](./docs/CIRCULAR_DEPENDENCY_DETECTION.md)** (392 lines)
+- **[CIRCULAR_DEPENDENCY_DETECTION.md](https://github.com/iRavenIO/GoMeta-HTTP/blob/master/docs/CIRCULAR_DEPENDENCY_DETECTION.md)** (392 lines)
   - Cycle detection algorithm
   - Error visualization
   - Fix suggestions

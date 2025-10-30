@@ -337,9 +337,9 @@ Both repositories have branch protection enabled:
 - [GITHUB_PRO_UPGRADE_GUIDE.md](./GITHUB_PRO_UPGRADE_GUIDE.md)
 
 ### Feature Documentation
-- [docs/PIPELINE_STAGES.md](./docs/PIPELINE_STAGES.md)
-- [docs/MODULE_PRIORITY_SYSTEM.md](./docs/MODULE_PRIORITY_SYSTEM.md)
-- [docs/CIRCULAR_DEPENDENCY_DETECTION.md](./docs/CIRCULAR_DEPENDENCY_DETECTION.md)
+- [PIPELINE_STAGES.md](https://github.com/iRavenIO/GoMeta-HTTP/blob/master/docs/PIPELINE_STAGES.md)
+- [MODULE_PRIORITY_SYSTEM.md](https://github.com/iRavenIO/GoMeta-HTTP/blob/master/docs/MODULE_PRIORITY_SYSTEM.md)
+- [CIRCULAR_DEPENDENCY_DETECTION.md](https://github.com/iRavenIO/GoMeta-HTTP/blob/master/docs/CIRCULAR_DEPENDENCY_DETECTION.md)
 
 ### API Reference
 - [MODULES.md](./MODULES.md) - Module specifications

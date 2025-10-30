@@ -702,9 +702,9 @@
  701 - [TESTING_SUMMARY.md](./TESTING_SUMMARY.md) - Test suite overview
  702 
  703 ### Feature Documentation
- 704 - [docs/PIPELINE_STAGES.md](./docs/PIPELINE_STAGES.md) - Stage management
- 705 - [docs/MODULE_PRIORITY_SYSTEM.md](./docs/MODULE_PRIORITY_SYSTEM.md) - Priority system
- 706 - [docs/CIRCULAR_DEPENDENCY_DETECTION.md](./docs/CIRCULAR_DEPENDENCY_DETECTION.md) - Dependency detection
+ 704 - [PIPELINE_STAGES.md](https://github.com/iRavenIO/GoMeta-HTTP/blob/master/docs/PIPELINE_STAGES.md) - Stage management
+ 705 - [MODULE_PRIORITY_SYSTEM.md](https://github.com/iRavenIO/GoMeta-HTTP/blob/master/docs/MODULE_PRIORITY_SYSTEM.md) - Priority system
+ 706 - [CIRCULAR_DEPENDENCY_DETECTION.md](https://github.com/iRavenIO/GoMeta-HTTP/blob/master/docs/CIRCULAR_DEPENDENCY_DETECTION.md) - Dependency detection
  707 
  708 ### External References
  709 - [Go AST Primer](https://eli.thegreenplace.net/2021/rewriting-go-source-code-with-ast-tooling/)
