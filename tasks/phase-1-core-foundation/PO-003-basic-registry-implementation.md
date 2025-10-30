@@ -27,7 +27,7 @@ type Registry struct {
     modules map[string]Module
     order   []string
 }
-```
+```text
 
 - Module storage by name
 - Order preservation for execution sequence
@@ -75,9 +75,10 @@ type Registry struct {
 ## Implementation Details
 
 ### File Location
-```
+
+```text
 GoMeta/core/registry.go
-```
+```text
 
 ### Key Code Sections
 
@@ -102,40 +103,45 @@ func (r *Registry) GetAll() []Module {
     }
     return modules
 }
-```
+```text
 
 ---
 
 ## Testing
 
 ### Test File
+
 `GoMeta/core/registry_test.go` - ⚠️ MISSING (reduces score slightly)
 
 ### Required Tests (Not Yet Written)
 
 1. **Registration**
+
    ```go
    func TestRegistryRegister(t *testing.T)
    func TestRegistryDuplicateNames(t *testing.T)
-   ```
+```text
 
 2. **Retrieval**
+
    ```go
    func TestRegistryGet(t *testing.T)
    func TestRegistryGetMissing(t *testing.T)
    func TestRegistryGetAll(t *testing.T)
-   ```
+```text
 
 3. **Order Preservation**
+
    ```go
    func TestRegistryOrderPreservation(t *testing.T)
-   ```
+```text
 
 ---
 
 ## Score Rationale: 8/10
 
 ### Strengths (+)
+
 - ✅ Clean, simple design
 - ✅ Order preservation works correctly
 - ✅ Efficient O(1) lookup
@@ -143,12 +149,14 @@ func (r *Registry) GetAll() []Module {
 - ✅ Well-structured code
 
 ### Weaknesses (-)
+
 - ❌ No test file (deduction)
 - ❌ No concurrency safety (not thread-safe for concurrent Register calls)
 - ❌ No dependency resolution (addressed in PO-006)
 - ❌ Silent duplicate handling (should log warning?)
 
 ### What Would Make It 10/10
+
 - Comprehensive test suite
 - Thread-safety for concurrent operations
 - Logging for duplicate registrations
@@ -159,9 +167,11 @@ func (r *Registry) GetAll() []Module {
 ## Dependencies
 
 ### Depends On
+
 - `core.Module` interface
 
 ### Blocks
+
 - `core.Runtime` (uses Registry to manage modules)
 - PO-006: Advanced Registry with DAG
 
@@ -197,7 +207,7 @@ modules := registry.GetAll()
 for _, module := range modules {
     module.Init(ctx)
 }
-```
+```text
 
 ---
 
@@ -218,11 +228,13 @@ for _, module := range modules {
 ## Notes
 
 This is a solid basic implementation that serves the current needs. It successfully:
+
 - Preserves registration order (critical for pipeline)
 - Provides fast lookup by name
 - Has a clean, simple API
 
 For production use, it needs:
+
 1. **Tests** (important for reliability)
 2. **Thread-safety** (if concurrent registration is needed)
 3. **Better error handling** (logging for duplicates)
@@ -239,6 +251,7 @@ Score reflects that it fully meets current requirements but lacks production pol
 4. **No Dependency Tracking**: Modules execute in registration order only
 
 These limitations will be addressed in:
+
 - PO-006: Advanced Registry with DAG
 - PO-007: Circular Dependency Detection
 

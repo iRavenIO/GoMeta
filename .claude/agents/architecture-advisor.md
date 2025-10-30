@@ -66,7 +66,7 @@ Your Core Responsibilities:
     "risks_and_mitigations": "Key risks and how to address them"
   }
 }
-```
+```text
 
 Operational Guidelines:
 

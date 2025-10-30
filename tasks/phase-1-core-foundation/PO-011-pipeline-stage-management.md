@@ -27,13 +27,14 @@ Enhance the Runtime to support explicit pipeline stages with lifecycle hooks, st
 ### Functional Requirements
 
 1. **Pipeline Stages**
-   ```
+
+```text
    Stage 1: Initialization (config, logging, plugins)
    Stage 2: Parsing (model discovery, AST parsing)
    Stage 3: Generation (template application, code generation)
    Stage 4: Build (compilation, linking)
    Stage 5: Deployment (optional)
-   ```
+```text
 
 2. **Stage Management**
    - Stages execute sequentially
@@ -42,6 +43,7 @@ Enhance the Runtime to support explicit pipeline stages with lifecycle hooks, st
    - Stages can be skipped via config
 
 3. **Stage Hooks**
+
    ```go
    type Stage interface {
        Name() string
@@ -50,7 +52,7 @@ Enhance the Runtime to support explicit pipeline stages with lifecycle hooks, st
        AfterStage(ctx *Context) error
        OnError(ctx *Context, err error) error
    }
-   ```
+```text
 
 ---
 
@@ -100,7 +102,7 @@ func (s *Stage) Execute(ctx *Context) error {
 
     return nil
 }
-```
+```text
 
 ### Runtime Integration
 
@@ -135,7 +137,7 @@ func (r *Runtime) Run() error {
 
     return nil
 }
-```
+```text
 
 ---
 

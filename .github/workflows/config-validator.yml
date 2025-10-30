@@ -97,7 +97,7 @@ jobs:
             exit 0
           fi
 
-          python3 << 'EOF'
+          python3 << EOF
           import json
           import sys
           import os

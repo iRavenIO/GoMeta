@@ -110,12 +110,14 @@
 ### GoMeta-HTTP (main branch)
 
 **Required Status Checks:**
+
 - ✅ `build-test` (REQUIRED)
 - ✅ `lint-vet` (REQUIRED)
 - ✅ `vulnerability-scan` (REQUIRED)
 - ✅ `check-dockerfile` (REQUIRED)
 
 **Protection Rules:**
+
 - ✅ Require 1+ PR approvals
 - ✅ Dismiss stale reviews
 - ✅ Require branches to be up to date
@@ -129,10 +131,12 @@
 ### GoMeta (master branch)
 
 **Required Status Checks:**
+
 - ⚠️ No CI/CD yet (documentation repo)
 - 💡 Consider adding: Markdown linting, link validation
 
 **Protection Rules:**
+
 - ✅ Require 1+ PR approvals
 - ✅ Dismiss stale reviews
 - ✅ Require branches to be up to date
@@ -148,17 +152,18 @@
 ## Implementation Steps
 
 ### Step 1: Review Documentation (5 minutes)
+
 ```bash
 # Read the comprehensive guide
 open GITHUB_BRANCH_PROTECTION_GUIDE.md
 
 # Or the quick reference
 open BRANCH_PROTECTION_CHECKLIST.md
-```
+```text
 
 ### Step 2: Configure GoMeta-HTTP (10 minutes)
 
-1. Go to: https://github.com/iRavenIO/GoMeta-HTTP/settings/branches
+1. Go to: <https://github.com/iRavenIO/GoMeta-HTTP/settings/branches>
 2. Click "Add rule" or "Add branch protection rule"
 3. Branch name pattern: `main`
 4. Follow the checklist in BRANCH_PROTECTION_CHECKLIST.md
@@ -171,7 +176,7 @@ open BRANCH_PROTECTION_CHECKLIST.md
 
 ### Step 3: Configure GoMeta (5 minutes)
 
-1. Go to: https://github.com/iRavenIO/GoMeta/settings/branches
+1. Go to: <https://github.com/iRavenIO/GoMeta/settings/branches>
 2. Click "Add rule" or "Add branch protection rule"
 3. Branch name pattern: `master`
 4. Follow the checklist in BRANCH_PROTECTION_CHECKLIST.md
@@ -200,24 +205,29 @@ open BRANCH_PROTECTION_CHECKLIST.md
 ### Step 6: Test Configuration (15 minutes)
 
 **Test 1: Block Direct Push**
+
 ```bash
 git checkout main
 echo "test" >> test.txt
 git add test.txt
 git commit -m "test: Direct push"
 git push origin main
-```
+```text
+
 Expected: ❌ Push rejected
 
 **Test 2: Successful PR Flow**
+
 ```bash
 git checkout -b test/branch-protection
 echo "# Test" >> TEST.md
 git add TEST.md
 git commit -m "docs: Test branch protection"
 git push origin test/branch-protection
-```
+```text
+
 Then:
+
 1. Create PR on GitHub
 2. Wait for checks to pass ✅
 3. Request review
@@ -225,13 +235,15 @@ Then:
 5. Verify branch auto-deleted
 
 **Test 3: Failed Checks**
+
 ```bash
 git checkout -b test/failing-checks
 # Introduce a syntax error
 git add .
 git commit -m "test: Failing checks"
 git push origin test/failing-checks
-```
+```text
+
 Then create PR - Expected: ❌ Checks fail, cannot merge
 
 ---
@@ -258,14 +270,16 @@ git config --global commit.gpgsign true
 
 # Test
 echo "test" | gpg --clearsign
-```
+```text
 
 ### Add to GitHub
+
 1. Go to: GitHub → Settings → SSH and GPG keys → New GPG key
 2. Paste the public key
 3. Save
 
 **After all team members set up GPG:**
+
 - Enable "Require signed commits" in branch protection
 
 ---
@@ -273,6 +287,7 @@ echo "test" | gpg --clearsign
 ## Benefits
 
 ### Security
+
 - ✅ Prevents accidental direct pushes to main/master
 - ✅ All changes reviewed before merge
 - ✅ Automated security scans (govulncheck, Trivy)
@@ -280,18 +295,21 @@ echo "test" | gpg --clearsign
 - ✅ Signed commits ensure authenticity (if enabled)
 
 ### Code Quality
+
 - ✅ Automated tests must pass (80%+ coverage)
 - ✅ Linting enforced (golangci-lint)
 - ✅ Race condition detection
 - ✅ All conversations resolved before merge
 
 ### Workflow
+
 - ✅ Linear git history (clean, easy to follow)
 - ✅ Auto-delete merged branches (cleanup)
 - ✅ Status checks visible in PR
 - ✅ Clear audit trail of all changes
 
 ### Team Collaboration
+
 - ✅ Consistent review process
 - ✅ No exceptions (even for admins)
 - ✅ Automated quality gates
@@ -306,6 +324,7 @@ echo "test" | gpg --clearsign
 ⚠️ **Status checks won't appear in the dropdown until they've run at least once.**
 
 **Solution:**
+
 1. Create a test PR first
 2. Let all workflows run
 3. Then the checks will appear in branch protection settings
@@ -322,6 +341,7 @@ If anyone doesn't have GPG set up, they won't be able to push commits.
 ✅ **Linear history prevents merge commits.**
 
 Use these merge strategies:
+
 - "Squash and merge" (recommended for feature PRs)
 - "Rebase and merge" (maintains individual commits)
 
@@ -337,7 +357,7 @@ This is best practice. Even repository owners should follow the rules.
 
 ## Success Metrics
 
-### Configuration is successful when:
+### Configuration is successful when
 
 - [ ] GoMeta-HTTP branch protection configured
 - [ ] GoMeta branch protection configured
@@ -354,17 +374,20 @@ This is best practice. Even repository owners should follow the rules.
 ## Maintenance Schedule
 
 ### Weekly (5 minutes)
+
 - Review Dependabot alerts
 - Check failed CI/CD runs
 - Verify coverage reports (maintain 80%+)
 
 ### Monthly (15 minutes)
+
 - Review branch protection effectiveness
 - Update status checks if workflows change
 - Clean up stale branches
 - Review CODEOWNERS if applicable
 
 ### Quarterly (30 minutes)
+
 - Audit security settings
 - Review GPG keys
 - Assess if stricter rules needed (e.g., 2+ approvals)
@@ -385,12 +408,14 @@ This is best practice. Even repository owners should follow the rules.
 ## Repository Status
 
 ### GoMeta Repository
+
 - **Commit:** 636d94a
 - **Files Added:** 2 documentation files
 - **Status:** Clean, up to date with origin/master
 - **Ready for:** Branch protection configuration
 
 ### GoMeta-HTTP Repository
+
 - **Branch:** main
 - **CI/CD:** 6 workflows (4 required status checks)
 - **Status:** Clean, operational
@@ -401,6 +426,7 @@ This is best practice. Even repository owners should follow the rules.
 ## Next Actions
 
 ### Immediate (30 minutes total)
+
 1. ✅ Review GITHUB_BRANCH_PROTECTION_GUIDE.md
 2. ⏳ Configure GoMeta-HTTP branch protection (10 min)
 3. ⏳ Configure GoMeta branch protection (5 min)
@@ -409,11 +435,13 @@ This is best practice. Even repository owners should follow the rules.
 6. ⏳ Test configuration (15 min)
 
 ### Optional (15-30 minutes)
+
 - Set up GPG signing for team members
 - Create CODEOWNERS files
 - Add CI/CD to GoMeta repository
 
 ### Follow-up (ongoing)
+
 - Train team on new workflow
 - Monitor Dependabot alerts
 - Review coverage reports weekly
@@ -427,6 +455,7 @@ This is best practice. Even repository owners should follow the rules.
 **Cause:** Workflows haven't run yet
 
 **Solution:**
+
 1. Create a test PR
 2. Let workflows run
 3. Checks will then appear
@@ -437,6 +466,7 @@ This is best practice. Even repository owners should follow the rules.
 **Cause:** GPG not configured but "Require signed commits" is enabled
 
 **Solution:**
+
 - Either set up GPG (see guide)
 - Or disable "Require signed commits" temporarily
 
@@ -445,11 +475,13 @@ This is best practice. Even repository owners should follow the rules.
 **Cause:** "Require branches to be up to date" is enabled
 
 **Solution:**
+
 ```bash
 git checkout your-branch
 git pull origin main --rebase
 git push origin your-branch --force-with-lease
-```
+```text
+
 Or use GitHub's "Update branch" button
 
 ---
@@ -457,11 +489,13 @@ Or use GitHub's "Update branch" button
 ## Support and References
 
 ### Documentation
+
 - [GitHub Branch Protection](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches)
 - [Required Status Checks](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/collaborating-on-repositories-with-code-quality-features/about-status-checks)
 - [GPG Signing](https://docs.github.com/en/authentication/managing-commit-signature-verification/about-commit-signature-verification)
 
 ### GoMeta Project
+
 - See: HANDOVER_DOCUMENT.md for project status
 - See: DUAL_REPO_GIT_WORKFLOW.md for git workflow
 - See: .github/workflows/ for CI/CD definitions

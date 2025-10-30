@@ -21,7 +21,9 @@ This index provides a complete guide to all GoMeta documentation. Start here to 
 ### Architecture & Design
 
 #### [ARCHITECTURE.md](./ARCHITECTURE.md)
+
 **What it covers**: Complete architecture specification
+
 - System architecture diagram
 - Core components (Runtime, Context, Registry, Module)
 - Module pipeline flow
@@ -34,7 +36,9 @@ This index provides a complete guide to all GoMeta documentation. Start here to 
 **When to read**: Understanding how GoMeta works internally
 
 #### [TECHNOLOGY_STACK.md](./TECHNOLOGY_STACK.md)
+
 **What it covers**: Technology choices and justification
+
 - AST parsing libraries (go/ast, go/parser)
 - Code generation tools (text/template, dave/jennifer)
 - CLI framework (cobra)
@@ -47,7 +51,9 @@ This index provides a complete guide to all GoMeta documentation. Start here to 
 **When to read**: Understanding library selection decisions
 
 #### [DEVELOPMENT_PHASES.md](./DEVELOPMENT_PHASES.md)
+
 **What it covers**: 10-week implementation roadmap
+
 - Phase 1: Core Foundation (Weeks 1-2)
 - Phase 2: Essential Modules (Weeks 3-4)
 - Phase 3: Plugin System (Weeks 5-6)
@@ -64,7 +70,9 @@ This index provides a complete guide to all GoMeta documentation. Start here to 
 ### Feature Specifications
 
 #### [MODEL_SPEC.md](./MODEL_SPEC.md)
+
 **What it covers**: Model annotation reference
+
 - Supported annotations (@model, @table, @http, @policy, etc.)
 - Tag syntax and usage
 - Field-level directives
@@ -73,7 +81,9 @@ This index provides a complete guide to all GoMeta documentation. Start here to 
 **When to read**: Writing model definitions
 
 #### [MODULES.md](./MODULES.md)
+
 **What it covers**: Module system specification
+
 - Module interface definition
 - Built-in modules (Parser, Generator, Builder, etc.)
 - Module lifecycle
@@ -82,7 +92,9 @@ This index provides a complete guide to all GoMeta documentation. Start here to 
 **When to read**: Creating new modules or understanding module system
 
 #### [PLUGIN_SYSTEM.md](./PLUGIN_SYSTEM.md)
+
 **What it covers**: Plugin development guide
+
 - Plugin architecture
 - Plugin interface
 - RPC communication
@@ -97,7 +109,9 @@ This index provides a complete guide to all GoMeta documentation. Start here to 
 ### Planning & Vision
 
 #### [ROADMAP.md](./ROADMAP.md)
+
 **What it covers**: Long-term project vision
+
 - Current features
 - Planned features
 - Future enhancements
@@ -109,39 +123,46 @@ This index provides a complete guide to all GoMeta documentation. Start here to 
 
 ## 🎯 Documentation by Use Case
 
-### I want to...
+### I want to
 
 #### **Understand the Project**
+
 1. [README.md](./README.md) - Start here
 2. [PROJECT_SUMMARY.md](./PROJECT_SUMMARY.md) - Current status
 3. [ARCHITECTURE.md](./ARCHITECTURE.md) - How it works
 
 #### **Start Contributing**
+
 1. [GETTING_STARTED.md](./GETTING_STARTED.md) - Developer setup
 2. [DEVELOPMENT_PHASES.md](./DEVELOPMENT_PHASES.md) - Current phase tasks
 3. [ARCHITECTURE.md](./ARCHITECTURE.md) - Design decisions
 
 #### **Write Models**
+
 1. [MODEL_SPEC.md](./MODEL_SPEC.md) - Annotation reference
 2. [README.md](./README.md) - Quick examples
 3. Example projects (when available)
 
 #### **Create a Module**
+
 1. [MODULES.md](./MODULES.md) - Module specification
 2. [ARCHITECTURE.md](./ARCHITECTURE.md) - Module communication
 3. [GETTING_STARTED.md](./GETTING_STARTED.md) - Module template
 
 #### **Build a Plugin**
+
 1. [PLUGIN_SYSTEM.md](./PLUGIN_SYSTEM.md) - Plugin guide
 2. [ARCHITECTURE.md](./ARCHITECTURE.md) - Extension points
 3. Example plugins (when available)
 
 #### **Understand Technology Choices**
+
 1. [TECHNOLOGY_STACK.md](./TECHNOLOGY_STACK.md) - Library selection
 2. [ARCHITECTURE.md](./ARCHITECTURE.md) - Architecture decisions
 3. Research reports (in docs/)
 
 #### **Plan Development Work**
+
 1. [DEVELOPMENT_PHASES.md](./DEVELOPMENT_PHASES.md) - Roadmap
 2. [PROJECT_SUMMARY.md](./PROJECT_SUMMARY.md) - Current status
 3. [ROADMAP.md](./ROADMAP.md) - Long-term vision
@@ -153,6 +174,7 @@ This index provides a complete guide to all GoMeta documentation. Start here to 
 ### For New Contributors
 
 **Week 1: Understanding**
+
 1. [README.md](./README.md) - 5 minutes
 2. [PROJECT_SUMMARY.md](./PROJECT_SUMMARY.md) - 10 minutes
 3. [ARCHITECTURE.md](./ARCHITECTURE.md) - 30 minutes
@@ -186,7 +208,7 @@ This index provides a complete guide to all GoMeta documentation. Start here to 
 
 ## 📂 File Organization
 
-```
+```text
 GoMeta/
 ├── INDEX.md                      # This file - documentation index
 ├── README.md                     # Project introduction
@@ -240,7 +262,7 @@ GoMeta/
     ├── integration/
     ├── golden/
     └── fixtures/
-```
+```text
 
 ---
 
@@ -288,7 +310,7 @@ go build -o bin/gometa           # Build binary
 ./bin/gometa                     # Run framework
 ./bin/gometa generate            # Generate code (future)
 ./bin/gometa --help              # Show help (future)
-```
+```text
 
 ---
 
@@ -329,16 +351,19 @@ When making changes:
 ## 📚 External Resources
 
 ### Go Programming
+
 - [Effective Go](https://go.dev/doc/effective_go)
 - [Go by Example](https://gobyexample.com/)
 - [Go Standard Library](https://pkg.go.dev/std)
 
 ### AST & Code Generation
+
 - [Go AST Primer](https://eli.thegreenplace.net/2021/rewriting-go-source-code-with-ast-tooling/)
 - [AST Package Documentation](https://pkg.go.dev/go/ast)
 - [Dave Cheney - Package Design](https://dave.cheney.net/2019/01/08/avoid-package-names-like-base-util-or-common)
 
 ### Libraries Used
+
 - [Cobra Documentation](https://cobra.dev)
 - [Viper Documentation](https://github.com/spf13/viper)
 - [Jennifer Examples](https://github.com/dave/jennifer)

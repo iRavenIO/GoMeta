@@ -17,44 +17,52 @@ Implement a robust, thread-safe, and performant event-driven publish/subscribe s
 ## User Stories
 
 ### Story 1: Module Event Publishing
+
 **As a** module developer
 **I want to** publish named events with payload data when significant actions occur
 **So that** other modules and plugins can react to state changes without direct dependencies
 
 **Acceptance Criteria:**
+
 - Modules can publish events with a simple API: `ctx.EventBus.Publish(name, source, data)`
 - Publishing is non-blocking and returns immediately
 - Events include timestamp, source module name, and arbitrary payload data
 - Publishing to non-existent event names does not cause errors
 
 ### Story 2: Event Subscription
+
 **As a** module developer
 **I want to** subscribe to specific events and receive notifications
 **So that** my module can react to system state changes and extend functionality
 
 **Acceptance Criteria:**
+
 - Modules can subscribe with: `ctx.EventBus.Subscribe(eventName, handler)`
 - Multiple subscribers per event are supported
 - Subscription order is preserved for deterministic behavior
 - Handlers receive complete Event struct with all metadata
 
 ### Story 3: Async Event Delivery
+
 **As a** system operator
 **I want** events to be delivered asynchronously
 **So that** slow event handlers don't block module execution
 
 **Acceptance Criteria:**
+
 - Events are dispatched in separate goroutines
 - Publishing returns immediately without waiting for handlers
 - Handler execution has 5-second timeout protection
 - Slow handlers are logged but don't affect other subscribers
 
 ### Story 4: Error Resilience
+
 **As a** system operator
 **I want** the event system to handle handler failures gracefully
 **So that** one misbehaving handler doesn't crash the entire system
 
 **Acceptance Criteria:**
+
 - Handler panics are recovered and logged
 - Failed handlers don't prevent other handlers from executing
 - System continues operating normally after handler failures
@@ -73,7 +81,7 @@ type Event struct {
     Source    string        // Module that published event
     Data      interface{}   // Event-specific payload
 }
-```
+```text
 
 ### EventBus Interface
 
@@ -91,7 +99,7 @@ func NewEventBus(logger *log.Logger) *EventBus
 func (eb *EventBus) Subscribe(eventName string, handler EventHandler)
 func (eb *EventBus) Publish(eventName string, source string, data interface{})
 func (eb *EventBus) safeInvoke(handler EventHandler, event Event)
-```
+```text
 
 ### Predefined Event Types
 
@@ -149,6 +157,7 @@ func (eb *EventBus) safeInvoke(handler EventHandler, event Event)
 ## Success Metrics
 
 ### Functional Metrics
+
 - ✅ All 8 predefined event types implemented
 - ✅ Async delivery verified with timing tests
 - ✅ Panic recovery tested and working
@@ -157,6 +166,7 @@ func (eb *EventBus) safeInvoke(handler EventHandler, event Event)
 - ✅ Subscription order preserved
 
 ### Quality Metrics
+
 - ✅ Test coverage ≥ 85%
 - ✅ Zero race conditions (go test -race)
 - ✅ All benchmarks meet targets
@@ -165,6 +175,7 @@ func (eb *EventBus) safeInvoke(handler EventHandler, event Event)
 - ✅ Documentation complete
 
 ### Integration Metrics
+
 - ✅ Context integration complete
 - ✅ Parser module publishing events
 - ✅ Runtime module publishing events
@@ -217,7 +228,7 @@ BenchmarkEventBusPublishSingleSubscriber
 BenchmarkEventBusPublishMultipleSubscribers
 BenchmarkEventBusSubscribe
 BenchmarkEventBusConcurrentPublish
-```
+```text
 
 ---
 
@@ -243,18 +254,21 @@ BenchmarkEventBusConcurrentPublish
 ## Implementation Plan
 
 ### Day 1: Core Implementation
+
 - Create eventbus.go with EventBus struct
 - Implement Subscribe/Publish/safeInvoke
 - Add EventBus to Context
 - Basic unit tests
 
 ### Day 2: Integration
+
 - Update parser module
 - Update runtime module
 - Add lifecycle events
 - Integration tests
 
 ### Day 3: Hardening
+
 - Concurrent tests
 - Panic recovery tests
 - Timeout tests
@@ -296,6 +310,7 @@ BenchmarkEventBusConcurrentPublish
 ## Future Enhancements
 
 Not required for v1.0:
+
 - Event filtering/wildcards
 - Event replay capability
 - Persistent event storage

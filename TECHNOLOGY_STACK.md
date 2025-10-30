@@ -9,6 +9,7 @@ This document describes the recommended technology stack for GoMeta based on com
 ### 1. AST Parsing & Code Analysis
 
 **Primary: Go Standard Library**
+
 - `go/ast` - Abstract Syntax Tree parsing
 - `go/parser` - Go source code parser
 - `go/types` - Type checking and inference
@@ -21,6 +22,7 @@ This document describes the recommended technology stack for GoMeta based on com
 **Why**: Zero external dependencies, production-proven by Go tooling (gofmt, gopls), future-proof API maintained by Go core team.
 
 **Usage Example**:
+
 ```go
 import (
     "go/ast"
@@ -30,11 +32,12 @@ import (
 
 fset := token.NewFileSet()
 node, err := parser.ParseFile(fset, "model.go", nil, parser.ParseComments)
-```
+```text
 
 ### 2. Code Generation
 
 **Primary: Text Templates (Standard Library)**
+
 - `text/template` - General purpose templates
 - `html/template` - HTML-safe templates
 
@@ -43,6 +46,7 @@ node, err := parser.ParseFile(fset, "model.go", nil, parser.ParseComments)
 **License**: BSD 3-Clause
 
 **Secondary: dave/jennifer**
+
 - **GitHub**: github.com/dave/jennifer
 - **Stars**: 3,600+
 - **License**: MIT
@@ -50,6 +54,7 @@ node, err := parser.ParseFile(fset, "model.go", nil, parser.ParseComments)
 **Why**: text/template for high-level structure and control flow, jennifer for complex type-safe Go code generation.
 
 **Usage Example**:
+
 ```go
 // Using text/template
 tmpl := template.Must(template.New("controller").Parse(controllerTemplate))
@@ -61,11 +66,12 @@ f.Func().Id("GetUser").Params(
 ).String().Block(
     jennifer.Return(jennifer.Lit("user")),
 )
-```
+```text
 
 ### 3. CLI Framework
 
 **Primary: spf13/cobra**
+
 - **GitHub**: github.com/spf13/cobra
 - **Stars**: 42,300+
 - **License**: Apache 2.0
@@ -74,6 +80,7 @@ f.Func().Id("GetUser").Params(
 **Why**: Industry standard, excellent subcommand support, Viper integration, comprehensive documentation.
 
 **Usage Example**:
+
 ```go
 var rootCmd = &cobra.Command{
     Use:   "gometa",
@@ -89,11 +96,12 @@ var generateCmd = &cobra.Command{
 }
 
 rootCmd.AddCommand(generateCmd)
-```
+```text
 
 ### 4. Configuration Management
 
 **Primary: spf13/viper**
+
 - **GitHub**: github.com/spf13/viper
 - **Stars**: 29,500+
 - **License**: MIT
@@ -101,6 +109,7 @@ rootCmd.AddCommand(generateCmd)
 **Why**: Supports YAML/JSON/TOML, environment variables, seamless Cobra integration, configuration watching.
 
 **Usage Example**:
+
 ```go
 viper.SetConfigName("gometa")
 viper.SetConfigType("yaml")
@@ -108,11 +117,12 @@ viper.AddConfigPath(".")
 viper.ReadInConfig()
 
 projectName := viper.GetString("project.name")
-```
+```text
 
 ### 5. Validation
 
 **Primary: go-playground/validator**
+
 - **GitHub**: github.com/go-playground/validator
 - **Stars**: 19,200+
 - **License**: MIT
@@ -120,6 +130,7 @@ projectName := viper.GetString("project.name")
 **Why**: Tag-based validation, extensive built-in validators, cross-field validation support.
 
 **Usage Example**:
+
 ```go
 type Config struct {
     ProjectName string `validate:"required,min=3"`
@@ -128,11 +139,12 @@ type Config struct {
 
 validate := validator.New()
 err := validate.Struct(config)
-```
+```text
 
 ### 6. Plugin System
 
 **Primary: hashicorp/go-plugin**
+
 - **GitHub**: github.com/hashicorp/go-plugin
 - **Stars**: 5,700+
 - **License**: MPL 2.0
@@ -141,6 +153,7 @@ err := validate.Struct(config)
 **Why**: Process isolation, security, version negotiation, production-proven.
 
 **Usage Example**:
+
 ```go
 // Host side
 plugin.Serve(&plugin.ServeConfig{
@@ -156,11 +169,12 @@ client := plugin.NewClient(&plugin.ClientConfig{
     Plugins: pluginMap,
     Cmd:     exec.Command("./plugin-binary"),
 })
-```
+```text
 
 ### 7. Database Migrations
 
 **Primary: golang-migrate/migrate**
+
 - **GitHub**: github.com/golang-migrate/migrate
 - **Stars**: 17,600+
 - **License**: MIT
@@ -168,57 +182,65 @@ client := plugin.NewClient(&plugin.ClientConfig{
 **Why**: Most popular, supports 10+ databases, CLI and library interfaces, version-based migrations.
 
 **Usage Example**:
+
 ```go
 m, err := migrate.New(
     "file://migrations",
     "postgres://localhost:5432/database?sslmode=disable",
 )
 m.Up()
-```
+```text
 
 ### 8. Code Formatting
 
 **Primary: goimports**
+
 - **Package**: golang.org/x/tools/cmd/goimports
 - **License**: BSD 3-Clause
 
 **Why**: Standard Go formatter, automatic import management, IDE integration.
 
 **Usage Example**:
+
 ```bash
 goimports -w generated/
-```
+```text
 
 ## Supporting Libraries
 
 ### Logging
 
 **Primary: slog (Standard Library)**
+
 - `log/slog` - Structured logging (Go 1.21+)
 
 **Usage Example**:
+
 ```go
 logger := slog.New(slog.NewJSONHandler(os.Stdout, nil))
 logger.Info("parsing model", "file", filename, "package", pkg)
-```
+```text
 
 ### Testing
 
 **Primary: testify**
+
 - **GitHub**: github.com/stretchr/testify
 - **Stars**: 24,000+
 - **License**: MIT
 
 **Usage Example**:
+
 ```go
 assert := assert.New(t)
 assert.Equal(expected, actual)
 assert.NoError(err)
-```
+```text
 
 ### File System Operations
 
 **Primary: afero**
+
 - **GitHub**: github.com/spf13/afero
 - **Stars**: 6,000+
 - **License**: Apache 2.0
@@ -228,6 +250,7 @@ assert.NoError(err)
 ### YAML/JSON Processing
 
 **Primary: Standard Library + gopkg.in/yaml.v3**
+
 - `encoding/json` (standard)
 - `gopkg.in/yaml.v3` for YAML
 
@@ -258,13 +281,15 @@ assert.NoError(err)
 ## Dependency Management
 
 ### Go Modules
+
 ```bash
 go mod init github.com/kousha/gometa
 go mod tidy
 go mod download
-```
+```text
 
 ### Required Go Version
+
 **Minimum**: Go 1.22
 **Recommended**: Go 1.23+
 
@@ -285,6 +310,7 @@ go mod download
 ## Installation
 
 ### Initial Setup
+
 ```bash
 # Initialize module
 go mod init github.com/kousha/gometa
@@ -304,9 +330,10 @@ go get gopkg.in/yaml.v3@latest
 # Tools
 go install golang.org/x/tools/cmd/goimports@latest
 go install github.com/golangci/golangci-lint/cmd/golangci-lint@latest
-```
+```text
 
 ### go.mod Example
+
 ```go
 module github.com/kousha/gometa
 
@@ -325,11 +352,12 @@ require (
     github.com/stretchr/testify v1.9.0
     gopkg.in/yaml.v3 v3.0.1
 )
-```
+```text
 
 ## Library Selection Criteria
 
 Libraries were selected based on:
+
 1. **Community Adoption** (GitHub stars, dependent packages)
 2. **Maintenance Status** (recent commits, active issues)
 3. **Production Usage** (major projects using it)
@@ -370,16 +398,19 @@ Libraries were selected based on:
 ## Upgrade Path
 
 ### Phase 1 (Current - MVP)
+
 - Standard library (go/ast, text/template)
 - Cobra + Viper
 - Basic validation
 
 ### Phase 2 (Enhancement)
+
 - Add jennifer for complex code gen
 - Integrate go-plugin for extensibility
 - Add golang-migrate for migrations
 
 ### Phase 3 (Production)
+
 - Performance optimization
 - Advanced plugin ecosystem
 - CI/CD integration

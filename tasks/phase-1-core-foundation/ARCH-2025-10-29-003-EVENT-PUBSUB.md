@@ -21,29 +21,33 @@ This document outlines the architectural decisions for implementing a robust eve
 **Decision:** EventBus as a Context-scoped instance (not singleton)
 
 **Rationale:**
+
 - Each pipeline execution gets its own EventBus via Context
 - Enables parallel pipeline execution without event collision
 - Simplifies testing with isolated instances
 - Avoids global state anti-pattern
 
 **Implementation:**
+
 ```go
 // Each Context gets its own EventBus
 ctx := NewContext(config, logger)
 // ctx.EventBus is automatically initialized
-```
+```text
 
 ### 2. Event Ordering and Delivery
 
 **Decision:** Best-effort ordered delivery with async execution
 
 **Rationale:**
+
 - Preserve subscription order for predictable behavior
 - Don't guarantee cross-event ordering (not needed)
 - Async delivery prevents blocking
 - Simple implementation without complex queuing
 
 **Implementation:**
+
 - Store handlers in slice to preserve order
 - Launch handlers in order (but execute async)
 - No delivery acknowledgment required
@@ -53,11 +57,13 @@ ctx := NewContext(config, logger)
 **Decision:** Context-based timeout with proper cleanup
 
 **Rationale:**
+
 - Prevents goroutine leaks
 - Clean cancellation pattern
 - Follows Go best practices
 
 **Implementation:**
+
 ```go
 func (eb *EventBus) safeInvoke(handler EventHandler, event Event) {
     ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
@@ -77,13 +83,14 @@ func (eb *EventBus) safeInvoke(handler EventHandler, event Event) {
         eb.logger.Printf("Handler timeout for %s", event.Name)
     }
 }
-```
+```text
 
 ### 4. Event Buffering
 
 **Decision:** No buffering - direct goroutine dispatch
 
 **Rationale:**
+
 - Simpler implementation
 - No buffer size tuning needed
 - No risk of buffer overflow
@@ -91,6 +98,7 @@ func (eb *EventBus) safeInvoke(handler EventHandler, event Event) {
 - Publishing remains non-blocking
 
 **Implementation:**
+
 - Each Publish() immediately spawns goroutines
 - No channels or queues needed
 - Handlers execute independently
@@ -100,6 +108,7 @@ func (eb *EventBus) safeInvoke(handler EventHandler, event Event) {
 **Decision:** Structured goroutine management with proper cleanup
 
 **Strategies:**
+
 - Always use defer for cleanup
 - Context cancellation for timeouts
 - No long-lived goroutines
@@ -107,6 +116,7 @@ func (eb *EventBus) safeInvoke(handler EventHandler, event Event) {
 - Clear documentation on handler lifecycle
 
 **Monitoring:**
+
 - Include goroutine leak test
 - Benchmark memory usage
 - Test with pprof profiling
@@ -116,12 +126,14 @@ func (eb *EventBus) safeInvoke(handler EventHandler, event Event) {
 **Decision:** One goroutine per handler invocation
 
 **Rationale:**
+
 - Maximum parallelism for handlers
 - Simple to reason about
 - No thread pool complexity
 - Go runtime handles scheduling
 
 **Limits:**
+
 - Rely on Go runtime for goroutine management
 - No artificial throttling (unnecessary complexity)
 - System resources provide natural backpressure
@@ -131,6 +143,7 @@ func (eb *EventBus) safeInvoke(handler EventHandler, event Event) {
 **Decision:** Untyped events with interface{} payload
 
 **Rationale:**
+
 - Maximum flexibility for modules
 - No need for event registration
 - Simpler implementation
@@ -138,6 +151,7 @@ func (eb *EventBus) safeInvoke(handler EventHandler, event Event) {
 - Supports any payload type
 
 **Best Practice:**
+
 ```go
 // Publishers document expected types
 ctx.EventBus.Publish("after.parse", "parser", []Model{...})
@@ -150,19 +164,21 @@ handler := func(event Event) {
     }
     // Process models
 }
-```
+```text
 
 ### 8. Event Storm Prevention
 
 **Decision:** No built-in recursion prevention (rely on good design)
 
 **Rationale:**
+
 - Adds complexity for rare problem
 - Modules should be designed to avoid recursion
 - Can add monitoring/logging if needed
 - Trust module developers
 
 **Guidelines:**
+
 - Handlers should not publish same event type
 - Document anti-patterns
 - Log event metrics for monitoring
@@ -172,12 +188,14 @@ handler := func(event Event) {
 **Decision:** EventBus access through Context only
 
 **Rationale:**
+
 - No changes to Module interface needed
 - Modules already have Context access
 - Keeps Module interface minimal
 - EventBus is optional (modules work without it)
 
 **Pattern:**
+
 ```go
 func (m *ParserModule) Init(ctx *core.Context) error {
     // Subscribe during init
@@ -191,19 +209,21 @@ func (m *ParserModule) Process(ctx *core.Context) error {
     ctx.EventBus.Publish("after.parse", m.Name(), result)
     return nil
 }
-```
+```text
 
 ### 10. Event Namespacing
 
 **Decision:** Flat event namespace with naming conventions
 
 **Rationale:**
+
 - Simplicity over complexity
 - No multi-tenancy requirement currently
 - Can use prefixes if needed (e.g., "system.", "user.")
 - Easy to add namespacing later if needed
 
 **Convention:**
+
 - System events: `module.event` (e.g., "parser.complete")
 - Lifecycle events: `before.action`, `after.action`
 - Error events: `error.module`
@@ -214,6 +234,7 @@ func (m *ParserModule) Process(ctx *core.Context) error {
 ## Design Patterns
 
 ### Publisher Pattern
+
 ```go
 // Simple publish
 ctx.EventBus.Publish("event.name", "source", data)
@@ -224,9 +245,10 @@ if err := doWork(); err != nil {
     return err
 }
 ctx.EventBus.Publish("module.complete", "mymodule", result)
-```
+```text
 
 ### Subscriber Pattern
+
 ```go
 // Type-safe handler
 func handleParseComplete(event Event) {
@@ -237,9 +259,10 @@ func handleParseComplete(event Event) {
 
 // Subscribe during init
 ctx.EventBus.Subscribe("after.parse", handleParseComplete)
-```
+```text
 
 ### Error Recovery Pattern
+
 ```go
 func (eb *EventBus) recoverPanic(event Event) {
     if r := recover(); r != nil {
@@ -247,13 +270,14 @@ func (eb *EventBus) recoverPanic(event Event) {
         // Could publish error event here
     }
 }
-```
+```text
 
 ---
 
 ## Performance Considerations
 
 ### Optimization Strategies
+
 1. **RWMutex** for concurrent reads during publish
 2. **Copy handler slice** to avoid holding lock during execution
 3. **Pre-allocate** handler slices with capacity hints
@@ -261,6 +285,7 @@ func (eb *EventBus) recoverPanic(event Event) {
 5. **Profile** for memory/CPU hotspots
 
 ### Expected Performance
+
 - Publish: O(n) where n = number of subscribers
 - Subscribe: O(1) amortized
 - Memory: O(s*h) where s = subscriptions, h = handlers
@@ -298,15 +323,19 @@ func (eb *EventBus) recoverPanic(event Event) {
 ## Alternatives Considered
 
 ### 1. Channel-Based Implementation
+
 **Rejected:** More complex, buffer sizing issues, harder to debug
 
 ### 2. Actor Model
+
 **Rejected:** Overkill for our use case, adds complexity
 
 ### 3. Third-Party Libraries
+
 **Rejected:** Unnecessary dependency, simple enough to implement
 
 ### 4. Synchronous Delivery
+
 **Rejected:** Would block module execution, poor performance
 
 ---

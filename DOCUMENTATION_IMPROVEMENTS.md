@@ -15,6 +15,7 @@
 **Required Change**: Add note explaining validator status
 
 **Add this section**:
+
 ```markdown
 ### Validator Implementation Status
 
@@ -33,9 +34,10 @@ All seven validators are fully implemented and available for use in custom confi
 Validators marked as "Implemented" are available for use in custom configuration schemas or extended configuration sections. They are fully functional and tested but not required by the default GoMeta configuration.
 
 If you need to validate directory write access in your configuration, the `dirwritable` validator is available. Note that it performs a simplified Unix permission check (see [Known Issues](#known-issues) section).
-```
+```text
 
 **Why This Matters**:
+
 - Code review flagged dirreadable and dirwritable as "unused"
 - Developers might try to use validators they think aren't available
 - Explains design choice to implement but not require all validators
@@ -52,6 +54,7 @@ If you need to validate directory write access in your configuration, the `dirwr
 **Required Change**: Add comprehensive troubleshooting guide
 
 **Add this section**:
+
 ```markdown
 ## Troubleshooting Validation Errors
 
@@ -62,11 +65,14 @@ This section covers common validation failures and solutions.
 #### "directory does not exist"
 
 **Error Message Example**:
-```
+```text
+
 Configuration validation failed:
-  - paths.models: directory './app' does not exist
+
+- paths.models: directory './app' does not exist
     Suggested fix: Create it with: mkdir -p ./app
-```
+
+```text
 
 **Diagnosis**:
 1. Verify the directory exists in your file system
@@ -83,23 +89,26 @@ ls -la ./app
 
 # Check current working directory (GoMeta must run from this location)
 pwd
-```
+```text
 
 #### "directory is not readable"
 
 **Error Message**:
-```
+
+```text
 Configuration validation failed:
   - paths.models: directory './app' is not readable
     Suggested fix: Check permissions with: ls -la ./app
-```
+```text
 
 **Diagnosis**:
+
 1. Directory exists but has restrictive permissions
 2. Current user doesn't have read permissions
 3. Directory is mounted read-only
 
 **Solutions**:
+
 ```bash
 # Check directory permissions
 ls -la ./app
@@ -112,23 +121,26 @@ ls -n ./app | head -1  # Shows user UID
 
 # If wrong owner, change ownership (requires sudo)
 sudo chown $(whoami) ./app
-```
+```text
 
 #### "directory is not writable"
 
 **Error Message**:
-```
+
+```text
 Configuration validation failed:
   - paths.generated: directory './generated' is not writable
     Suggested fix: Fix permissions with: chmod u+w ./generated
-```
+```text
 
 **Diagnosis**:
+
 1. Directory exists but lacks write permissions
 2. Directory is on read-only filesystem (e.g., mounted with `ro` option)
 3. No space left on device
 
 **Solutions**:
+
 ```bash
 # Fix write permissions
 chmod u+w ./generated
@@ -139,18 +151,20 @@ rm ./generated/.test
 
 # Check available space
 df -h ./generated  # Shows available space
-```
+```text
 
 #### Symlink Issues
 
 **Problem**: Validation fails even though you can see the directory (via symlink)
 
 **Diagnosis**:
+
 - Symlink points to non-existent directory
 - Symlink is broken or circular
 - Permission issues with symlink target
 
 **Solutions**:
+
 ```bash
 # Verify symlink target exists
 ls -L ./app  # -L follows symlinks
@@ -164,7 +178,7 @@ ls -la $(readlink ./app)
 # Fix broken symlink
 rm ./app
 ln -s /path/to/real/directory ./app
-```
+```text
 
 ---
 
@@ -173,18 +187,21 @@ ln -s /path/to/real/directory ./app
 #### "must be one of [debug, info, warn, error]"
 
 **Error Message**:
-```
+
+```text
 Configuration validation failed:
   - logging.level: must be one of [debug, info, warn, error], got 'trace'
     Suggested fix: Change to a valid log level
-```
+```text
 
 **Diagnosis**:
+
 1. Typo in configuration value
 2. Using uppercase when configuration expects lowercase
 3. Trying to use an unavailable log level
 
 **Solutions**:
+
 ```yaml
 # Valid log levels (case-insensitive)
 logging:
@@ -194,39 +211,43 @@ logging:
 
 # Environment variable override
 export GOMETA_LOGGING_LEVEL=debug
-```
+```text
 
 #### "must be one of [text, json]"
 
 **Error Message**:
-```
+
+```text
 Configuration validation failed:
   - logging.format: must be one of [text, json], got 'yaml'
-```
+```text
 
 **Solution**:
+
 ```yaml
 logging:
   format: text   # ✓ Valid
   format: json   # ✓ Valid
   format: yaml   # ✗ Invalid
-```
+```text
 
 #### "must be one of [stdout, stderr]"
 
 **Error Message**:
-```
+
+```text
 Configuration validation failed:
   - logging.output: must be one of [stdout, stderr], got 'file'
-```
+```text
 
 **Solution**:
+
 ```yaml
 logging:
   output: stdout   # ✓ Valid - writes to standard output
   output: stderr   # ✓ Valid - writes to standard error
   output: file     # ✗ Invalid - file output not supported
-```
+```text
 
 ---
 
@@ -235,17 +256,20 @@ logging:
 #### "must contain only alphanumeric characters and dashes"
 
 **Error Message**:
-```
+
+```text
 Configuration validation failed:
   - project.name: must contain only alphanumeric characters and dashes, got 'my_project'
     Suggested fix: Use only letters, numbers, and dashes (e.g., 'my-project-123')
-```
+```text
 
 **Diagnosis**:
+
 1. Project name contains underscores, spaces, or special characters
 2. Project name starts or ends with dash (not allowed by alphanumeric_dash validator)
 
 **Solutions**:
+
 ```yaml
 project:
   name: my-project       # ✓ Valid
@@ -254,7 +278,7 @@ project:
   name: my_project       # ✗ Invalid (underscores not allowed)
   name: my-project!      # ✗ Invalid (special characters not allowed)
   name: -my-project      # ✗ Invalid (can't start with dash)
-```
+```text
 
 ---
 
@@ -263,17 +287,20 @@ project:
 #### "generated cannot be the same as models"
 
 **Error Message**:
-```
+
+```text
 Configuration validation failed:
   - paths.generated: cannot be the same as paths.models ('./app')
     Suggested fix: Set paths.generated to './generated' or another directory to prevent data loss
-```
+```text
 
 **Diagnosis**:
+
 - Both paths.generated and paths.models point to the same directory
 - This would cause source files to be overwritten by generated code
 
 **Solution**:
+
 ```yaml
 paths:
   models: ./app        # Source model files
@@ -283,28 +310,31 @@ paths:
 paths:
   models: ./app
   generated: ./app     # ✗ Would overwrite source files!
-```
+```text
 
 #### "plugins.enabled is true but paths.plugins does not exist"
 
 **Error Message**:
-```
+
+```text
 Configuration validation failed:
   - plugins: plugins.enabled is true but paths.plugins does not exist
     Suggested fix: Create the directory with: mkdir -p ./plugins
-```
+```text
 
 **Diagnosis**:
+
 - Plugins are enabled (plugins.enabled = true)
 - But plugins directory doesn't exist or isn't specified
 
 **Solution**:
+
 ```bash
 # Create plugins directory
 mkdir -p ./plugins
 
 # Or disable plugins if not needed
-```
+```text
 
 ```yaml
 # Option 1: Enable plugins with directory
@@ -318,7 +348,7 @@ paths:
 plugins:
   enabled: false
   autoload: false
-```
+```text
 
 ---
 
@@ -332,24 +362,27 @@ plugins:
    - It suggests a fix
 
 2. **Check your configuration file**
+
    ```bash
    # View entire config
    cat gometa.yaml
 
    # Check specific field
    grep -A5 "logging:" gometa.yaml
-   ```
+```text
 
 3. **Check environment variable overrides**
+
    ```bash
    # Environment variables take precedence over config file
    env | grep GOMETA_
 
    # Clear overrides if needed
    unset GOMETA_LOGGING_LEVEL
-   ```
+```text
 
 4. **Verify file system state**
+
    ```bash
    # Check directory exists
    ls -la ./app
@@ -359,15 +392,16 @@ plugins:
 
    # Check current working directory
    pwd
-   ```
+```text
 
 5. **Enable debug logging**
+
    ```bash
    # Run GoMeta with debug logging to see configuration values
    GOMETA_LOGGING_LEVEL=debug ./bin/gometa
 
    # Or set in config file
-   ```
+```text
 
 ### Common Mistakes to Avoid
 
@@ -405,13 +439,15 @@ If validation fails and you can't resolve it:
 GOMETA_LOGGING_LEVEL=debug GOMETA_LOGGING_FORMAT=text ./bin/gometa
 
 # Or from config file
-```
+```text
+
 ```yaml
 logging:
   level: debug
   format: text
-```
-```
+```text
+
+```text
 
 ---
 
@@ -441,15 +477,17 @@ These validations happen after struct validation and check relationships between
 | Templates exist | If `paths.templates` is specified, it must exist | "directory does not exist" |
 | Plugins enabled | If `plugins.enabled=true`, `paths.plugins` must exist | "does not exist" |
 | Root exists | `project.root` must exist and be a directory | "does not exist" |
-```
+```text
 
 **Why This Matters**:
+
 - Code review identified lack of troubleshooting guidance
 - Developers struggle with common validation failures
 - Error messages sometimes don't match actual causes (symlinks, permissions)
 - Platform differences (Windows vs. Unix) not documented
 
 **Impact**:
+
 - Reduces support requests
 - Improves developer self-service
 - Faster issue resolution
@@ -464,6 +502,7 @@ These validations happen after struct validation and check relationships between
 **Required Change**: Add "Known Issues" section explaining code review findings
 
 **Add this section**:
+
 ```markdown
 ## Known Issues & Limitations
 
@@ -483,7 +522,7 @@ This means the validator may report a directory as "writable" when it's actually
 ```bash
 touch ./generated/.test
 rm ./generated/.test
-```
+```text
 
 ### RegisterValidation Error Handling
 
@@ -492,10 +531,11 @@ Custom validators registered with `RegisterValidation()` in the `getValidator()`
 **Current Status**: Not implemented in this version
 
 **Workaround**: Ensure validator names are valid and that registration succeeds by manually testing:
+
 ```bash
 # Test that validator is registered by using it
 go run main.go  # Fails if validator not registered correctly
-```
+```text
 
 ### Test Coverage Gap
 
@@ -504,6 +544,7 @@ Current test coverage: **87.2%** (Target: **90%**)
 Gap: **2.8 percentage points**
 
 **Untested Code Paths**:
+
 - Error message formatting for unknown/unexpected validator types
 - Complex error combination scenarios (both struct validation and business rule violations occurring simultaneously)
 - Some edge cases in cross-field validation error handling
@@ -517,6 +558,7 @@ Gap: **2.8 percentage points**
 #### Windows Permission Checking
 
 The `dirwritable` validator uses Unix-style permission bits (`mode.Perm()&0200`). On Windows:
+
 - Permission bits may not accurately reflect actual write access
 - Consider testing write access explicitly instead of relying on the validator
 
@@ -529,16 +571,18 @@ Behavior is consistent between macOS and Linux (both use Unix permissions).
 Environment variables are validated using the same rules as config file values. If an environment variable contains an invalid value (e.g., `GOMETA_LOGGING_LEVEL=invalid`), validation will fail even if the config file is valid.
 
 **Example**:
+
 ```bash
 export GOMETA_LOGGING_LEVEL=invalid  # Invalid value
 ./bin/gometa  # Validation fails despite valid config file
-```
+```text
 
 Clear the environment variable to use the config file value:
+
 ```bash
 unset GOMETA_LOGGING_LEVEL
 ./bin/gometa  # Now uses config file
-```
+```text
 
 ### Case Sensitivity
 
@@ -549,8 +593,9 @@ logging:
   level: debug    # ✓ Recommended
   level: DEBUG    # ✓ Also valid but inconsistent
   level: Debug    # ✓ Also valid but inconsistent
-```
-```
+```text
+
+```text
 
 **Why This Matters**:
 - Code review identified 4 issues that need to be documented
@@ -600,7 +645,7 @@ func validateProjectPrefix(fl validator.FieldLevel) bool {
     }
     return false
 }
-```
+```text
 
 **Important**: Always handle empty strings by returning `true`. The `required` tag will catch empty values.
 
@@ -621,7 +666,7 @@ func getValidator() *validator.Validate {
     })
     return validate
 }
-```
+```text
 
 #### Step 3: Add Error Message Formatting
 
@@ -634,7 +679,7 @@ case "projectprefix":
         yamlPath, value,
     )
     suggestion = "Use one of: myapp-myproject, project-coolapp"
-```
+```text
 
 **Important**: Follow the pattern: problem description + suggested fix
 
@@ -646,7 +691,7 @@ type ProjectConfig struct {
     Module string `mapstructure:"module" validate:"required"`
     Root   string `mapstructure:"root" validate:"required,direxists"`
 }
-```
+```text
 
 Multiple validators can be chained with commas: `validate:"required,projectprefix"`
 
@@ -687,12 +732,13 @@ func TestValidateProjectPrefix(t *testing.T) {
         })
     }
 }
-```
+```text
 
 Run your tests:
+
 ```bash
 go test -v -run TestValidateProjectPrefix ./core/
-```
+```text
 
 #### Best Practices for Custom Validators
 
@@ -706,18 +752,21 @@ go test -v -run TestValidateProjectPrefix ./core/
 #### When to Use Custom Validators vs. Business Rules
 
 **Use Custom Validators (struct tags)** when:
+
 - Validating a single field value
 - Rule is simple and self-contained
 - Rule is reusable across projects
 - Validator runs at startup
 
 **Use Business Rules** (`validateBusinessRules()`) when:
+
 - Checking relationships between fields
 - Rule is complex or conditional
 - Rule needs context from other fields
 - You need custom error handling for multiple violations
 
 **Example**:
+
 ```go
 // Good candidate for custom validator:
 // Single field, simple rule, self-contained
@@ -727,25 +776,29 @@ validate:"required,max=100,projectprefix"
 // Relationship between two fields, complex logic
 // "generated directory must be different from models directory"
 // This uses business rules validation
-```
+```text
 
 #### Troubleshooting Custom Validators
 
 **Validator not being called**:
+
 - Verify it's registered in `getValidator()`
 - Verify struct tag matches the registered name exactly (case-sensitive)
 - Run tests to confirm validator works in isolation
 
 **Validation passes when it should fail**:
+
 - Check if you're returning `true` for empty strings (should only if optional)
 - Check if field is marked as `required` in addition to custom validator
 - Run with specific test to verify validator logic
 
 **Error message doesn't appear**:
+
 - Verify the case in `formatFieldError()` matches your validator name
 - Verify the message string is formatted correctly
 - Test formatting logic in isolation
-```
+
+```text
 
 **Why This Matters**:
 - Custom validator guide currently just has template
@@ -771,7 +824,8 @@ validate:"required,max=100,projectprefix"
 ### Directory Structure
 
 **Recommended Structure**:
-```
+```text
+
 my-project/
 ├── .gitignore
 ├── gometa.yaml          # Configuration file
@@ -783,7 +837,8 @@ my-project/
 │   └── (custom templates)
 └── plugins/             # Plugins (matches paths.plugins)
     └── (plugin code)
-```
+
+```text
 
 **Why This Structure**:
 - Clear separation between source and generated code
@@ -806,9 +861,10 @@ GOMETA_LOGGING_LEVEL=debug ./bin/gometa
 
 # Production
 GOMETA_LOGGING_LEVEL=warn ./bin/gometa
-```
+```text
 
 **Don't use Environment Variables for**:
+
 - Static configuration that rarely changes
 - Complex structures (use config file instead)
 - Paths that differ between environments (use config file)
@@ -835,47 +891,53 @@ GOMETA_LOGGING_LEVEL=warn ./bin/gometa
 | plugins | 755 | Plugins, readable by all |
 
 **Setting Permissions**:
+
 ```bash
 chmod 755 ./app ./generated ./templates ./plugins
-```
+```text
 
 ### Configuration File Permissions
 
 **For gometa.yaml**:
+
 - If it contains secrets: `600` (readable only by owner)
 - If it's public: `644` (readable by all)
 
 ```bash
 chmod 600 gometa.yaml   # If sensitive
 chmod 644 gometa.yaml   # If public
-```
+```text
 
 ### Environment-Specific Configuration
 
 **Pattern 1: Multiple Config Files**
+
 ```bash
 gometa-dev.yaml    # Development settings
 gometa-prod.yaml   # Production settings
-```
+```text
 
 Then run:
+
 ```bash
 GOMETA_CONFIG_FILE=gometa-dev.yaml ./bin/gometa
-```
+```text
 
 **Pattern 2: Environment Variable Overrides**
+
 ```bash
 # Base config in gometa.yaml
 # Override specific values per environment
 export GOMETA_LOGGING_LEVEL=debug
 ./bin/gometa
-```
+```text
 
 **Recommendation**: Use Pattern 2 for simple overrides, Pattern 1 for multiple different configurations
 
 ### Configuration Validation in CI/CD
 
 **Before Deployment**:
+
 ```bash
 #!/bin/bash
 # Validate configuration before deploying
@@ -891,29 +953,32 @@ if [ $? -ne 0 ]; then
     echo "Configuration validation failed"
     exit 1
 fi
-```
+```text
 
 ### Secrets Management
 
 **Don't put secrets in gometa.yaml**:
+
 ```yaml
 # WRONG - don't do this!
 database:
   password: "my-secret-password"
-```
+```text
 
 **Instead, use environment variables**:
+
 ```bash
 # Set before running
 export DB_PASSWORD=$(aws secretsmanager get-secret-value --secret-id db-pass)
 ./bin/gometa
-```
+```text
 
 Or reference from within the app after configuration is loaded.
 
 ### Configuration as Code
 
 **Treat configuration like code**:
+
 - Version control gometa.yaml (but not secrets)
 - Code review configuration changes
 - Document why changes were made
@@ -921,14 +986,16 @@ Or reference from within the app after configuration is loaded.
 - Use configuration management tools (Ansible, Terraform, etc.)
 
 Example:
+
 ```bash
 # Good: version control base config
 git add gometa.yaml
 
 # Bad: don't version control secrets or personal overrides
 echo "gometa-local.yaml" >> .gitignore
-```
-```
+```text
+
+```text
 
 **Why This Matters**:
 - No documented best practices or conventions
@@ -956,17 +1023,19 @@ echo "gometa-local.yaml" >> .gitignore
 Validator unit tests:
 ```bash
 go test -v -run TestValidate ./core/
-```
+```text
 
 Configuration integration tests:
+
 ```bash
 go test -v -run TestLoadConfig ./core/
-```
+```text
 
 All tests:
+
 ```bash
 go test -v ./core/
-```
+```text
 
 ### Test Coverage
 
@@ -975,21 +1044,24 @@ Target: **90%**
 Gap: **2.8 percentage points**
 
 Run tests with coverage:
+
 ```bash
 go test -cover ./core/
-```
+```text
 
 Show coverage by function:
+
 ```bash
 go test -coverprofile=coverage.out ./core/
 go tool cover -func=coverage.out
-```
+```text
 
 Generate HTML coverage report:
+
 ```bash
 go test -coverprofile=coverage.out ./core/
 go tool cover -html=coverage.out
-```
+```text
 
 ### Test File Locations
 
@@ -1047,19 +1119,21 @@ func TestValidateCustom(t *testing.T) {
         })
     }
 }
-```
+```text
 
 ### Benchmark Results
 
 Configuration validation performance:
+
 ```bash
 go test -bench=BenchmarkConfigValidation ./core/
-```
+```text
 
 Expected output:
-```
+
+```text
 BenchmarkConfigValidation-8   1000000   1234 ns/op
-```
+```text
 
 Actual performance: ~0.01ms (10 microseconds) for typical configurations
 
@@ -1068,11 +1142,13 @@ See [Performance](#performance) section for details.
 ### Next Steps for Coverage
 
 To reach 90% coverage target:
+
 1. Add tests for error message formatting edge cases
 2. Add tests for Windows-specific behavior
 3. Add tests for error combination scenarios
 4. Test custom validator error handling
-```
+
+```text
 
 **Why This Matters**:
 - Code review noted 87.2% coverage (below 90% target)
@@ -1114,53 +1190,59 @@ paths.templates       → GOMETA_PATHS_TEMPLATES
 paths.plugins         → GOMETA_PATHS_PLUGINS
 modules.parser.enabled → GOMETA_MODULES_PARSER_ENABLED
 plugins.enabled       → GOMETA_PLUGINS_ENABLED
-```
+```text
 
 ### Single Override Examples
 
 **Override Log Level**:
+
 ```bash
 export GOMETA_LOGGING_LEVEL=debug
 ./bin/gometa
-```
+```text
 
 The application will use `debug` log level even if the config file specifies `info`.
 
 **Override Log Format**:
+
 ```bash
 export GOMETA_LOGGING_FORMAT=json
 ./bin/gometa
-```
+```text
 
 **Override Models Path**:
+
 ```bash
 export GOMETA_PATHS_MODELS=/custom/models
 ./bin/gometa
-```
+```text
 
 ### Multiple Overrides
 
 **Override multiple values at once**:
+
 ```bash
 export GOMETA_LOGGING_LEVEL=debug
 export GOMETA_LOGGING_FORMAT=json
 export GOMETA_PATHS_MODELS=/custom/models
 
 ./bin/gometa
-```
+```text
 
 **Set multiple in one line**:
+
 ```bash
 GOMETA_LOGGING_LEVEL=debug GOMETA_LOGGING_FORMAT=json ./bin/gometa
-```
+```text
 
 **Clear overrides**:
+
 ```bash
 unset GOMETA_LOGGING_LEVEL
 unset GOMETA_LOGGING_FORMAT
 # Or unset all GOMETA variables:
 unset ${!GOMETA_*}  # Bash only
-```
+```text
 
 ### Override Precedence
 
@@ -1171,6 +1253,7 @@ When a configuration key has multiple sources:
 3. **Default Values** (Lowest priority)
 
 **Example**:
+
 ```bash
 # gometa.yaml contains:
 # logging:
@@ -1186,31 +1269,34 @@ export GOMETA_LOGGING_LEVEL=debug
 # Clear env var
 unset GOMETA_LOGGING_LEVEL
 ./bin/gometa  # Uses "info" from config file
-```
+```text
 
 ### Development vs. Production
 
 **Recommended pattern**: Use config file for base settings, environment variables for environment-specific overrides
 
 **Development**:
+
 ```bash
 #!/bin/bash
 # dev.sh
 export GOMETA_LOGGING_LEVEL=debug
 export GOMETA_LOGGING_FORMAT=text
 ./bin/gometa
-```
+```text
 
 **Production**:
+
 ```bash
 #!/bin/bash
 # prod.sh
 export GOMETA_LOGGING_LEVEL=warn
 export GOMETA_LOGGING_FORMAT=json
 ./bin/gometa
-```
+```text
 
 **Base Configuration** (gometa.yaml):
+
 ```yaml
 project:
   name: "my-project"
@@ -1231,46 +1317,52 @@ logging:
 plugins:
   enabled: false
   autoload: false
-```
+```text
 
 ### Validation of Environment Variables
 
 **Important**: Environment variables are validated using the same rules as config file values.
 
 **Valid examples**:
+
 ```bash
 export GOMETA_LOGGING_LEVEL=debug      # ✓ Valid
 export GOMETA_LOGGING_LEVEL=DEBUG      # ✓ Valid (case-insensitive)
 export GOMETA_LOGGING_LEVEL=trace      # ✗ Invalid (not a supported level)
-```
+```text
 
 If validation fails due to an env var, you'll see an error like:
-```
+
+```text
 Configuration validation failed:
   - logging.level: must be one of [debug, info, warn, error], got 'trace'
-```
+```text
 
 **Solution**: Fix the environment variable value:
+
 ```bash
 unset GOMETA_LOGGING_LEVEL           # Clear invalid value
 export GOMETA_LOGGING_LEVEL=debug    # Set valid value
 ./bin/gometa
-```
+```text
 
 ### Debugging Environment Variable Overrides
 
 **View all GOMETA environment variables**:
+
 ```bash
 env | grep GOMETA_
-```
+```text
 
 **See which value is actually being used**:
+
 ```bash
 # Run with debug logging to see resolved configuration
 GOMETA_LOGGING_LEVEL=debug ./bin/gometa
-```
+```text
 
 **Check if override is taking effect**:
+
 ```bash
 # Before setting env var
 ./bin/gometa  # Uses config file value
@@ -1278,39 +1370,43 @@ GOMETA_LOGGING_LEVEL=debug ./bin/gometa
 # After setting env var
 export GOMETA_LOGGING_LEVEL=debug
 ./bin/gometa  # Uses debug from env var
-```
+```text
 
 ### Common Mistakes
 
 **Mistake 1: Wrong environment variable name**
+
 ```bash
 export GOMETA_LEVEL=debug          # Wrong! Should be GOMETA_LOGGING_LEVEL
 ./bin/gometa                       # Uses config file value (env var ignored)
-```
+```text
 
 **Mistake 2: Invalid enum value**
+
 ```bash
 export GOMETA_LOGGING_LEVEL=verbose  # Wrong! Should be debug/info/warn/error
 ./bin/gometa                         # Validation fails
-```
+```text
 
 **Mistake 3: Forgetting to export**
+
 ```bash
 GOMETA_LOGGING_LEVEL=debug          # Not exported!
 ./bin/gometa                        # Doesn't see the variable
 
 export GOMETA_LOGGING_LEVEL=debug   # Correct - exported
 ./bin/gometa                        # Sees the variable
-```
+```text
 
 **Mistake 4: Case sensitivity**
+
 ```bash
 export gometa_logging_level=debug   # Wrong case (lowercase)
 ./bin/gometa                        # Doesn't match GOMETA_LOGGING_LEVEL
 
 export GOMETA_LOGGING_LEVEL=debug   # Correct case (uppercase)
 ./bin/gometa                        # Matches correctly
-```
+```text
 
 ### Note on Environment Variables and Validation
 
@@ -1322,7 +1418,8 @@ Environment variable overrides are applied **after** reading the config file but
 4. Any validation errors will include env var values
 
 This ensures consistency: whether a value comes from a config file or an environment variable, it must pass the same validation rules.
-```
+
+```text
 
 **Why This Matters**:
 - Current documentation shows syntax but no practical examples
@@ -1363,9 +1460,10 @@ This ensures consistency: whether a value comes from a config file or an environ
 - [Troubleshooting Validation Errors](#troubleshooting-validation-errors)
 - [Known Issues & Limitations](#known-issues--limitations)
 - [FAQ](#faq)
-```
+```text
 
 **Benefits**:
+
 - Helps readers navigate 327-line document quickly
 - Enables linking to specific sections
 - Standard for professional documentation
@@ -1386,9 +1484,10 @@ GoMeta supports YAML, JSON, and TOML configuration formats. Files are detected i
 project:
   name: "my-project"
   ...
-```
+```text
 
 **JSON Alternative**:
+
 ```json
 {
   "project": {
@@ -1396,17 +1495,19 @@ project:
     ...
   }
 }
-```
+```text
 
 **TOML Alternative**:
+
 ```toml
 [project]
 name = "my-project"
 ...
-```
+```text
 
 **Recommendation**: Use YAML format for best readability.
-```
+
+```text
 
 **Benefits**:
 - Shows all supported formats
@@ -1437,16 +1538,17 @@ On Windows, the `dirwritable` validator only checks the user-writable bit and ma
 # Create and delete test file
 touch ./generated/.test
 rm ./generated/.test
-```
+```text
 
 **Symlinks**:
+
 - **Unix/Linux/macOS**: Fully supported; validator follows symlinks
 - **Windows**: Limited symlink support; may behave differently depending on Windows version and permissions
 
 **Path Separators**:
 GoMeta uses `/` for all paths (Unix style) regardless of OS. Windows paths like `C:\path` should be converted to `C:/path` in configuration.
 
-```
+```text
 
 **Benefits**:
 - Clarifies cross-platform behavior

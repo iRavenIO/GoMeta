@@ -1,8 +1,22 @@
 # GoMeta Agent Workflow Orchestration Guide
 
-**Version:** 2.0 (Full Lifecycle Automation)
-**Date:** 2025-10-29
+**Version:** 2.1 (Full Lifecycle Automation + Branch Protection)
+**Date:** October 30, 2025
+**Organization:** iRavenIO (GitHub Team)
 **Status:** Production Ready
+
+---
+
+## 🔒 Branch Protection Active
+
+**As of October 30, 2025**, both repositories enforce branch protection:
+
+- **GoMeta-HTTP/main**: 4 required CI/CD checks + 1+ approval + linear history
+- **GoMeta/master**: 1+ approval + linear history
+- **Direct pushes BLOCKED** - all changes via Pull Request workflow
+- **CODEOWNERS**: Automatic reviewer assignment (@koushamad)
+
+See [BRANCH_PROTECTION_COMPLETE.md](./BRANCH_PROTECTION_COMPLETE.md) for details.
 
 ---
 
@@ -20,12 +34,15 @@
 
 ## Overview
 
-This document defines the complete automated development lifecycle for the GoMeta project, from user request through production deployment. The workflow integrates **17 specialized AI agents** working in concert to deliver high-quality code with minimal human intervention.
+This document defines the complete automated development lifecycle for the GoMeta project, from user request
+through production deployment. The workflow integrates **17 specialized AI agents** working in concert to deliver
+high-quality code with minimal human intervention.
 
 ### Design Principles
 
 1. **Zero Manual Intervention (Happy Path)**: When all checks pass, code flows from request → production automatically
-2. **Intelligent Failure Handling**: Issues are automatically categorized and routed to the correct agent with fix instructions
+2. **Intelligent Failure Handling**: Issues are automatically categorized and routed to the correct agent
+   with fix instructions
 3. **Continuous Communication**: Stakeholders are notified at every significant event
 4. **Quality Gates**: Multiple checkpoints ensure only high-quality code reaches production
 5. **Full Traceability**: Every decision, change, and metric is documented and linked
@@ -51,13 +68,14 @@ GoMeta uses a **dual-repository structure**:
    - Branch: `main`
    - Contains: Go code, tests, implementation
 
-**Important:** All Git operations (branching, committing, PR creation, merging) must be performed on **BOTH repositories**. See [DUAL_REPO_GIT_WORKFLOW.md](DUAL_REPO_GIT_WORKFLOW.md) for complete Git workflow procedures.
+**Important:** All Git operations (branching, committing, PR creation, merging) must be performed on **BOTH
+repositories**. See [DUAL_REPO_GIT_WORKFLOW.md](DUAL_REPO_GIT_WORKFLOW.md) for complete Git workflow procedures.
 
 ---
 
 ## Complete Workflow Diagram
 
-```
+```text
 ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
 ┃                    USER REQUEST ENTRY POINT                   ┃
 ┃  "Add module dependency resolution to the parser"            ┃
@@ -355,7 +373,7 @@ GoMeta uses a **dual-repository structure**:
 ║ Output: Completion report, notifications sent, metrics updated ║
 ║ Status: ✅ TASK COMPLETE                                       ║
 ╚════════════════════════════════════════════════════════════════╝
-```
+```text
 
 ---
 
@@ -370,6 +388,7 @@ GoMeta uses a **dual-repository structure**:
 **Purpose:** Ensure developer starts with latest code and clean environment
 
 **Actions:**
+
 ```bash
 # 1. Navigate to project directory
 cd /Users/kousha/Sites/Local/GoMeta/GoMeta
@@ -385,9 +404,10 @@ git checkout -b feature/PO-001-module-dependency-resolution
 git status
 go version
 go mod tidy
-```
+```text
 
 **Output Format:**
+
 ```json
 {
   "preparation_id": "PREP-2025-10-29-001",
@@ -397,9 +417,10 @@ go mod tidy
   "environment_ready": true,
   "next_agent": "GO_BACKEND_DEVELOPER"
 }
-```
+```text
 
 **Skip Conditions:**
+
 - Documentation-only tasks
 - Research tasks (no implementation)
 - Branch already exists and is current
@@ -415,12 +436,14 @@ go mod tidy
 **Purpose:** Transform user request into actionable, well-defined task
 
 **Product Owner Responsibilities:**
+
 - Define business value and user impact
 - Assign priority (P0/P1/P2/P3)
 - Break down large requests into manageable tasks
 - Place task in appropriate phase of backlog
 
 **Product Manager Responsibilities:**
+
 - Create user story: "As a [user type], I want [goal], so that [benefit]"
 - Define specific, testable acceptance criteria
 - Identify assumptions and dependencies
@@ -428,6 +451,7 @@ go mod tidy
 - Estimate complexity (S/M/L/XL)
 
 **Output Format:**
+
 ```json
 {
   "task_id": "PM-2025-10-29-001",
@@ -447,7 +471,7 @@ go mod tidy
   ],
   "next_agent": "ARCHITECTURE"
 }
-```
+```text
 
 ---
 
@@ -460,6 +484,7 @@ go mod tidy
 **Purpose:** Design technical solution and create developer-ready subtasks
 
 **Actions:**
+
 1. **Evaluate Feasibility:** APPROVED / NEEDS_RESEARCH / NEEDS_REDESIGN / BLOCKED
 2. **Make Architecture Decisions:** Document each decision with rationale
 3. **Request Research:** If new technologies or patterns needed
@@ -468,6 +493,7 @@ go mod tidy
 6. **Assign Subtasks:** Route to Go Backend Developer, DevOps, etc.
 
 **Architecture Decision Template:**
+
 ```json
 {
   "decision": "Use topological sort algorithm for dependency ordering",
@@ -478,9 +504,10 @@ go mod tidy
   ],
   "trade_offs": "Pro: Efficient and proven. Con: Requires DAG validation first"
 }
-```
+```text
 
 **Subtask Example:**
+
 ```json
 {
   "subtask_id": "DEV-2025-10-29-042",
@@ -503,7 +530,7 @@ go mod tidy
     "Test empty graph handling"
   ]
 }
-```
+```text
 
 ---
 
@@ -516,6 +543,7 @@ go mod tidy
 **Purpose:** Implement the solution following architecture decisions
 
 **Quality Standards:**
+
 - ✅ Follow Go idioms and project conventions (see AGENTS.md)
 - ✅ Proper error handling (never ignore errors)
 - ✅ Context propagation for cancellation/timeouts
@@ -526,6 +554,7 @@ go mod tidy
 - ✅ Godoc comments for all exported symbols
 
 **Development Workflow:**
+
 ```bash
 # 1. Read architecture decisions
 # 2. Implement core functionality
@@ -549,9 +578,10 @@ go fmt ./...
 
 # 8. Lint
 golangci-lint run
-```
+```text
 
 **Output Format:**
+
 ```json
 {
   "dev_task_id": "DEV-2025-10-29-042",
@@ -571,7 +601,7 @@ golangci-lint run
   },
   "next_steps": ["Submit for code review"]
 }
-```
+```text
 
 ---
 
@@ -592,6 +622,7 @@ golangci-lint run
 | Code Quality | 15% | Follows idioms? Clean? Maintainable? |
 
 **Scoring Guide:**
+
 - **10/10**: Perfect - exceeds all requirements
 - **8-9/10**: Excellent - fully meets all requirements
 - **6-7/10**: Good - meets most requirements, minor gaps
@@ -599,11 +630,13 @@ golangci-lint run
 - **0-3/10**: Poor - many requirements missing
 
 **Decision Thresholds:**
+
 - **Score ≥8.0**: ✅ **APPROVED** - Proceed to CI/CD
 - **Score 6.0-7.9**: ⚠️ **CONDITIONAL** - Minor fixes needed, can proceed with follow-up tasks
 - **Score <6.0**: ❌ **REJECTED** - Return to developer with specific fix tasks
 
 **Automatic Rejection (Override Score):**
+
 - Critical security vulnerability
 - Data loss or corruption risk
 - Breaks authentication/authorization
@@ -611,6 +644,7 @@ golangci-lint run
 - Exposes sensitive information
 
 **Output Format:**
+
 ```json
 {
   "review_id": "REV-2025-10-29-012",
@@ -652,7 +686,7 @@ golangci-lint run
     "estimated_time_to_approval": "0 minutes (approved)"
   }
 }
-```
+```text
 
 ---
 
@@ -665,6 +699,7 @@ golangci-lint run
 **Purpose:** Commit code, create PR, prepare for pipeline validation
 
 **Actions:**
+
 ```bash
 cd /Users/kousha/Sites/Local/GoMeta/GoMeta
 
@@ -721,9 +756,10 @@ No special deployment steps required.
 EOF
 )" \
   --label feature
-```
+```text
 
 **PR Description Template:**
+
 ```markdown
 ## Summary
 Brief overview of changes
@@ -753,7 +789,7 @@ None / List if any
 
 ## Deployment Notes
 Any special steps needed
-```
+```text
 
 ---
 
@@ -766,6 +802,7 @@ Any special steps needed
 **Purpose:** Ensure all automated checks pass before merge
 
 **Pipeline Checks:**
+
 1. ✅ **Unit Tests**: `go test ./...`
 2. ✅ **Integration Tests**: `go test ./integration/...`
 3. ✅ **Linting**: `golangci-lint run`
@@ -774,6 +811,7 @@ Any special steps needed
 6. ✅ **Test Coverage**: Must be ≥80%
 
 **Monitoring Loop:**
+
 ```pseudocode
 Every 30 seconds:
   1. Query pipeline status (GitHub API or CI system)
@@ -782,7 +820,7 @@ Every 30 seconds:
      - If all pass: Proceed to auto-merge
      - If any fail: Proceed to failure analysis
   4. Continue monitoring
-```
+```text
 
 ---
 
@@ -795,6 +833,7 @@ Every 30 seconds:
 **Purpose:** Automatically merge PR when all conditions met
 
 **Auto-Merge Conditions (ALL must be true):**
+
 - ✅ All CI checks green
 - ✅ Code review approved (score ≥8.0)
 - ✅ No merge conflicts
@@ -804,6 +843,7 @@ Every 30 seconds:
 - ✅ No manual merge flags (draft, "DO NOT MERGE" label)
 
 **Auto-Merge Process:**
+
 ```bash
 cd /Users/kousha/Sites/Local/GoMeta/GoMeta
 
@@ -831,9 +871,10 @@ git push origin main
 # 5. Clean up
 git branch -d feature/PO-001-module-dependency-resolution
 git push origin --delete feature/PO-001-module-dependency-resolution
-```
+```text
 
 **Post-Merge Actions:**
+
 1. Generate success report (MERGE-YYYY-MM-DD-NNN)
 2. Notify Master Orchestrator (event: MERGE_SUCCESS)
 3. Notify stakeholders (Product Owner, Dev Team)
@@ -842,6 +883,7 @@ git push origin --delete feature/PO-001-module-dependency-resolution
 6. Voice summary playback
 
 **Success Report Format:**
+
 ```json
 {
   "merge_id": "MERGE-2025-10-29-001",
@@ -857,7 +899,7 @@ git push origin --delete feature/PO-001-module-dependency-resolution
   "pipeline_duration": "3m 42s",
   "review_score": 9.2
 }
-```
+```text
 
 ---
 
@@ -881,6 +923,7 @@ git push origin --delete feature/PO-001-module-dependency-resolution
    - Design issues → Software Architect
 
 3. **Generate Fix Instructions**:
+
    ```json
    {
      "failure_analysis_id": "FAIL-2025-10-29-001",
@@ -902,7 +945,7 @@ git push origin --delete feature/PO-001-module-dependency-resolution
      ],
      "estimated_fix_time": "30 minutes"
    }
-   ```
+```text
 
 4. **Notify Stakeholders**:
    - Master Orchestrator (event: PIPELINE_FAIL)
@@ -914,6 +957,7 @@ git push origin --delete feature/PO-001-module-dependency-resolution
 7. **Repeat Until Pass**: Loop back to Phase 6
 
 **Failure Report Format:**
+
 ```json
 {
   "event_type": "PIPELINE_FAIL",
@@ -925,7 +969,7 @@ git push origin --delete feature/PO-001-module-dependency-resolution
   "estimated_fix_time": "30 minutes",
   "fix_instructions": [/* as above */]
 }
-```
+```text
 
 ---
 
@@ -938,6 +982,7 @@ git push origin --delete feature/PO-001-module-dependency-resolution
 **Purpose:** Create comprehensive developer documentation
 
 **Documentation Sections:**
+
 1. **Overview**: Business context, problem, solution, impact
 2. **Requirements**: Original PM task, acceptance criteria
 3. **Architecture Decisions**: Technical approach, rationale, alternatives, trade-offs
@@ -953,12 +998,14 @@ git push origin --delete feature/PO-001-module-dependency-resolution
 13. **Changelog**: Document history, status updates
 
 **Files Updated:**
+
 - `docs/tasks/<phase>/<task-id>-<title>.md` (main task doc)
 - `docs/tasks/README.md` (task index)
 - `CHANGELOG.md` (version history)
 - `docs/API.md` (if API changes)
 
 **Output Format:**
+
 ```json
 {
   "documentation_id": "DOC-2025-10-29-001",
@@ -988,7 +1035,7 @@ git push origin --delete feature/PO-001-module-dependency-resolution
   },
   "next_agent": "MASTER_ORCHESTRATOR"
 }
-```
+```text
 
 ---
 
@@ -1003,6 +1050,7 @@ git push origin --delete feature/PO-001-module-dependency-resolution
 **Actions:**
 
 1. **Generate Completion Report**:
+
    ```json
    {
      "completion_report_id": "COMPLETE-2025-10-29-001",
@@ -1029,12 +1077,13 @@ git push origin --delete feature/PO-001-module-dependency-resolution
        "Circular dependency detection caught edge case early"
      ]
    }
-   ```
+```text
 
 2. **Notify Stakeholders**:
 
    **To Product Owner:**
-   ```
+
+```text
    ✅ Task PM-2025-10-29-001 Complete (Score: 9.2/10)
 
    Module dependency resolution has been implemented, reviewed, tested,
@@ -1044,22 +1093,24 @@ git push origin --delete feature/PO-001-module-dependency-resolution
    Documentation: docs/tasks/phase-1-core-foundation/PO-001-...
 
    Phase 1 Progress: 45% → 52% (+7%)
-   ```
+```text
 
    **To Development Team:**
-   ```
+
+```text
    🎉 Merged: feat(core): add dependency graph (#123)
 
    Branch: feature/PO-001-module-dependency-resolution
    Review Score: 9.2/10
    Coverage: 87.3%
    Documentation: Available in docs/tasks/
-   ```
+```text
 
 3. **Voice Summary Playback**:
+
    ```bash
    say -v Samantha -r 200 "Task P M two thousand twenty-five ten twenty-nine zero zero one has been successfully completed with a quality score of nine point two out of ten. The module dependency resolution feature is now merged to main with eighty-seven point three percent test coverage. Excellent work team!"
-   ```
+```text
 
 4. **Update Project Dashboard**:
    - Increment completed tasks: 11 → 12
@@ -1121,7 +1172,7 @@ All agents communicate using structured JSON messages:
     "metrics": {}
   }
 }
-```
+```text
 
 ### Event Types
 
@@ -1144,7 +1195,7 @@ All agents communicate using structured JSON messages:
 
 ### Success Path Summary
 
-```
+```text
 User Request
   ↓
 Phase 0: Prep (2 min)
@@ -1168,9 +1219,10 @@ Phase 8: Documentation (15 min)
 Phase 9: Completion & Notification (5 min)
   ↓
 ✅ TASK COMPLETE IN MAIN BRANCH
-```
+```text
 
 **Total Time (Typical M-sized task):**
+
 - Fast path: 4-6 hours (if dev completes in ~3 hours)
 - Average path: 1 day (dev takes longer, or minor review feedback)
 
@@ -1178,7 +1230,7 @@ Phase 9: Completion & Notification (5 min)
 
 ### Failure Path Summary
 
-```
+```text
 Phase 4: Code Review <6.0 ❌
   ↓
 Generate specific fix tasks
@@ -1188,11 +1240,11 @@ Return to Phase 3 (Developer)
 Developer implements fixes
   ↓
 Return to Phase 4 (Review again)
-```
+```text
 
 **OR**
 
-```
+```text
 Phase 6: Pipeline FAIL ❌
   ↓
 Failure Analysis
@@ -1210,9 +1262,10 @@ Agent implements fix
 Push fix, re-run pipeline
   ↓
 Return to Phase 6 (retry)
-```
+```text
 
 **Failure Recovery Time:**
+
 - Minor issues (lint, simple test): ~30 minutes
 - Moderate issues (logic bug): ~2 hours
 - Complex issues (design flaw): ~1 day
@@ -1224,6 +1277,7 @@ Return to Phase 6 (retry)
 ### For Developers
 
 **Starting a New Task:**
+
 1. Wait for DevOps agent to prepare branch
 2. Read PM task: `docs/tasks/phase-X/PM-YYYY-MM-DD-NNN.md`
 3. Read Architecture review: `docs/tasks/phase-X/ARCH-YYYY-MM-DD-NNN.md`
@@ -1233,11 +1287,13 @@ Return to Phase 6 (retry)
 7. Submit for review
 
 **Handling Review Feedback:**
+
 - Score ≥8.0: ✅ Approved, proceed to CI/CD
 - Score 6.0-7.9: ⚠️ Conditional, minor fixes (can proceed)
 - Score <6.0: ❌ Rejected, implement fix tasks, re-submit
 
 **Handling Pipeline Failures:**
+
 1. CI/CD agent will notify you with specific failure details
 2. Read failure report with fix instructions
 3. Implement fixes
@@ -1249,12 +1305,14 @@ Return to Phase 6 (retry)
 ### For Product Owners
 
 **Creating a New Task:**
+
 1. Define business value and user impact
 2. Assign priority (P0/P1/P2/P3)
 3. Place in appropriate backlog phase
 4. Product Manager will create detailed task
 
 **Monitoring Progress:**
+
 - Check dashboard for real-time status
 - Receive notifications on key events:
   - Task completed (with quality score)
@@ -1263,6 +1321,7 @@ Return to Phase 6 (retry)
   - Critical failures
 
 **Phase Completion:**
+
 - Automatically detected when score ≥80%
 - Notification sent with celebration message
 - Next phase automatically unblocked
@@ -1272,6 +1331,7 @@ Return to Phase 6 (retry)
 ### For Reviewers
 
 **Conducting a Review:**
+
 1. Receive review request with implementation details
 2. Evaluate against weighted criteria:
    - Definition of Done (50%)
@@ -1283,6 +1343,7 @@ Return to Phase 6 (retry)
 6. Create follow-up tasks if needed (score <8.0)
 
 **Approval Thresholds:**
+
 - ≥8.0: ✅ APPROVED
 - 6.0-7.9: ⚠️ CONDITIONAL
 - <6.0: ❌ REJECTED
@@ -1292,6 +1353,7 @@ Return to Phase 6 (retry)
 ### For CI/CD / DevOps
 
 **Pipeline Monitoring:**
+
 1. Create PR after code review approval
 2. Monitor pipeline every 30 seconds
 3. Wait for all checks to complete
@@ -1299,6 +1361,7 @@ Return to Phase 6 (retry)
 5. If any fail: Analyze failure, route to agent
 
 **Auto-Merge Conditions:**
+
 - All CI checks green ✅
 - Code review approved ✅
 - No merge conflicts ✅
@@ -1307,6 +1370,7 @@ Return to Phase 6 (retry)
 - No manual flags ✅
 
 **Failure Handling:**
+
 1. Extract failure logs
 2. Categorize issue type
 3. Determine responsible agent
@@ -1319,12 +1383,14 @@ Return to Phase 6 (retry)
 ### For Master Orchestrator
 
 **Monitoring Workflow:**
+
 - Track all tasks through all phases
 - Generate step reports after major phases
 - Generate daily reports at 6 PM
 - Monitor agent performance and velocity
 
 **Notification Hub:**
+
 - Receive events from all agents
 - Route notifications to stakeholders
 - Generate voice summaries
@@ -1332,6 +1398,7 @@ Return to Phase 6 (retry)
 - Escalate critical issues
 
 **Problem Solving:**
+
 - Detect stuck agents (>30-45 min no progress)
 - Perform web research
 - Consult Gemini AI
@@ -1358,6 +1425,7 @@ Return to Phase 6 (retry)
 `docs/tasks/<phase>/REV-YYYY-MM-DD-NNN-<title>.md`
 
 **Reports:**
+
 - Daily: `reports/daily/YYYY-MM-DD.md`
 - Step: `reports/steps/YYYY-MM-DD-step-N.md`
 - Final: `reports/final/project-complete.md`

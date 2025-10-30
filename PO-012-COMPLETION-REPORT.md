@@ -49,6 +49,7 @@ The implementation significantly improves error handling consistency across the 
 **Location**: `/Users/kousha/Sites/Local/GoMeta/ARCHITECTURE_ERROR_HANDLING_PO-012.md`
 
 Comprehensive architecture design document covering:
+
 - Design principles and philosophy
 - Error type hierarchy and categorization
 - Error creation patterns and best practices
@@ -154,6 +155,7 @@ Comprehensive architecture design document covering:
 ### Error Type System
 
 **12 Specialized Error Types**:
+
 1. **InvalidConfig** - Configuration errors (non-recoverable)
 2. **ModuleNotFound** - Module resolution (recoverable)
 3. **ModuleLoadFailed** - Module initialization (non-recoverable)
@@ -170,32 +172,36 @@ Comprehensive architecture design document covering:
 ### Core Features
 
 **Error Wrapping**:
+
 ```go
 err := WrapInvalidConfig(parseErr, "failed to load config")
 // Preserves error chain via errors.Unwrap()
 // Compatible with errors.Is() for type checking
-```
+```text
 
 **Context Enrichment**:
+
 ```go
 err := NewModuleNotFound("parser")
 err = EnrichContext(err, "attempt", 1)
 err = EnrichContext(err, "retry_at", time.Now().Add(time.Second))
-```
+```text
 
 **Recovery Patterns**:
+
 ```go
 result, err := TryRecover(nonCriticalErr, fallback, logger)
 // Returns fallback if error is recoverable
 // Returns error if non-recoverable
-```
+```text
 
 **Error Handlers**:
+
 ```go
 recovery := NewRecovery(logger)
 recovery.Register(ErrCodeModuleNotFound, fallbackHandler)
 recovery.Handle(err)
-```
+```text
 
 ### Test Coverage
 
@@ -210,6 +216,7 @@ recovery.Handle(err)
 | Recovery Patterns | 7 | Passing |
 
 **Coverage Metrics**:
+
 - Statements: 72.5%
 - All public functions covered
 - All error types tested
@@ -265,17 +272,20 @@ recovery.Handle(err)
 ### Integration Points
 
 **With Core Modules**:
+
 - core/registry.go: Ready for integration
 - core/runtime.go: Ready for integration
 - core/config.go: Ready for integration
 - modules/parser/: Ready for integration
 
 **With Logging (PO-014)**:
+
 - Compatible with slog.Logger
 - Error context can be logged as structured fields
 - Examples provided in README.md
 
 **With Recovery Strategies (PO-013)**:
+
 - RecoverySuggestion guides recovery decisions
 - Recoverable flag enables safe retry logic
 - Recovery handlers support custom recovery patterns
@@ -284,7 +294,7 @@ recovery.Handle(err)
 
 ### Source Code
 
-```
+```text
 GoMeta-HTTP/errors/
 ├── errors.go           (428 lines) - Core error definitions
 ├── types.go            (92 lines)  - Type constants and interfaces
@@ -295,16 +305,16 @@ GoMeta-HTTP/errors/
 ├── recovery_test.go    (348 lines) - Recovery tests (13 tests)
 ├── integration_test.go (373 lines) - Integration tests (7 tests)
 └── README.md           (550+ lines)- API documentation
-```
+```text
 
 ### Documentation
 
-```
+```text
 GoMeta/
 ├── ARCHITECTURE_ERROR_HANDLING_PO-012.md (355 lines)
 ├── PO-012-COMPLETION-REPORT.md (this file)
 └── (other project docs)
-```
+```text
 
 ### Git Commits
 
@@ -408,7 +418,7 @@ The system is production-ready and provides a solid foundation for error handlin
 
 ## Appendix: Test Execution Summary
 
-```
+```text
 Total Tests Run: 55
 Tests Passed: 55 (100%)
 Tests Failed: 0 (0%)
@@ -416,9 +426,10 @@ Code Coverage: 72.5%
 Execution Time: ~8ms
 Memory Allocations: Minimal
 Status: All Green ✓
-```
+```text
 
 **Key Test Results**:
+
 - Error Creation Tests: PASS (22/22)
 - Error Wrapping Tests: PASS (8/8)
 - Context Management Tests: PASS (12/12)

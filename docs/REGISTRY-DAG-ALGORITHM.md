@@ -29,10 +29,12 @@ The Registry DAG system uses topological sorting to determine module execution o
 ### Problem Statement
 
 **Given:**
+
 - A directed acyclic graph (DAG) representing module dependencies
 - Edges A→B mean "A depends on B" (B must execute before A)
 
 **Find:**
+
 - A linear ordering of modules such that all dependencies execute before dependents
 - Detect if no such ordering exists (circular dependency)
 
@@ -56,7 +58,7 @@ Kahn's Algorithm computes topological order by iteratively removing nodes with n
 
 ### Pseudocode
 
-```
+```text
 function TopologicalSort(graph):
     // Step 1: Calculate in-degree for each node
     inDegree = map of (node → count of incoming edges)
@@ -90,13 +92,13 @@ function TopologicalSort(graph):
     if len(result) < len(graph.nodes):
         return error("Circular dependency detected")
     return result
-```
+```text
 
 ### Step-by-Step Walkthrough
 
 **Example:** Dependencies A→B→C, A→D, B→D, C→E, D→E
 
-```
+```text
 Graph Structure:
 ┌─────────────────────┐
 │    Dependencies     │
@@ -111,13 +113,13 @@ Graph Structure:
 
 Note: In graph terms, A→B means "A points to B" or "A depends on B"
 In execution terms, B must run before A (B is dependency)
-```
+```text
 
 **Step 1: Calculate In-Degrees**
 
 In-degree = "how many modules must run before this one?"
 
-```
+```text
 For each (node → dependencies):
   A → []:        incoming = 0 (depends on nothing)
   B → [A]:       incoming = 1 (A must run first)
@@ -131,22 +133,22 @@ In-degrees:
   C: 1
   D: 2
   E: 2
-```
+```text
 
 **Step 2: Initialize Queue**
 
 Find all nodes with in-degree 0 (no dependencies):
 
-```
+```text
 Initial queue: [A]  ← Only A has in-degree 0
 Result: []
-```
+```text
 
 **Step 3: Process Queue**
 
 Process nodes one at a time:
 
-```
+```text
 Iteration 1:
   Current: A, Queue: [A]
   Action: Remove A from queue, add to result
@@ -188,15 +190,15 @@ Iteration 5:
   Result: [A, B, C, D, E]
 
 Queue empty - done!
-```
+```text
 
 **Step 4: Validate Result**
 
-```
+```text
 Check: len(result) == len(nodes)?
        5 == 5 ✓
 Result is valid topological order: [A, B, C, D, E]
-```
+```text
 
 ### Valid Execution Order
 
@@ -217,6 +219,7 @@ The result [A, B, C, D, E] guarantees:
 ### Time Complexity: O(V + E)
 
 **Where:**
+
 - V = number of modules (vertices)
 - E = number of dependencies (edges)
 
@@ -235,6 +238,7 @@ The result [A, B, C, D, E] guarantees:
 **Concrete Example:**
 
 For a 100-module system with 150 dependencies:
+
 - In-degree: 100 + 150 = 250 operations
 - Queue processing: 100 + 150 = 250 operations
 - Sorting (several times): ~100 × log(100) × 4 = ~2,660 operations
@@ -257,6 +261,7 @@ Actual benchmark: **2.0 microseconds** on modern CPU
 **Concrete Example:**
 
 100 modules with 150 dependencies:
+
 - Graph: 100 + 150 × 8 bytes = ~1.4 KB
 - Work structures: ~2.4 KB
 - **Total: ~3.8 KB**
@@ -275,14 +280,15 @@ Topological sort only works on acyclic graphs. We must detect cycles.
 
 Kahn's algorithm naturally detects cycles:
 
-```
+```text
 If len(result) < len(nodes):
     Cycle exists (some nodes never added to result)
 Else:
     DAG is valid
-```
+```text
 
 **Why This Works:**
+
 - Only nodes with in-degree 0 are processed
 - Once a node is processed, in-degrees of dependents decrease
 - If cycle exists, some nodes never reach in-degree 0
@@ -332,13 +338,13 @@ function FindCycleKahn(inDegree map):
     // Start from first cycle node
     cycle = DFS(cycleNodes[0])
     return cycle
-```
+```text
 
 ### Cycle Examples
 
 **Example 1: Simple Cycle (A → B → A)**
 
-```
+```text
 Graph:
   A: [B]
   B: [A]
@@ -354,11 +360,11 @@ Process:
 
 DFS finds: [A, B, A] or [B, A, B]
 Error message: "circular dependency: A → B → A"
-```
+```text
 
 **Example 2: Self-Reference (A → A)**
 
-```
+```text
 Graph:
   A: [A]
 
@@ -372,11 +378,11 @@ Process:
 
 Caught earlier during registration validation
 Error message: "module 'A' cannot depend on itself"
-```
+```text
 
 **Example 3: Complex Cycle (A → B → C → A)**
 
-```
+```text
 Graph:
   A: [B]
   B: [C]
@@ -394,7 +400,7 @@ Process:
 
 DFS finds: [A, B, C, A]
 Error message: "circular dependency: A → B → C → A"
-```
+```text
 
 ---
 
@@ -405,12 +411,13 @@ Error message: "circular dependency: A → B → C → A"
 Group modules by dependency depth. Modules at the same level can potentially execute in parallel.
 
 **Definition:**
+
 - Level 0: Modules with no dependencies
 - Level N: Modules where max(level of dependencies) = N-1
 
 ### Algorithm
 
-```
+```text
 function ComputeLevels(graph):
     levels = map of (node → level number)
 
@@ -448,13 +455,13 @@ function ComputeLevels(graph):
         groups[level].append(node)
 
     return groups.values()
-```
+```text
 
 ### Step-by-Step Example
 
 **Graph:** A→B,C; B→D; C→D; D→E
 
-```
+```text
 Dependencies:
   A: []
   B: [A]
@@ -474,11 +481,11 @@ Result:
   Level 1: [B, C]       ← Can run in parallel
   Level 2: [D]
   Level 3: [E]
-```
+```text
 
 ### Parallel Execution Insight
 
-```
+```text
 Timeline with Sequential Execution:
 Time:  1    2    3    4    5
        A    B    D    E
@@ -492,7 +499,7 @@ Time:  1    2    3    4
        E
 
 Speedup: 5 time units → 4 time units (20% faster)
-```
+```text
 
 ---
 
@@ -516,21 +523,24 @@ type GraphNode struct {
     DependsOn []string
     Level     int
 }
-```
+```text
 
 ### Design Rationale
 
 **Dual Adjacency Lists:**
+
 - `dependencies[A]` = modules A depends on
 - `dependents[A]` = modules that depend on A
 - Enables O(1) lookup for both directions
 
 **Caching:**
+
 - `sorted` stores topological sort result
 - `sortedValid` indicates cache status
 - Significant speedup: ~200ns vs ~2μs
 
 **Double-Check Locking:**
+
 - RLock for cache check
 - Lock upgrade to write lock if needed
 - Re-check after acquiring write lock
@@ -584,35 +594,42 @@ func (g *DependencyGraph) TopologicalSort() ([]string, error) {
 
     return result, nil
 }
-```
+```text
 
 ### Key Implementation Points
 
 1. **In-degree from dependencies:**
+
    ```go
    inDegree[name] = len(g.dependencies[name])
-   ```
+```text
+
    - `dependencies[A]` = [B, C] means A depends on B, C
    - In-degree = length of that list
 
 2. **Updating dependents:**
+
    ```go
    for _, dependent := range g.dependents[current] {
        inDegree[dependent]--
    }
-   ```
+```text
+
    - When A is processed, decrease in-degree of all modules depending on A
    - `dependents[A]` = [B, C] means B, C depend on A
 
 3. **Determinism:**
+
    ```go
    sort.Strings(queue)
-   ```
+```text
+
    - Always sort before taking first element
    - Ensures consistent ordering across runs
    - Important for testing and reproducibility
 
 4. **Caching:**
+
    ```go
    if g.sortedValid && g.sorted != nil {
        return copy(g.sorted), nil
@@ -620,7 +637,8 @@ func (g *DependencyGraph) TopologicalSort() ([]string, error) {
    // ... compute if cache miss ...
    g.sorted = result
    g.sortedValid = true
-   ```
+```text
+
    - Check with read lock (fast)
    - Upgrade to write lock if needed (rare)
    - Cache invalidated on any `AddNode()` call
@@ -634,6 +652,7 @@ func (g *DependencyGraph) TopologicalSort() ([]string, error) {
 **Claim:** If Kahn's algorithm produces result without cycle error, result is a valid topological order.
 
 **Proof:**
+
 - Algorithm only processes nodes with in-degree 0 (no unsatisfied dependencies)
 - When a node is processed, all its dependencies were processed earlier
   - Why? In-degree > 0 means dependencies exist
@@ -651,6 +670,7 @@ func (g *DependencyGraph) TopologicalSort() ([]string, error) {
 **Claim:** If cycle exists, Kahn's algorithm detects it.
 
 **Proof:**
+
 - Every node in cycle must have in-degree ≥ 1 (at least one dependency)
 - Initially, no node in cycle can be queued (all have in-degree ≥ 1)
 - Processing only decreases in-degrees of non-cycle nodes
@@ -665,6 +685,7 @@ func (g *DependencyGraph) TopologicalSort() ([]string, error) {
 **Claim:** If valid topological order exists, Kahn's algorithm finds it.
 
 **Proof:**
+
 - Valid topological order exists ⟺ graph is acyclic
 - Kahn's algorithm outputs valid topological order ⟺ graph is acyclic
 - Output exists ⟹ Graph is acyclic
@@ -689,25 +710,31 @@ func (g *DependencyGraph) TopologicalSort() ([]string, error) {
 ### Real-World Scenarios
 
 **Scenario 1: GoMeta Pipeline (5 modules)**
-```
+
+```text
 Parser → Template → Generator → Builder → Deployer
-```
+```text
+
 - Time: ~150 ns
 - Memory: ~512 B
 - Overhead: negligible
 
 **Scenario 2: Complex Project (50 modules)**
-```
+
+```text
 Parser → (5 validators) → (10 generators) → (builder + 20 plugins)
-```
+```text
+
 - Time: ~1.0 μs
 - Memory: ~4 KB
 - Suitable for interactive use (CLI)
 
 **Scenario 3: Large System (500 modules)**
-```
+
+```text
 Hypothetical future: build system with 500 modules
-```
+```text
+
 - Estimated time: ~20 μs (O(V+E) with typical E ≈ 2V)
 - Memory: ~40 KB
 - Still acceptable for one-time initialization
@@ -715,11 +742,13 @@ Hypothetical future: build system with 500 modules
 ### Bottleneck Analysis
 
 **Most Expensive Operations (in order):**
+
 1. Sorting queue: O(V log V) - ~50% of time
 2. Updating dependencies: O(E) - ~30% of time
 3. Initial setup: O(V) - ~20% of time
 
 **Optimization Opportunities:**
+
 1. Skip sorting after first few iterations
 2. Use priority queue instead of sorting each iteration
 3. Cache dependency lists to avoid repeated allocation
@@ -733,10 +762,12 @@ Hypothetical future: build system with 500 modules
 Alternative: Depth-First Search based approach
 
 **Pros:**
+
 - Finds detailed cycle information (full path)
 - Slightly simpler in some implementations
 
 **Cons:**
+
 - Recursive (potential stack overflow with deep graphs)
 - Harder to understand
 - No natural level information
@@ -746,10 +777,12 @@ Alternative: Depth-First Search based approach
 For finding strongly connected components (all cycles).
 
 **Pros:**
+
 - Finds all cycles simultaneously
 - Useful for complex error reporting
 
 **Cons:**
+
 - Overkill for our use case (one cycle enough to error)
 - More complex to implement
 
@@ -774,6 +807,7 @@ For finding strongly connected components (all cycles).
 **Expected:** [A, B, C, D]
 
 **Verification:**
+
 - ✓ A before B (B depends on A)
 - ✓ B before C (C depends on B)
 - ✓ C before D (D depends on C)
@@ -785,6 +819,7 @@ For finding strongly connected components (all cycles).
 **Expected:** One of [A, B, C, D] or [A, C, B, D]
 
 **Verification:**
+
 - ✓ A before B, C (both depend on A)
 - ✓ B, C before D (D depends on both)
 
@@ -801,4 +836,3 @@ For finding strongly connected components (all cycles).
 **Expected:** Valid topological order or cycle error
 
 **Performance:** < 2 μs
-

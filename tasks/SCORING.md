@@ -7,6 +7,7 @@ This document defines how tasks and phases are scored throughout the GoMeta proj
 ## Task Scoring Scale (0-10)
 
 ### 10/10 - Perfect
+
 - Exceeds all requirements
 - Exemplary code quality (no linting issues, follows best practices)
 - Comprehensive tests (>90% coverage)
@@ -15,6 +16,7 @@ This document defines how tasks and phases are scored throughout the GoMeta proj
 - Edge cases handled
 
 ### 9/10 - Excellent
+
 - All requirements met completely
 - High code quality (minor style issues only)
 - Good test coverage (80-90%)
@@ -23,6 +25,7 @@ This document defines how tasks and phases are scored throughout the GoMeta proj
 - Production-ready
 
 ### 8/10 - Good
+
 - Requirements met
 - Acceptable code quality (passes golangci-lint)
 - Adequate test coverage (70-80%)
@@ -31,6 +34,7 @@ This document defines how tasks and phases are scored throughout the GoMeta proj
 - Functional and usable
 
 ### 7/10 - Acceptable
+
 - Most requirements met (>80%)
 - Code works but needs improvement
 - Basic tests present (60-70%)
@@ -39,6 +43,7 @@ This document defines how tasks and phases are scored throughout the GoMeta proj
 - Improvements needed
 
 ### 6/10 - Below Standard
+
 - Some requirements met (>60%)
 - Code has quality issues
 - Insufficient test coverage (<60%)
@@ -47,6 +52,7 @@ This document defines how tasks and phases are scored throughout the GoMeta proj
 - Needs rework
 
 ### 5/10 or Below - Poor to Incomplete
+
 - Significant requirements missing
 - Major code quality issues
 - Minimal or no tests
@@ -56,19 +62,21 @@ This document defines how tasks and phases are scored throughout the GoMeta proj
 
 ## Phase Scoring Formula
 
-```
+```text
 Phase Score = (Σ All Task Scores) / (Total Tasks × 10) × 100%
-```
+```text
 
 ### Example Calculation
 
 Phase with 10 tasks:
+
 - 8 tasks @ 10/10 = 80 points
 - 1 task @ 8/10 = 8 points
 - 1 task @ 0/10 = 0 points
 **Total**: 88 / 100 = 88% → Phase Complete ✅
 
 Phase with 15 tasks:
+
 - 10 tasks @ 10/10 = 100 points
 - 3 tasks @ 7/10 = 21 points
 - 2 tasks @ 0/10 = 0 points
@@ -79,6 +87,7 @@ Phase with 15 tasks:
 **Default Threshold**: 80%
 
 A phase is considered complete when:
+
 1. Phase score >= 80%
 2. No P0 tasks are blocked or failed
 3. No P0 tasks score below 8/10
@@ -93,9 +102,10 @@ The project is **COMPLETE** when ALL of these are true:
    - Phase 2 (Essential Modules) >= 80%
 
 2. **Overall project score >= 80%**
-   ```
+
+```text
    Project Score = (All Phase Points) / (All Possible Points) × 100%
-   ```
+```text
 
 3. **No blocking tasks**
    - No P0 tasks in failed state
@@ -110,22 +120,26 @@ The project is **COMPLETE** when ALL of these are true:
 ## Scoring Guidelines by Task Type
 
 ### Code Implementation Tasks
+
 - **10/10**: Clean, tested, documented, performant
 - **8/10**: Works correctly, basic tests, some docs
 - **6/10**: Works but has issues, minimal tests
 - **<6/10**: Broken, incomplete, or needs major rework
 
 ### Testing Tasks
+
 - **10/10**: >90% coverage, edge cases, integration tests
 - **8/10**: 70-80% coverage, happy path + errors
 - **6/10**: <60% coverage, basic tests only
 
 ### Documentation Tasks
+
 - **10/10**: Complete, examples, clear, up-to-date
 - **8/10**: Covers main features, mostly complete
 - **6/10**: Minimal, some sections missing
 
 ### Refactoring Tasks
+
 - **10/10**: Code improved significantly, no regressions
 - **8/10**: Code improved, tests still pass
 - **6/10**: Minor improvements, some issues
@@ -133,24 +147,28 @@ The project is **COMPLETE** when ALL of these are true:
 ## Priority Level Impact
 
 ### P0 (Critical)
+
 - Required for project completion
 - Must score >= 8/10 for phase completion
 - Blocks dependent phases if incomplete
 - Cannot be skipped
 
 ### P1 (High Priority)
+
 - Important for production readiness
 - Should score >= 7/10
 - May block some features
 - Can be deferred if necessary
 
 ### P2 (Medium Priority)
+
 - Nice-to-have features
 - No minimum score required
 - Does not block phases
 - Can be deferred to future releases
 
 ### P3 (Low Priority)
+
 - Optional enhancements
 - No minimum score required
 - Does not affect phase completion
@@ -159,6 +177,7 @@ The project is **COMPLETE** when ALL of these are true:
 ## Quality Gates
 
 ### Before Marking Task Complete (10/10)
+
 - [ ] All acceptance criteria met
 - [ ] Code passes linting (golangci-lint)
 - [ ] Tests written and passing
@@ -167,6 +186,7 @@ The project is **COMPLETE** when ALL of these are true:
 - [ ] No known bugs
 
 ### Before Marking Phase Complete (>=80%)
+
 - [ ] Phase score calculation verified
 - [ ] All P0 tasks >= 8/10
 - [ ] No blocked tasks
@@ -174,6 +194,7 @@ The project is **COMPLETE** when ALL of these are true:
 - [ ] Phase deliverables functional
 
 ### Before Marking Project Complete
+
 - [ ] All P0 phases >= 80%
 - [ ] Overall score >= 80%
 - [ ] End-to-end tests passing
@@ -192,6 +213,7 @@ The project is **COMPLETE** when ALL of these are true:
 ## Score Adjustments
 
 Scores may be adjusted when:
+
 - Requirements change
 - Bugs are discovered
 - Technical debt is identified
@@ -201,7 +223,8 @@ Scores may be adjusted when:
 ## Reporting
 
 ### Task Score Report
-```
+
+```text
 Task: PO-001 Enhanced Context System
 Score: 8/10
 Status: Complete
@@ -209,10 +232,11 @@ Issues:
 - Missing transaction rollback tests (-1)
 - Documentation needs examples (-1)
 Next Steps: Add rollback tests and doc examples
-```
+```text
 
 ### Phase Score Report
-```
+
+```text
 Phase 1: Core Foundation
 Score: 75% (113/150 points)
 Status: In Progress
@@ -223,7 +247,7 @@ Breakdown:
 - 2 tasks @ 0/10 = 0 points
 Blockers: None
 Next: Complete remaining 2 tasks to reach 80%
-```
+```text
 
 ## Version History
 

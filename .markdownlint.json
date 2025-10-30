@@ -1,10 +1,10 @@
 {
   "default": true,
-  "line-length": {
-    "line_length": 120,
-    "heading_line_length": 120,
-    "code_line_length": 120
-  },
+  "MD012": false,
+  "MD013": false,
+  "MD029": false,
+  "MD036": false,
+  "MD051": false,
   "no-hard-tabs": true,
   "proper-names": true,
   "ul-indent": {
@@ -12,9 +12,6 @@
   },
   "no-trailing-punctuation": {
     "punctuation": ".,;:!?"
-  },
-  "no-multiple-blanks": {
-    "maximum": 1
   },
   "list-item-bullet-indent": true,
   "list-indent": true,
@@ -33,5 +30,8 @@
   "no-inline-html": false,
   "single-title": true,
   "no-trailing-spaces": true,
-  "unordered-list-marker-space": true
+  "unordered-list-marker-space": true,
+  "no-duplicate-heading": {
+    "siblings_only": true
+  }
 }

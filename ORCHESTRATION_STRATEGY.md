@@ -12,11 +12,13 @@
 GoMeta is a modular code generation framework for Go with a **solid architectural foundation** (runtime, context, registry) but **90% implementation work remaining**. The project is at an inflection point: the core infrastructure is correct, but the real work begins now in implementing the seven major modules and plugin system.
 
 ### Current State Snapshot
+
 - **✅ Complete**: Core infrastructure (runtime, context, registry, config)
 - **🟡 Skeleton**: Parser module (no AST parsing yet)
 - **❌ Missing**: 6 other modules, templates, plugins, tests, documentation
 
 ### Strategic Approach
+
 1. **Parallel Module Development**: Modules can be developed independently after Phase 1
 2. **Test-First Where Possible**: Write tests alongside features for quality assurance
 3. **Incremental Delivery**: Each phase produces working software
@@ -30,6 +32,7 @@ GoMeta is a modular code generation framework for Go with a **solid architectura
 ### Completed Infrastructure
 
 **Core Runtime (`core/runtime.go`)**
+
 - ✅ Module lifecycle management (Init → Process → Shutdown)
 - ✅ Sequential module execution
 - ✅ Context passing between modules
@@ -37,6 +40,7 @@ GoMeta is a modular code generation framework for Go with a **solid architectura
 - ✅ Graceful shutdown in reverse order
 
 **Context System (`core/context.go`)**
+
 - ✅ Thread-safe shared state via sync.RWMutex
 - ✅ Key-value data storage
 - ✅ Configuration access
@@ -44,6 +48,7 @@ GoMeta is a modular code generation framework for Go with a **solid architectura
 - ✅ MustGet with panic for critical keys
 
 **Registry (`core/registry.go`)**
+
 - ✅ Module registration
 - ✅ Duplicate detection
 - ✅ Module retrieval by name
@@ -51,21 +56,25 @@ GoMeta is a modular code generation framework for Go with a **solid architectura
 - ✅ Thread-safe operations
 
 **Module Interface (`core/module.go`)**
+
 - ✅ Clean contract: Name(), Init(), Process(), Shutdown()
 - ✅ Simple but sufficient for current needs
 
 **Configuration (`core/config.go`)**
+
 - ✅ Basic structure with 5 essential fields
 - ✅ Sensible defaults
 - ✅ Ready for Viper integration in Phase 1
 
 ### Skeleton Code
+
 - Parser module exists but contains only TODO comments
 - Ready to be filled in with actual AST parsing logic
 
 ### Critical Gaps
 
 **Missing Core Enhancements (Phase 1)**
+
 - Dependency resolution system (DAG)
 - Transaction support for context
 - Event pub/sub mechanism
@@ -76,6 +85,7 @@ GoMeta is a modular code generation framework for Go with a **solid architectura
 - Recovery strategies
 
 **Missing Implementation Modules**
+
 1. **Parser Module** (highest priority) - AST parsing, metadata extraction
 2. **Template Engine** - Template loading, rendering, composition
 3. **Generator Module** - Code generation from templates
@@ -86,11 +96,13 @@ GoMeta is a modular code generation framework for Go with a **solid architectura
 8. **CLI Module** - CLI command generation
 
 **Missing Test Coverage**
+
 - Zero unit tests on core infrastructure
 - No integration tests
 - No test fixtures or golden files
 
 **Missing Documentation**
+
 - No generated code examples
 - No template library
 - No plugin examples
@@ -101,19 +113,20 @@ GoMeta is a modular code generation framework for Go with a **solid architectura
 
 ### Phase Overview
 
-```
+```text
 Week 1-2:  Phase 1 (Core Foundation)
 Week 3-4:  Phase 2 (Essential Modules: Parser, Template, Generator)
 Week 5-6:  Phase 3 (Plugin System)
 Week 7-8:  Phase 4 (Extension Modules: Migration, Policy, Admin, CLI)
 Week 9-10: Phase 5 (Polish, Testing, Documentation)
-```
+```text
 
 ### Phase 1: Core Foundation (Weeks 1-2)
 
 **Objective**: Establish robust, extensible foundation
 
 **Primary Developer Tasks**:
+
 1. Enhanced Context System (versioning, transactions, events)
 2. Advanced Registry (dependency resolution, DAG)
 3. Configuration System (Viper integration)
@@ -123,10 +136,12 @@ Week 9-10: Phase 5 (Polish, Testing, Documentation)
 **Key Dependencies**: None - foundation layer
 
 **Parallel Work**:
+
 - Documenter: Update CLAUDE.md with new patterns
 - PM: Prepare detailed specs for Parser module
 
 **Deliverables**:
+
 - ✅ Robust core runtime
 - ✅ 80%+ test coverage on core
 - ✅ Configuration system
@@ -134,6 +149,7 @@ Week 9-10: Phase 5 (Polish, Testing, Documentation)
 - ✅ Structured logging
 
 **Success Criteria**:
+
 - All core tests passing
 - No race conditions (test with -race)
 - Documentation complete
@@ -148,6 +164,7 @@ Week 9-10: Phase 5 (Polish, Testing, Documentation)
 **Modules in Parallel**:
 
 #### Parser Module (Week 3)
+
 - AST parsing using go/ast
 - Extract struct definitions and fields
 - Parse struct tags (db, json, validate, etc.)
@@ -156,6 +173,7 @@ Week 9-10: Phase 5 (Polish, Testing, Documentation)
 - Package discovery and caching
 
 **Key Outputs**:
+
 - `ctx.Set("models", []Metadata{})`
 - `ctx.Set("metadata_json", []byte{})`
 
@@ -164,6 +182,7 @@ Week 9-10: Phase 5 (Polish, Testing, Documentation)
 **Tester**: QA Engineer
 
 #### Template Engine (Week 3-4 parallel)
+
 - Template registry and loading
 - Template inheritance and composition
 - Custom template functions
@@ -171,6 +190,7 @@ Week 9-10: Phase 5 (Polish, Testing, Documentation)
 - Integration with text/template
 
 **Key Outputs**:
+
 - `ctx.Set("templates", *TemplateRegistry)`
 - Validated template structure
 
@@ -178,6 +198,7 @@ Week 9-10: Phase 5 (Polish, Testing, Documentation)
 **Reviewer**: Architecture Lead
 
 #### Generator Module (Week 4)
+
 - Depends on: Parser metadata + Template engine
 - Template-based code generation
 - Integration with dave/jennifer for complex code
@@ -186,6 +207,7 @@ Week 9-10: Phase 5 (Polish, Testing, Documentation)
 - goimports integration
 
 **Key Outputs**:
+
 - Generated Go code files
 - Metadata about generated files
 - Compilation readiness
@@ -195,6 +217,7 @@ Week 9-10: Phase 5 (Polish, Testing, Documentation)
 **Tester**: QA Engineer
 
 **Deliverables**:
+
 - ✅ Working parser (100+ files/second)
 - ✅ Flexible template engine with inheritance
 - ✅ Code generator producing formatted Go code
@@ -202,6 +225,7 @@ Week 9-10: Phase 5 (Polish, Testing, Documentation)
 - ✅ Sample templates (HTTP controllers, models, etc.)
 
 **Success Criteria**:
+
 - Parse real Go projects successfully
 - Generate valid, formatted Go code
 - Templates support composition
@@ -218,6 +242,7 @@ Week 9-10: Phase 5 (Polish, Testing, Documentation)
 **Work Streams**:
 
 #### Plugin Infrastructure (Week 5)
+
 - Plugin interface definition
 - Plugin lifecycle hooks
 - Capability declaration
@@ -225,12 +250,14 @@ Week 9-10: Phase 5 (Polish, Testing, Documentation)
 - hashicorp/go-plugin integration
 
 #### Plugin Manager (Week 5)
+
 - Plugin discovery
 - Plugin loading
 - Health checking
 - Lifecycle management
 
 #### Plugin Communication (Week 5-6)
+
 - RPC interfaces
 - Message serialization
 - Bidirectional communication
@@ -238,18 +265,21 @@ Week 9-10: Phase 5 (Polish, Testing, Documentation)
 - Plugin registry
 
 #### Plugin SDK & Examples (Week 6)
+
 - Plugin development helpers
 - Testing utilities
 - Scaffolding CLI command
 - 3+ example plugins (validation, search, auth)
 
 **Deliverables**:
+
 - ✅ Working plugin system with RPC isolation
 - ✅ Plugin SDK for easy development
 - ✅ 3+ example plugins
 - ✅ Hot reload capability
 
 **Success Criteria**:
+
 - Plugins isolated in separate processes
 - Plugin crashes don't affect host
 - Hot reload works without downtime
@@ -266,6 +296,7 @@ Week 9-10: Phase 5 (Polish, Testing, Documentation)
 **Parallel Modules**:
 
 #### Migration Module (Week 7)
+
 - Schema extraction from models
 - SQL migration generator
 - Migration versioning
@@ -274,6 +305,7 @@ Week 9-10: Phase 5 (Polish, Testing, Documentation)
 - Index and constraint generation
 
 #### Policy Module (Week 7)
+
 - Policy annotation parsing
 - Authorization middleware generation
 - RBAC implementation
@@ -281,12 +313,14 @@ Week 9-10: Phase 5 (Polish, Testing, Documentation)
 - Policy validation
 
 #### Admin Module (Week 8)
+
 - Admin metadata extraction
 - Admin panel JSON schema generation
 - CRUD action definitions
 - Custom action support
 
 #### CLI Module (Week 8)
+
 - CLI command annotation parsing
 - CLI command handler generation
 - Cobra integration
@@ -294,12 +328,14 @@ Week 9-10: Phase 5 (Polish, Testing, Documentation)
 - Help text generation
 
 **Deliverables**:
+
 - ✅ Database migration generation working
 - ✅ Policy/authorization code generation
 - ✅ Admin panel metadata generation
 - ✅ CLI command generation
 
 **Success Criteria**:
+
 - Migrations work on 3+ databases
 - Policies enforce permissions correctly
 - Admin schema valid JSON
@@ -316,6 +352,7 @@ Week 9-10: Phase 5 (Polish, Testing, Documentation)
 **Work Streams**:
 
 #### Testing & Quality (Week 9)
+
 - Unit tests for all modules (80%+ coverage target)
 - Integration tests for full pipeline
 - Golden file tests for generated code
@@ -326,6 +363,7 @@ Week 9-10: Phase 5 (Polish, Testing, Documentation)
 - Security scanning
 
 #### Documentation & Examples (Week 10)
+
 - Complete API documentation (godoc)
 - User guide
 - Tutorial series
@@ -336,6 +374,7 @@ Week 9-10: Phase 5 (Polish, Testing, Documentation)
 - Interactive CLI prompts
 
 **Deliverables**:
+
 - ✅ 80%+ test coverage
 - ✅ CI/CD pipeline operational
 - ✅ Complete documentation
@@ -344,6 +383,7 @@ Week 9-10: Phase 5 (Polish, Testing, Documentation)
 - ✅ v1.0.0 release ready
 
 **Success Criteria**:
+
 - All tests passing on CI
 - Documentation complete and reviewed
 - Examples run successfully
@@ -357,6 +397,7 @@ Week 9-10: Phase 5 (Polish, Testing, Documentation)
 ### Core Development Team
 
 **Product Manager**
+
 - Role: Creates detailed tasks, acceptance criteria, prioritization
 - Phase 1: Detailed specs for enhanced core components
 - Phase 2: Parser/template/generator specifications
@@ -366,6 +407,7 @@ Week 9-10: Phase 5 (Polish, Testing, Documentation)
 - Frequency: Weekly planning, daily task updates
 
 **Architect/Design Lead**
+
 - Role: Architecture decisions, module interaction design, code patterns
 - Phase 1: Validate core enhancements design
 - Phase 2: Parser schema design, template design patterns
@@ -375,6 +417,7 @@ Week 9-10: Phase 5 (Polish, Testing, Documentation)
 - Frequency: Daily reviews, weekly design sessions
 
 **Developer Team (2-3 people)**
+
 - Phase 1: Senior dev on core enhancements
 - Phase 2: Parallel work - Parser dev + Template dev + Generator dev
 - Phase 3: Plugin system lead dev
@@ -382,12 +425,14 @@ Week 9-10: Phase 5 (Polish, Testing, Documentation)
 - Phase 5: Focused on testing and optimization
 
 **Code Reviewer**
+
 - Role: Code quality, design pattern adherence, testing adequacy
 - Threshold: All non-trivial code requires review
 - Focus: Architecture consistency, test coverage, error handling
 - Frequency: Daily PR reviews (target <4 hour turnaround)
 
 **QA/Tester**
+
 - Role: Integration testing, golden file tests, performance benchmarks
 - Phase 2: End-to-end pipeline tests
 - Phase 4: Cross-module integration tests
@@ -395,6 +440,7 @@ Week 9-10: Phase 5 (Polish, Testing, Documentation)
 - Frequency: Continuous integration pipeline maintenance
 
 **Documenter**
+
 - Role: Code examples, guides, tutorials, API docs
 - Phase 1: Update CLAUDE.md with new core patterns
 - Phase 2: Parser/generator usage guide
@@ -405,7 +451,7 @@ Week 9-10: Phase 5 (Polish, Testing, Documentation)
 
 ### Workflow Loop
 
-```
+```text
 PM Creates Task
    ↓
 Architect Reviews & Designs
@@ -419,7 +465,7 @@ Tester Validates (Integration + Pipeline)
 Documenter Creates Examples & Guides
    ↓
 Complete & Move to Next Task
-```
+```text
 
 ### Communication Cadence
 
@@ -434,7 +480,7 @@ Complete & Move to Next Task
 
 ### Phase 2 Parallelization Example
 
-```
+```text
 Week 3:
 ├── Parser Development (AST, metadata)
 ├── Template Engine Development (registry, loading, composition)
@@ -445,17 +491,19 @@ Week 4:
 ├── Template Engine: Complete + tests
 ├── Generator: Implement (using Parser + Template outputs)
 └── Documenter: Write parser/template user guides
-```
+```text
 
 ### Dependencies & Blockers
 
 **Hard Dependencies**:
+
 - Phase 1 must complete before Phase 2 starts
 - Parser metadata output needed for Generator input
 - Plugin system needed before Phase 4 modules can use plugins
 - Core modules needed before extension modules
 
 **Soft Dependencies** (can start early):
+
 - Documenter can write API docs in parallel
 - Tests can be written as features are implemented
 - CI/CD can be set up early
@@ -463,18 +511,22 @@ Week 4:
 ### Risk Mitigation
 
 **Risk 1: Parser complexity exceeds estimates**
+
 - Mitigation: Start with simple struct parsing, add complexity incrementally
 - Contingency: Use go/ast package directly without custom abstraction first
 
 **Risk 2: Template system becomes hard to maintain**
+
 - Mitigation: Keep templates simple, use jennifer for complex code
 - Contingency: Switch to simpler template approach if needed
 
 **Risk 3: Plugin isolation overhead too high**
+
 - Mitigation: Benchmark early, profile hot paths
 - Contingency: Offer in-process plugin mode for trusted plugins
 
 **Risk 4: Phase delays impact timeline**
+
 - Mitigation: Adjust scope if needed (Phase 4 modules can be post-v1.0)
 - Contingency: Reduce example projects if time is tight
 
@@ -485,21 +537,25 @@ Week 4:
 ### Tracking Metrics
 
 **Velocity**:
+
 - Completed story points per week
 - Modules completed on schedule
 - Bug fix rate
 
 **Quality**:
+
 - Test coverage percentage (target 80%+)
 - Code review feedback turnaround
 - Bugs found in production (should be minimal)
 
 **Efficiency**:
+
 - Time per module
 - Iteration count (revisions before approval)
 - Test failure rate
 
 **Phase Completion**:
+
 - On-time delivery per phase
 - Deliverable completeness
 - Success metric achievement
@@ -507,6 +563,7 @@ Week 4:
 ### Weekly Status Report
 
 Each Friday at 6 PM:
+
 - Completed tasks summary
 - In-progress work with % complete
 - Blockers and resolutions
@@ -517,6 +574,7 @@ Each Friday at 6 PM:
 ### Phase Completion Reviews
 
 At end of each phase:
+
 - Full demo of working features
 - Test coverage report
 - Code quality scan results
@@ -529,22 +587,26 @@ At end of each phase:
 ## IMMEDIATE NEXT STEPS (Week 1)
 
 ### Day 1 (Today)
+
 - ✅ Complete this orchestration strategy
 - Create detailed Phase 1 task breakdown
 - Set up GitHub project board with phases and milestones
 - Initialize test infrastructure (go test framework)
 
 ### Days 2-3
+
 - PM: Create detailed task specifications for Phase 1 enhancements
 - Architect: Design dependency resolution system (DAG)
 - Developer: Set up testing framework and write first unit tests
 
 ### Days 4-5
+
 - Developer: Implement enhanced context system
 - Tester: Set up CI/CD pipeline
 - Documenter: Update CLAUDE.md with new patterns
 
 ### End of Week 1
+
 - Phase 1 work kicked off
 - Core tests foundation established
 - Weekly status report
@@ -554,6 +616,7 @@ At end of each phase:
 ## SUCCESS CRITERIA FOR PROJECT COMPLETION
 
 ### Phase 1 Success
+
 - [ ] Core runtime fully functional with dependency resolution
 - [ ] All core tests passing with 80%+ coverage
 - [ ] Configuration system working with Viper
@@ -561,6 +624,7 @@ At end of each phase:
 - [ ] Logging infrastructure complete
 
 ### Phase 2 Success
+
 - [ ] Parse real Go models with 100+ files/second
 - [ ] Generate valid, formatted Go code
 - [ ] Templates support inheritance and composition
@@ -568,6 +632,7 @@ At end of each phase:
 - [ ] Sample templates for HTTP, models, repositories
 
 ### Phase 3 Success
+
 - [ ] Load and run plugins in separate processes
 - [ ] RPC communication stable and tested
 - [ ] Hot reload functional without downtime
@@ -575,6 +640,7 @@ At end of each phase:
 - [ ] Plugin development takes <30 minutes
 
 ### Phase 4 Success
+
 - [ ] Database migrations generated correctly (3+ databases)
 - [ ] Authorization policies enforced
 - [ ] Admin metadata valid JSON
@@ -582,6 +648,7 @@ At end of each phase:
 - [ ] Real-world use case working (blog, API, etc.)
 
 ### Phase 5 Success
+
 - [ ] 80%+ test coverage across codebase
 - [ ] CI/CD pipeline fully operational
 - [ ] Complete documentation (API, guides, tutorials)
@@ -590,6 +657,7 @@ At end of each phase:
 - [ ] v1.0.0 ready for release
 
 ### Overall Success
+
 - [ ] All deliverables complete
 - [ ] On-schedule delivery (10 weeks)
 - [ ] Code quality maintained (80%+ coverage, <2% defect rate)
@@ -601,6 +669,7 @@ At end of each phase:
 ## RESOURCE REQUIREMENTS
 
 ### Personnel
+
 - 1 Senior Go Developer (full-time, all phases)
 - 1-2 Mid-level Go Developers (part-time, Phases 2-5)
 - 1 QA/Tester Engineer (part-time, Phases 2-5)
@@ -609,6 +678,7 @@ At end of each phase:
 - 1 Architecture Lead (part-time, design and review)
 
 ### Tools & Infrastructure
+
 - GitHub repository with Actions for CI/CD
 - Code quality tools (golangci-lint, gosec)
 - Testing tools (go test, testify, golden files)
@@ -616,6 +686,7 @@ At end of each phase:
 - Performance profiling tools (pprof, benchstat)
 
 ### Development Environment
+
 - Go 1.24.0+ (already have)
 - IDE with Go support (GoLand, VS Code)
 - Package management (go mod)

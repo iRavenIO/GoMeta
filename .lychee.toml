@@ -1,0 +1,20 @@
+# Lychee link checker configuration
+
+# Ignore files in external dependencies and auto-generated content
+ignore = [
+    ".opencode/**",
+    ".tmp/**",
+    ".claude/**"
+]
+
+# Request timeout in seconds
+timeout = 30
+
+# Maximum number of concurrent connections
+max_cache_size = 512
+
+# Print detailed information
+verbose = false
+
+# Accept these status codes as success
+accept = [200, 226, 429]

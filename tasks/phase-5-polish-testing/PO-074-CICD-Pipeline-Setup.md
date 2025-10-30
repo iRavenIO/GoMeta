@@ -9,21 +9,25 @@
 ---
 
 ## Overview
+
 Set up continuous integration and continuous deployment pipeline for GoMeta.
 
 ## Goals
+
 - Configure GitHub Actions
 - Automate testing
 - Automate releases
 - Code quality checks
 
 ## Requirements
+
 - Automated test execution
 - Build verification
 - Release automation
 - Code coverage reporting
 
 ## Acceptance Criteria
+
 - [ ] CI/CD pipeline operational
 - [ ] All tests run automatically
 - [ ] Releases automated

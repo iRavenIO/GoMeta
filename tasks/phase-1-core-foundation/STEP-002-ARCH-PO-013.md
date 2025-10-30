@@ -1,4 +1,5 @@
 # ARCHITECTURE REPORT: Phase 2 - Architecture Design
+
 ## Feature: PO-013 - Error Recovery Strategies
 
 **Orchestration ID**: ORQ-2025-10-29-PO013
@@ -15,12 +16,14 @@
 **Decision**: Implement all recovery strategies in `errors/recovery.go`
 
 **Rationale**:
+
 - Recovery strategies are fundamentally about error handling
 - Keep related functionality together in errors package
 - Minimizes dependencies between packages
 - Clear separation of concerns
 
 **Alternative Considered**: core/recovery.go
+
 - Rejected because recovery is about error types, not runtime orchestration
 
 ---
@@ -30,12 +33,14 @@
 **Decision**: Define RecoveryStrategy interface with three concrete implementations
 
 **Rationale**:
+
 - Allows extensibility (users can implement custom strategies)
 - Clear responsibility separation
 - Easy to test each strategy independently
 - Follows established design patterns
 
 **Interface Design**:
+
 ```go
 type RecoveryStrategy interface {
     // Name returns the strategy identifier
@@ -48,9 +53,10 @@ type RecoveryStrategy interface {
     // Returns nil if recovery succeeds, error if recovery fails
     Recover(fn func() error) error
 }
-```
+```text
 
 **Implementations**:
+
 1. `RetryStrategy` - for transient failures
 2. `FallbackStrategy` - for acceptable degradation
 3. `CircuitBreaker` - for cascading failure prevention
@@ -60,6 +66,7 @@ type RecoveryStrategy interface {
 ### 3. RetryStrategy with Exponential Backoff
 
 **Design**:
+
 ```go
 type RetryStrategy struct {
     MaxAttempts        int
@@ -68,28 +75,32 @@ type RetryStrategy struct {
     BackoffMultiplier  float64
     RetryableChecker   func(err error) bool
 }
-```
+```text
 
 **Backoff Algorithm**:
-```
+
+```text
 Attempt 1: Immediate (0ms)
 Attempt 2: Wait InitialBackoff (default 100ms)
 Attempt 3: Wait InitialBackoff * BackoffMultiplier (default 200ms)
 Attempt 4: Wait InitialBackoff * BackoffMultiplier^2 (default 400ms)
 ...
 Cap at MaxBackoff (default 30s)
-```
+```text
 
 **Failure Behavior**:
+
 - Returns original error if all attempts exhausted
 - Error is wrapped with attempt count and total duration
 - Logs each retry attempt (if logger provided)
 
 **Cancellation Support**:
+
 - Respects context.Context cancellation during waits
 - Stops retrying if context cancelled
 
 **Key Features**:
+
 - Jitter support to prevent thundering herd
 - Custom retry predicates (only retry certain errors)
 - Configurable backoff strategy
@@ -99,16 +110,18 @@ Cap at MaxBackoff (default 30s)
 ### 4. FallbackStrategy
 
 **Design**:
+
 ```go
 type FallbackStrategy struct {
     Fallback     interface{}
     OnFallback   func(err error) error // Optional callback
     RetryFirst   *RetryStrategy        // Optional: retry before fallback
 }
-```
+```text
 
 **Execution Flow**:
-```
+
+```text
 1. Try primary operation
    ├─ If succeeds: Return result
    ├─ If fails with non-recoverable error: Return error
@@ -118,14 +131,16 @@ type FallbackStrategy struct {
        └─ If retries fail:
            ├─ Call OnFallback callback (if set)
            └─ Return Fallback value
-```
+```text
 
 **Use Cases**:
+
 - Database query with cached fallback
 - Service call with default value
 - Feature flag evaluation with safe default
 
 **Safety Constraints**:
+
 - Only uses fallback for recoverable errors
 - Non-recoverable errors propagate immediately
 - Callback can decide to fail instead of fallback
@@ -135,6 +150,7 @@ type FallbackStrategy struct {
 ### 5. CircuitBreaker Pattern
 
 **Design**:
+
 ```go
 type CircuitBreaker struct {
     FailureThreshold   int
@@ -155,10 +171,11 @@ const (
     StateOpen     CircuitBreakerState = "open"      // Blocking calls
     StateHalfOpen CircuitBreakerState = "half-open" // Testing recovery
 )
-```
+```text
 
 **State Transitions**:
-```
+
+```text
                      FailureThreshold
                      reached
 Closed ─────────────────────────→ Open
@@ -173,7 +190,7 @@ Closed ────────────────────────�
  │         OR
  │         Failure
  └──────────────────────────────────┘
-```
+```text
 
 **Behavior by State**:
 
@@ -184,11 +201,13 @@ Closed ────────────────────────�
 | HalfOpen | Allow limited test calls | Closed if success, Open if failure |
 
 **Thread Safety**:
+
 - All state changes protected by sync.RWMutex
 - Non-blocking reads when in Closed state
 - Lock-free fast path for healthy circuit
 
 **Metrics Exposed**:
+
 ```go
 func (cb *CircuitBreaker) State() CircuitBreakerState
 func (cb *CircuitBreaker) Stats() CircuitBreakerStats {
@@ -197,7 +216,7 @@ func (cb *CircuitBreaker) Stats() CircuitBreakerStats {
     TotalFailures       int
     LastFailureTime     time.Time
 }
-```
+```text
 
 ---
 
@@ -206,6 +225,7 @@ func (cb *CircuitBreaker) Stats() CircuitBreakerStats {
 **Decision**: Add error handling hook to Runtime.handleError()
 
 **Design**:
+
 ```go
 // In core/runtime.go
 type Runtime struct {
@@ -260,9 +280,10 @@ func (r *Runtime) isFatalError(err error) bool {
     // Fatal categories: ErrCodeInternal, ErrCodeCircularDep, etc.
     return !errors.IsRecoverable(err)
 }
-```
+```text
 
 **Graceful Shutdown Sequence**:
+
 1. Detect fatal error from module
 2. Call graceful shutdown handler
 3. Shutdown all running modules
@@ -276,6 +297,7 @@ func (r *Runtime) isFatalError(err error) bool {
 **Design**: Leverage existing error system while adding recovery metadata
 
 **Approach**:
+
 - Reuse ErrorCode and error classification
 - Add wrapper types for recovery-specific errors:
   - CircuitOpenError - breaker is open
@@ -283,6 +305,7 @@ func (r *Runtime) isFatalError(err error) bool {
   - FallbackUsedError - fallback value returned
 
 **Example**:
+
 ```go
 func NewCircuitOpenError(breaker *CircuitBreaker) error {
     e := newError(
@@ -294,24 +317,27 @@ func NewCircuitOpenError(breaker *CircuitBreaker) error {
     )
     return e
 }
-```
+```text
 
 ---
 
 ### 8. Observability
 
 **Logging Strategy**:
+
 - Retry attempts logged at Debug level (useful for troubleshooting)
 - Circuit breaker state changes logged at Warn level
 - Fallback usage logged at Warn level
 - Final failure logged at Error level
 
 **Metrics**:
+
 - RetryStrategy: attempt count, total duration
 - CircuitBreaker: open count, half-open count, recovery time
 - FallbackStrategy: fallback usage count
 
 **Context Variables** (stored in context):
+
 - `recovery_attempt_count` - current retry attempt
 - `recovery_backoff_duration` - applied backoff duration
 - `circuit_breaker_state` - current breaker state
@@ -322,6 +348,7 @@ func NewCircuitOpenError(breaker *CircuitBreaker) error {
 ### 9. Testing Strategy
 
 **Unit Tests**:
+
 1. RetryStrategy:
    - Successful retry after N failures
    - Backoff timing verification
@@ -348,6 +375,7 @@ func NewCircuitOpenError(breaker *CircuitBreaker) error {
    - Multiple strategies work together
 
 **Integration Tests**:
+
 - Real module with failing operation
 - Retry with actual delays
 - Circuit breaker protecting downstream service
@@ -355,6 +383,7 @@ func NewCircuitOpenError(breaker *CircuitBreaker) error {
 - Concurrent recovery attempts
 
 **Edge Cases**:
+
 - Handler panic during recovery
 - Concurrent state changes in CircuitBreaker
 - Context cancellation during backoff
@@ -382,9 +411,10 @@ const (
     DefaultResetTimeout     = 1 * time.Minute
     DefaultHalfOpenMaxCalls = 3
 )
-```
+```text
 
 **Usage Example**:
+
 ```go
 // Use defaults
 retry := errors.NewRetryStrategy()
@@ -395,22 +425,24 @@ retry := errors.NewRetryStrategy(
     errors.WithInitialBackoff(500 * time.Millisecond),
     errors.WithMaxBackoff(1 * time.Minute),
 )
-```
+```text
 
 ---
 
 ## API Specification
 
 ### RecoveryStrategy Interface
+
 ```go
 type RecoveryStrategy interface {
     Name() string
     CanHandle(err error) bool
     Recover(fn func() error) error
 }
-```
+```text
 
 ### RetryStrategy
+
 ```go
 type RetryStrategy struct {
     MaxAttempts        int
@@ -425,9 +457,10 @@ func NewRetryStrategy(opts ...RetryOption) *RetryStrategy
 func (rs *RetryStrategy) Name() string
 func (rs *RetryStrategy) CanHandle(err error) bool
 func (rs *RetryStrategy) Recover(fn func() error) error
-```
+```text
 
 ### FallbackStrategy
+
 ```go
 type FallbackStrategy struct {
     Fallback   interface{}
@@ -439,9 +472,10 @@ func NewFallbackStrategy(fallback interface{}, opts ...FallbackOption) *Fallback
 func (fs *FallbackStrategy) Name() string
 func (fs *FallbackStrategy) CanHandle(err error) bool
 func (fs *FallbackStrategy) Recover(fn func() error) error
-```
+```text
 
 ### CircuitBreaker
+
 ```go
 type CircuitBreaker struct {
     name               string
@@ -458,20 +492,22 @@ func (cb *CircuitBreaker) CanHandle(err error) bool
 func (cb *CircuitBreaker) Recover(fn func() error) error
 func (cb *CircuitBreaker) State() CircuitBreakerState
 func (cb *CircuitBreaker) Stats() CircuitBreakerStats
-```
+```text
 
 ### Runtime Integration
+
 ```go
 // In core/runtime.go
 func (r *Runtime) AddRecoveryStrategy(strategy errors.RecoveryStrategy)
 func (r *Runtime) SetGracefulShutdown(fn func(*Context) error)
-```
+```text
 
 ---
 
 ## Implementation Plan
 
 ### Files to Modify
+
 1. **errors/recovery.go** (207 → 700 lines)
    - Add RecoveryStrategy interface
    - Implement RetryStrategy (150 lines)

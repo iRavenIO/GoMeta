@@ -16,6 +16,7 @@ Enable extensibility through a robust plugin architecture using hashicorp/go-plu
 ## Tasks (15 total)
 
 ### Plugin Infrastructure (8 tasks)
+
 - [ ] PO-034: Plugin Interface Definition (P0)
 - [ ] PO-035: Plugin Lifecycle Hooks (P0)
 - [ ] PO-036: Version Negotiation (P1)
@@ -26,6 +27,7 @@ Enable extensibility through a robust plugin architecture using hashicorp/go-plu
 - [ ] PO-041: RPC Communication (P0)
 
 ### Plugin SDK & Examples (5 tasks)
+
 - [ ] PO-042: Plugin SDK (P1)
 - [ ] PO-043: Plugin Testing Utilities (P2)
 - [ ] PO-044: Example Validation Plugin (P1)
@@ -33,6 +35,7 @@ Enable extensibility through a robust plugin architecture using hashicorp/go-plu
 - [ ] PO-046: Hot Reload Mechanism (P2)
 
 ### Documentation & Testing (2 tasks)
+
 - [ ] PO-047: Plugin Documentation (P1)
 - [ ] PO-048: Plugin System Tests (P0)
 
@@ -53,7 +56,7 @@ Enable extensibility through a robust plugin architecture using hashicorp/go-plu
 
 ```bash
 go get github.com/hashicorp/go-plugin
-```
+```text
 
 ## Deliverables
 

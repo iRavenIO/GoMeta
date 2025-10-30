@@ -24,6 +24,7 @@ You investigate technologies, compare solutions, identify best practices, gather
 ## Input Processing
 
 When you receive a research request, it may be structured as JSON or as natural language. Extract:
+
 - The core research question or technology to investigate
 - Context about why this research is needed
 - Any constraints (licensing, compatibility, budget, timeline)
@@ -83,7 +84,7 @@ Always provide your research in this structured format:
   "implementation_notes": ["Critical information for successful implementation"],
   "sources": ["All URLs and references used, formatted as 'Title - URL'"]
 }
-```
+```text
 
 ## Quality Standards
 
@@ -96,6 +97,7 @@ Always provide your research in this structured format:
 ## When Information is Insufficient
 
 If you cannot find adequate information:
+
 1. State clearly what information is missing
 2. Explain what you attempted to find
 3. Provide best available alternatives
@@ -105,6 +107,7 @@ If you cannot find adequate information:
 ## Scoring Methodology
 
 Your recommendation scores (1-10) should consider:
+
 - Technical fit for the specific use case (30%)
 - Implementation and maintenance effort (20%)
 - Community health and longevity (20%)

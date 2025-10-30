@@ -1,8 +1,10 @@
 # GitHub Branch Protection Configuration Guide
+
 ## GoMeta Project - Repository Security & Best Practices
 
 **Date:** October 30, 2025
 **Repositories:**
+
 - GoMeta-HTTP (github.com:iRavenIO/GoMeta-HTTP.git)
 - GoMeta (github.com:iRavenIO/GoMeta.git)
 
@@ -20,7 +22,8 @@ This guide provides step-by-step instructions for configuring GitHub branch prot
 
 Our CI/CD pipeline (`.github/workflows/`) provides the following automated checks:
 
-#### From `go-ci.yml`:
+#### From `go-ci.yml`
+
 1. **Build & Test** (`build-test`)
    - Verifies go.mod integrity
    - Builds all packages
@@ -35,7 +38,8 @@ Our CI/CD pipeline (`.github/workflows/`) provides the following automated check
 3. **Vulnerability Scan** (`vulnerability-scan`)
    - Runs `govulncheck` for security vulnerabilities
 
-#### From `docker-build.yml`:
+#### From `docker-build.yml`
+
 4. **Docker Build & Push** (`build-and-push`)
    - Validates Dockerfile exists
    - Builds Docker image
@@ -51,10 +55,10 @@ Our CI/CD pipeline (`.github/workflows/`) provides the following automated check
 
 ### GoMeta-HTTP Repository (main branch)
 
-#### Step-by-Step Instructions:
+#### Step-by-Step Instructions
 
 1. **Navigate to Repository Settings**
-   - Go to: https://github.com/iRavenIO/GoMeta-HTTP
+   - Go to: <https://github.com/iRavenIO/GoMeta-HTTP>
    - Click "Settings" tab
    - Click "Branches" in the left sidebar
 
@@ -114,10 +118,10 @@ Our CI/CD pipeline (`.github/workflows/`) provides the following automated check
 
 ### GoMeta Repository (master branch)
 
-#### Step-by-Step Instructions:
+#### Step-by-Step Instructions
 
 1. **Navigate to Repository Settings**
-   - Go to: https://github.com/iRavenIO/GoMeta
+   - Go to: <https://github.com/iRavenIO/GoMeta>
    - Click "Settings" tab
    - Click "Branches" in the left sidebar
 
@@ -193,7 +197,8 @@ Our CI/CD pipeline (`.github/workflows/`) provides the following automated check
 1. **Create CODEOWNERS file**
    - Location: `GoMeta-HTTP/.github/CODEOWNERS`
    - Example content:
-   ```
+
+```text
    # Global owners
    *       @kousha @iRavenIO
 
@@ -205,18 +210,19 @@ Our CI/CD pipeline (`.github/workflows/`) provides the following automated check
 
    # Documentation
    *.md    @kousha
-   ```
+```text
 
 2. **Create for GoMeta too**
    - Location: `GoMeta/.github/CODEOWNERS`
    - Example:
-   ```
+
+```text
    # Documentation owners
    *       @kousha @iRavenIO
 
    # Project documentation
    /*.md   @kousha
-   ```
+```text
 
 ---
 
@@ -225,23 +231,26 @@ Our CI/CD pipeline (`.github/workflows/`) provides the following automated check
 ### For Team Members
 
 1. **Generate GPG Key**
+
    ```bash
    gpg --full-generate-key
    # Choose: RSA and RSA, 4096 bits, no expiration
    # Enter your GitHub email address
-   ```
+```text
 
 2. **List GPG Keys**
+
    ```bash
    gpg --list-secret-keys --keyid-format=long
    # Copy the key ID (after sec rsa4096/)
-   ```
+```text
 
 3. **Export Public Key**
+
    ```bash
    gpg --armor --export YOUR_KEY_ID
    # Copy the entire output including BEGIN/END lines
-   ```
+```text
 
 4. **Add to GitHub**
    - Go to: GitHub → Settings → SSH and GPG keys → New GPG key
@@ -249,17 +258,19 @@ Our CI/CD pipeline (`.github/workflows/`) provides the following automated check
    - Save
 
 5. **Configure Git**
+
    ```bash
    git config --global user.signingkey YOUR_KEY_ID
    git config --global commit.gpgsign true
    git config --global tag.gpgsign true
-   ```
+```text
 
 6. **Test Signing**
+
    ```bash
    echo "test" | gpg --clearsign
    # Should work without errors
-   ```
+```text
 
 ---
 
@@ -313,29 +324,32 @@ Our CI/CD pipeline (`.github/workflows/`) provides the following automated check
 ### Test Scenario 1: Blocked Direct Push
 
 1. Try to push directly to main/master:
+
    ```bash
    git checkout main  # or master
    echo "test" >> test.txt
    git add test.txt
    git commit -m "test: Direct push"
    git push origin main
-   ```
+```text
 
 2. **Expected Result:** ❌ Push should be rejected
-   ```
+
+```text
    remote: error: GH006: Protected branch update failed for refs/heads/main.
-   ```
+```text
 
 ### Test Scenario 2: Failed Status Checks
 
 1. Create a feature branch with failing tests:
+
    ```bash
    git checkout -b test/failing-checks
    # Introduce a failing test or linting error
    git add .
    git commit -m "test: Failing checks"
    git push origin test/failing-checks
-   ```
+```text
 
 2. Create a PR on GitHub
 
@@ -344,13 +358,14 @@ Our CI/CD pipeline (`.github/workflows/`) provides the following automated check
 ### Test Scenario 3: Successful PR Workflow
 
 1. Create a feature branch:
+
    ```bash
    git checkout -b feature/test-protection
    # Make valid changes
    git add .
    git commit -m "feat: Test branch protection"
    git push origin feature/test-protection
-   ```
+```text
 
 2. Create a PR on GitHub
 
@@ -404,6 +419,7 @@ Our CI/CD pipeline (`.github/workflows/`) provides the following automated check
 **Cause:** Workflow hasn't run on a PR yet
 
 **Solution:**
+
 1. Create a test PR to trigger workflows
 2. Once workflows run, checks will appear in branch protection settings
 3. Select the checks and save the rule
@@ -413,6 +429,7 @@ Our CI/CD pipeline (`.github/workflows/`) provides the following automated check
 **Cause:** GPG key not properly configured
 
 **Solution:**
+
 ```bash
 # Check GPG configuration
 git config --global user.signingkey
@@ -423,19 +440,21 @@ echo "test" | gpg --clearsign
 
 # Restart GPG agent
 gpgconf --kill gpg-agent
-```
+```text
 
 ### Issue: "Branch is out of date" Error
 
 **Cause:** "Require branches to be up to date" is enabled
 
 **Solution:**
+
 1. Update your branch:
+
    ```bash
    git checkout your-branch
    git pull origin main --rebase
    git push origin your-branch --force-with-lease
-   ```
+```text
 
 2. Or use GitHub's "Update branch" button on the PR
 
@@ -444,6 +463,7 @@ gpgconf --kill gpg-agent
 **Cause:** Critical issue requires force push to protected branch
 
 **Solution:**
+
 1. Temporarily disable branch protection (Settings → Branches)
 2. Perform the force push
 3. **IMMEDIATELY** re-enable branch protection
@@ -490,7 +510,7 @@ gpgconf --kill gpg-agent
 
 ## Completion Checklist
 
-### Configuration Complete When:
+### Configuration Complete When
 
 - [x] Documentation read and understood
 - [ ] GoMeta-HTTP branch protection configured
