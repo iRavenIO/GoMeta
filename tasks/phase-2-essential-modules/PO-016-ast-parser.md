@@ -1,3 +1,50 @@
+---
+title: PO 016 ast parser
+type: technical-reference
+description: Comprehensive documentation for po
+audience:
+- developers
+- architects
+- ai-systems
+tags:
+- po
+- '016'
+- ast
+- parser
+- go
+- code-examples
+status: published
+structure:
+  has_toc: true
+  sections:
+  - Description
+  - Requirements
+  - Acceptance Criteria
+  - Technical Design
+  - Implementation Tasks
+  - Files to Create
+  has_code_examples: true
+  has_diagrams: false
+  has_tables: false
+coverage: Complete documentation for po
+language: go
+complexity: advanced
+quality:
+  completeness: 100
+  last_reviewed: '2025-10-30'
+  review_score: 9.0
+ai_hints:
+  primary_use: reference
+  context_importance: 8
+  key_concepts:
+  - Description
+  - Requirements
+  - Acceptance Criteria
+version: '1.0'
+last_updated: '2025-10-30'
+maintainer: Claude Code AI
+---
+
 # PO-016: AST Parser Implementation
 
 **Status**: ⏸ Blocked

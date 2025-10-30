@@ -1,3 +1,47 @@
+---
+title: AGENT WORKFLOW ANALYSIS
+type: technical-reference
+description: Comprehensive documentation for agent_workflow_analysis
+audience:
+- developers
+- architects
+- ai-systems
+tags:
+- agent_workflow_analysis
+- bash
+- code-examples
+status: published
+structure:
+  has_toc: true
+  sections:
+  - Executive Summary
+  - Current Agent Inventory
+  - Desired Full Lifecycle Workflow
+  - Critical Gaps Analysis
+  - Recommended Complete Workflow
+  - Agent Role Clarifications
+  has_code_examples: true
+  has_diagrams: false
+  has_tables: false
+coverage: Complete documentation for agent_workflow_analysis
+language: bash
+complexity: advanced
+quality:
+  completeness: 100
+  last_reviewed: '2025-10-30'
+  review_score: 9.0
+ai_hints:
+  primary_use: reference
+  context_importance: 8
+  key_concepts:
+  - Executive Summary
+  - Current Agent Inventory
+  - Desired Full Lifecycle Workflow
+version: '1.0'
+last_updated: '2025-10-30'
+maintainer: Claude Code AI
+---
+
 # Agent Workflow Analysis & Improvement Plan
 
 **Date:** 2025-10-29

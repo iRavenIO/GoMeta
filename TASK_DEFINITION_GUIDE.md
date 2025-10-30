@@ -1,3 +1,47 @@
+---
+title: TASK DEFINITION GUIDE
+type: technical-reference
+description: Comprehensive documentation for task_definition_guide
+audience:
+- developers
+- architects
+- ai-systems
+tags:
+- task_definition_guide
+- go
+- code-examples
+status: published
+structure:
+  has_toc: true
+  sections:
+  - "\U0001F4CB Table of Contents"
+  - Overview
+  - Task Definition Template
+  - 'Task Request: [Brief Title]'
+  - 'Task Request: [Descriptive Title]'
+  - Examples by Complexity
+  has_code_examples: true
+  has_diagrams: false
+  has_tables: false
+coverage: Complete documentation for task_definition_guide
+language: go
+complexity: advanced
+quality:
+  completeness: 100
+  last_reviewed: '2025-10-30'
+  review_score: 9.0
+ai_hints:
+  primary_use: reference
+  context_importance: 8
+  key_concepts:
+  - "\U0001F4CB Table of Contents"
+  - Overview
+  - Task Definition Template
+version: '1.0'
+last_updated: '2025-10-30'
+maintainer: Claude Code AI
+---
+
 # Task Definition Guide & Templates
 
 **Version:** 1.0

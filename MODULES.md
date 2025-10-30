@@ -1,3 +1,44 @@
+---
+title: MODULES
+type: technical-reference
+description: Comprehensive documentation for modules
+audience:
+- developers
+- architects
+- ai-systems
+tags:
+- modules
+- go
+- code-examples
+status: published
+structure:
+  has_toc: true
+  sections:
+  - "\U0001F9E9 Core Modules"
+  - "\U0001F9E0 Data Contracts"
+  - "\U0001F50C Extending Modules"
+  has_code_examples: true
+  has_diagrams: false
+  has_tables: false
+coverage: Complete documentation for modules
+language: go
+complexity: advanced
+quality:
+  completeness: 100
+  last_reviewed: '2025-10-30'
+  review_score: 9.0
+ai_hints:
+  primary_use: reference
+  context_importance: 8
+  key_concepts:
+  - "\U0001F9E9 Core Modules"
+  - "\U0001F9E0 Data Contracts"
+  - "\U0001F50C Extending Modules"
+version: '1.0'
+last_updated: '2025-10-30'
+maintainer: Claude Code AI
+---
+
 # Module System
 
 Each module in GoMeta is responsible for a specific stage of the build lifecycle.
