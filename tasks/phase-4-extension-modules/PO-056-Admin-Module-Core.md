@@ -79,3 +79,15 @@ Implementation of Admin Module Core for GoMeta extension modules system.
 **Created**: 2025-10-29  
 **Target Completion**: Phase 4  
 **Dependencies**: Phase 2 complete
+## Related Tasks
+
+### Dependencies
+
+- [PO-048](./PO-048-*.md) - Must complete before this task
+
+### Dependents
+
+- [PO-057](./PO-057-*.md) - Depends on this task
+- [PO-058](./PO-058-*.md) - Depends on this task
+
+

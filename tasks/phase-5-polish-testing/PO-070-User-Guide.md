@@ -79,3 +79,14 @@ Implementation of User Guide for GoMeta production readiness.
 **Created**: 2025-10-29  
 **Target Completion**: Phase 5  
 **Dependencies**: All previous phases >= 80%
+## Related Tasks
+
+### Dependencies
+
+- [PO-066](./PO-066-*.md) - Must complete before this task
+
+### Related
+
+- [PO-069](./PO-069-*.md) - Related task in same phase
+
+

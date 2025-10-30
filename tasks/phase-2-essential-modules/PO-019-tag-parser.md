@@ -66,3 +66,14 @@ Parse and interpret struct field tags (db, gorm, validate, myfw, json).
 - [ ] Tests with 80%+ coverage
 
 **Dependencies**: PO-017
+## Related Tasks
+
+### Dependencies
+
+- [PO-018](./PO-018-*.md) - Must complete before this task
+
+### Dependents
+
+- [PO-020](./PO-020-*.md) - Depends on this task
+
+

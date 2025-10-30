@@ -84,3 +84,18 @@ Extract struct definitions, field names, types, and relationships from parsed AS
 **Created**: 2025-10-29  
 **Target Completion**: Week 3 of Phase 2  
 **Dependencies**: PO-016 (AST Parser)
+## Related Tasks
+
+### Dependencies
+
+- [PO-016](./PO-016-*.md) - Must complete before this task
+
+### Dependents
+
+- [PO-020](./PO-020-*.md) - Depends on this task
+
+### Related
+
+- [PO-018](./PO-018-*.md) - Related task in same phase
+
+

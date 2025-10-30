@@ -79,3 +79,14 @@ Implementation of Template Registry for GoMeta code generation system.
 **Created**: 2025-10-29  
 **Target Completion**: Phase 2  
 **Dependencies**: PO-026
+## Related Tasks
+
+### Dependencies
+
+- [PO-026](./PO-026-*.md) - Must complete before this task
+
+### Dependents
+
+- [PO-028](./PO-028-*.md) - Depends on this task
+
+

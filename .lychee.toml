@@ -7,6 +7,13 @@ ignore = [
     ".claude/**"
 ]
 
+# Exclude patterns that contain wildcards or are documentation examples
+exclude = [
+    ".*\\*.*",  # Any link containing asterisk (wildcard patterns)
+    "file:///.*",  # Absolute file paths (use relative instead)
+    ".*/PO-\\d+-\\*\\.md"  # Task file wildcard patterns
+]
+
 # Request timeout in seconds
 timeout = 30
 

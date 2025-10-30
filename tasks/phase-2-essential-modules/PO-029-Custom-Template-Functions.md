@@ -79,3 +79,14 @@ Implementation of Custom Template Functions for GoMeta code generation system.
 **Created**: 2025-10-29  
 **Target Completion**: Phase 2  
 **Dependencies**: PO-026
+## Related Tasks
+
+### Dependencies
+
+- [PO-028](./PO-028-*.md) - Must complete before this task
+
+### Dependents
+
+- [PO-030](./PO-030-*.md) - Depends on this task
+
+

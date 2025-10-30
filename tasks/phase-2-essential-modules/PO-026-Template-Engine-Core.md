@@ -79,3 +79,14 @@ Implementation of Template Engine Core for GoMeta code generation system.
 **Created**: 2025-10-29  
 **Target Completion**: Phase 2  
 **Dependencies**: Phase 1
+## Related Tasks
+
+### Dependencies
+
+- [PO-025](./PO-025-*.md) - Must complete before this task
+
+### Dependents
+
+- [PO-027](./PO-027-*.md) - Depends on this task
+
+

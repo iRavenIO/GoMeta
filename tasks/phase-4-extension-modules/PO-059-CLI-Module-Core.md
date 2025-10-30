@@ -79,3 +79,15 @@ Implementation of CLI Module Core for GoMeta extension modules system.
 **Created**: 2025-10-29  
 **Target Completion**: Phase 4  
 **Dependencies**: Phase 2 complete
+## Related Tasks
+
+### Dependencies
+
+- [PO-048](./PO-048-*.md) - Must complete before this task
+
+### Dependents
+
+- [PO-060](./PO-060-*.md) - Depends on this task
+- [PO-061](./PO-061-*.md) - Depends on this task
+
+

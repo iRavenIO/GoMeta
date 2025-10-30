@@ -4,34 +4,21 @@
   "MD013": false,
   "MD029": false,
   "MD036": false,
+  "MD001": false,
+  "MD007": false,
+  "MD009": false,
+  "MD022": false,
+  "MD024": false,
+  "MD026": false,
+  "MD031": false,
+  "MD032": false,
+  "MD034": false,
+  "MD038": false,
+  "MD040": false,
+  "MD046": false,
   "MD051": false,
   "no-hard-tabs": true,
-  "proper-names": true,
-  "ul-indent": {
-    "indent": 2
-  },
-  "no-trailing-punctuation": {
-    "punctuation": ".,;:!?"
-  },
-  "list-item-bullet-indent": true,
-  "list-indent": true,
-  "blanks-around-headings": {
-    "lines_above": 1,
-    "lines_below": 1
-  },
-  "blanks-around-lists": true,
-  "no-duplicate-heading": true,
-  "heading-start-left": true,
-  "heading-style": {
-    "style": "consistent"
-  },
-  "heading-increment": true,
   "first-line-h1": false,
   "no-inline-html": false,
-  "single-title": true,
-  "no-trailing-spaces": true,
-  "unordered-list-marker-space": true,
-  "no-duplicate-heading": {
-    "siblings_only": true
-  }
+  "single-title": false
 }

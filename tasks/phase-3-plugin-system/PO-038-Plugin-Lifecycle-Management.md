@@ -79,3 +79,16 @@ Implementation of Plugin Lifecycle Management for GoMeta plugin architecture usi
 **Created**: 2025-10-29  
 **Target Completion**: Phase 3  
 **Dependencies**: Phase 2 complete
+## Related Tasks
+
+### Dependencies
+
+- [PO-036](./PO-036-*.md) - Must complete before this task
+- [PO-037](./PO-037-*.md) - Must complete before this task
+
+### Dependents
+
+- [PO-039](./PO-039-*.md) - Depends on this task
+- [PO-040](./PO-040-*.md) - Depends on this task
+
+

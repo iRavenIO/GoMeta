@@ -79,3 +79,14 @@ Implementation of Admin Schema Generator for GoMeta extension modules system.
 **Created**: 2025-10-29  
 **Target Completion**: Phase 4  
 **Dependencies**: Phase 2 complete
+## Related Tasks
+
+### Dependencies
+
+- [PO-056](./PO-056-*.md) - Must complete before this task
+
+### Dependents
+
+- [PO-058](./PO-058-*.md) - Depends on this task
+
+

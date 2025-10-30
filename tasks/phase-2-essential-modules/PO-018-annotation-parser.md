@@ -66,3 +66,18 @@ Parse special directive comments (@model, @table, @http, @policy) from Go source
 - [ ] Tests with 80%+ coverage
 
 **Dependencies**: PO-016, PO-017
+## Related Tasks
+
+### Dependencies
+
+- [PO-016](./PO-016-*.md) - Must complete before this task
+
+### Dependents
+
+- [PO-019](./PO-019-*.md) - Depends on this task
+
+### Related
+
+- [PO-017](./PO-017-*.md) - Related task in same phase
+
+

@@ -79,3 +79,14 @@ Implementation of Package Discovery for GoMeta code generation system.
 **Created**: 2025-10-29  
 **Target Completion**: Phase 2  
 **Dependencies**: PO-016
+## Related Tasks
+
+### Dependencies
+
+- [PO-023](./PO-023-*.md) - Must complete before this task
+
+### Dependents
+
+- [PO-025](./PO-025-*.md) - Depends on this task
+
+

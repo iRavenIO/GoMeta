@@ -79,3 +79,15 @@ Implementation of Builder Module Core for GoMeta extension modules system.
 **Created**: 2025-10-29  
 **Target Completion**: Phase 4  
 **Dependencies**: Phase 2 complete
+## Related Tasks
+
+### Dependencies
+
+- [PO-048](./PO-048-*.md) - Must complete before this task
+
+### Dependents
+
+- [PO-063](./PO-063-*.md) - Depends on this task
+- [PO-064](./PO-064-*.md) - Depends on this task
+
+
