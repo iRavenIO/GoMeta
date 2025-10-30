@@ -18,6 +18,7 @@ Add priority-based ordering to modules so that when multiple modules are indepen
 With dependency resolution (PO-006), independent modules can execute in any order. Sometimes we want control over this order without creating artificial dependencies.
 
 Example:
+
 - `logger` module (P0 - highest priority, should init first)
 - `config` module (P0 - high priority)
 - `metrics` module (P1 - normal priority)
@@ -41,6 +42,7 @@ These are independent (no dependencies) but we want them to execute in priority 
 ### Functional Requirements
 
 1. **Priority Declaration**
+
    ```go
    type Module interface {
        Name() string
@@ -50,7 +52,8 @@ These are independent (no dependencies) but we want them to execute in priority 
        Process(ctx *Context) error
        Shutdown(ctx *Context) error
    }
-   ```
+
+```text
 
 2. **Priority Levels**
    - P0 (0): Critical - execute first (logging, config)
@@ -100,7 +103,7 @@ const (
 func DefaultPriority() int {
     return PriorityHigh
 }
-```
+```text
 
 ### Enhanced Topological Sort
 
@@ -174,13 +177,14 @@ func insertByPriority(queue []string, node string, priority int) []string {
     // Insert node into queue maintaining priority order
     // (Implementation details...)
 }
-```
+```text
 
 ---
 
 ## Implementation Steps
 
 ### Day 1: Implementation
+
 1. ✅ Add Priority() method to Module interface
 2. ✅ Define priority constants
 3. ✅ Update topological sort to consider priority
@@ -245,7 +249,7 @@ func TestSamePriorityUsesRegistrationOrder(t *testing.T) {
     // Should maintain registration order: X, Y, Z
     assert.Equal(t, []string{"X", "Y", "Z"}, order)
 }
-```
+```text
 
 ---
 
@@ -269,7 +273,7 @@ func (m *LoggerModule) DependsOn() []string {
 func (m *LoggerModule) Priority() int {
     return core.PriorityCritical  // 0 - execute first
 }
-```
+```text
 
 ### Normal Priority Module (Parser)
 
@@ -289,7 +293,7 @@ func (m *ParserModule) DependsOn() []string {
 func (m *ParserModule) Priority() int {
     return core.PriorityHigh  // 1 - normal execution
 }
-```
+```text
 
 ### Low Priority Module (Metrics)
 
@@ -309,7 +313,7 @@ func (m *MetricsModule) DependsOn() []string {
 func (m *MetricsModule) Priority() int {
     return core.PriorityLow  // 3 - execute last
 }
-```
+```text
 
 ---
 
@@ -330,9 +334,11 @@ func (m *MetricsModule) Priority() int {
 ## Dependencies
 
 ### Depends On
+
 - PO-006: Advanced Registry with DAG
 
 ### Blocks
+
 - None (optional enhancement)
 
 ---
@@ -349,21 +355,25 @@ func (m *MetricsModule) Priority() int {
 ### When to Use Each Priority
 
 **P0 (Critical)** - Infrastructure modules that others depend on:
+
 - Logging setup
 - Configuration loading
 - Core context initialization
 
 **P1 (High)** - Core business logic:
+
 - Parser
 - Generator
 - Template engine
 
 **P2 (Normal)** - Extension features:
+
 - Policy generator
 - Admin UI generator
 - CLI generator
 
 **P3 (Low)** - Optional features:
+
 - Metrics collection
 - Performance profiling
 - Debugging tools

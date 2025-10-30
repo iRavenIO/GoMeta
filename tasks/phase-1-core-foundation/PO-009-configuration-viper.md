@@ -72,7 +72,7 @@ logging:
 plugins:
   enabled: true
   autoload: false
-```
+```text
 
 ### Environment Overrides
 
@@ -80,7 +80,7 @@ plugins:
 GOMETA_PROJECT_NAME=myapp
 GOMETA_PATHS_MODELS=./models
 GOMETA_LOGGING_LEVEL=debug
-```
+```text
 
 ### API Design
 
@@ -100,7 +100,7 @@ func LoadConfig(path string) (*Config, error)
 func LoadConfigWithDefaults() (*Config, error)
 func (c *Config) Validate() error
 func (c *Config) Watch(callback func(*Config)) error
-```
+```text
 
 ## Implementation Tasks
 
@@ -118,11 +118,13 @@ func (c *Config) Watch(callback func(*Config)) error
 ## Files to Modify
 
 ### Modified Files
+
 - `GoMeta/core/config.go` - Enhance with Viper
 - `GoMeta/core/config_test.go` - Add tests
 - `GoMeta/go.mod` - Add viper dependency
 
 ### New Files
+
 - `gometa.example.yaml` - Example config
 - `gometa.dev.yaml` - Development config
 - `gometa.prod.yaml` - Production config
@@ -131,15 +133,18 @@ func (c *Config) Watch(callback func(*Config)) error
 ## Dependencies
 
 **Depends On**:
+
 - None (standalone enhancement)
 
 **Blocks**:
+
 - PO-010: Configuration Validation (extends this)
 - All modules (need config to run)
 
 ## Testing Requirements
 
 ### Unit Tests
+
 - [ ] Load YAML configuration
 - [ ] Load JSON configuration
 - [ ] Environment variable overrides
@@ -149,6 +154,7 @@ func (c *Config) Watch(callback func(*Config)) error
 - [ ] Configuration merging
 
 ### Integration Tests
+
 - [ ] Runtime uses loaded configuration
 - [ ] Modules access configuration
 - [ ] Hot reload (if implemented)
@@ -160,7 +166,7 @@ func (c *Config) Watch(callback func(*Config)) error
 require (
     github.com/spf13/viper v1.18.2
 )
-```
+```text
 
 ## Migration Strategy
 
@@ -177,9 +183,10 @@ config, err := core.LoadConfigWithDefaults()
 if err != nil {
     config = core.DefaultConfig() // fallback
 }
-```
+```text
 
 ### Migration Steps
+
 1. Add Viper without breaking changes
 2. Update main.go to use new config loading
 3. Create example configuration files
@@ -231,16 +238,18 @@ func main() {
     runtime.Run()
     runtime.Shutdown()
 }
-```
+```text
 
 ## Risks & Considerations
 
 ### Risks
+
 - **Breaking Changes**: Changing config structure could break existing code
 - **Complexity**: Viper adds complexity
 - **Dependencies**: New external dependency
 
 ### Mitigation
+
 - Maintain backward compatibility
 - Provide clear migration path
 - Keep configuration simple initially
@@ -249,6 +258,7 @@ func main() {
 ## Notes
 
 Viper is the de-facto standard for Go configuration management. It's used by major projects like:
+
 - Hugo
 - Kubernetes
 - Docker CLI

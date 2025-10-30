@@ -57,7 +57,7 @@ func main() {
 
     // Output: Hello, World!
 }
-```
+```text
 
 ### Understanding Async Delivery
 
@@ -85,7 +85,7 @@ ctx.EventBus.Subscribe("event", func(e core.Event) {
 })
 ctx.EventBus.Publish("event", "source", nil)
 <-done // Now we wait for the handler
-```
+```text
 
 ---
 
@@ -102,28 +102,31 @@ type Event struct {
     Source    string        // Which module published it
     Data      interface{}   // What data comes with it
 }
-```
+```text
 
 **Event Names** follow a pattern:
+
 - `before.<action>` - Starting something (e.g., `"before.parse"`)
 - `after.<action>` - Completed something (e.g., `"after.parse"`)
 - `<resource>.<action>` - Status changes (e.g., `"module.error"`)
 
 **Good Event Names:**
+
 ```go
 "before.parse"          // Clear action
 "after.validation"      // Clear completion
 "module.error"         // Clear status
 "config.reloaded"      // Clear state change
-```
+```text
 
 **Avoid:**
+
 ```go
 "event"                // Too vague
 "do_something"         // Not following pattern
 "evt"                  // Abbreviation
 "ParseCompletedEvent"  // Too verbose for a string
-```
+```text
 
 ### Handlers
 
@@ -136,9 +139,10 @@ handler := func(event core.Event) {
 }
 
 ctx.EventBus.Subscribe("my.event", handler)
-```
+```text
 
 **Handler Characteristics:**
+
 - Runs in its own goroutine (concurrent execution)
 - Runs in subscription order (FIFO)
 - Has 5-second execution time limit (configurable)
@@ -152,7 +156,7 @@ ctx.EventBus.Subscribe("after.parse", func(event core.Event) {
     models := event.Data.([]Model)
     ctx.Logger.Info("parsed", "count", len(models))
 })
-```
+```text
 
 ### Subscriptions
 
@@ -179,7 +183,7 @@ ctx.EventBus.Publish("order.placed", "api", order)
 
 // All three handlers execute in order, each in their own goroutine
 // Output order is deterministic: 1, 2, 3
-```
+```text
 
 ### Metrics
 
@@ -193,9 +197,10 @@ published, delivered, errors, timeouts := ctx.EventBus.GetMetrics()
 // delivered=145  (145 handlers completed)
 // errors=3       (3 handler panics)
 // timeouts=2     (2 handlers exceeded timeout)
-```
+```text
 
 Use metrics to monitor system health:
+
 - `published vs delivered` - Are handlers completing?
 - `errors > 0` - Are handlers panicking?
 - `timeouts > 0` - Are handlers too slow?
@@ -232,9 +237,10 @@ func (m *MyModule) Process(ctx *core.Context) error {
 
     return nil
 }
-```
+```text
 
 **Benefits:**
+
 - Other modules know when you're working
 - Progress is visible through events
 - Plugins can hook into your lifecycle
@@ -268,9 +274,10 @@ func (b *Builder) Init(ctx *core.Context) error {
     })
     return nil
 }
-```
+```text
 
 **Benefits:**
+
 - Loose coupling (modules don't know about each other)
 - Automatic workflow orchestration
 - Easy to add new steps without changing existing modules
@@ -320,9 +327,10 @@ func alertIfError(event core.Event) {
         }
     }
 }
-```
+```text
 
 **Benefits:**
+
 - Monitoring code is separate from business logic
 - Easy to enable/disable monitoring
 - No changes needed to modules
@@ -340,7 +348,7 @@ func (m *Module) Init(ctx *core.Context) error {
     }
     return nil
 }
-```
+```text
 
 ### Pattern 5: Event Data Extraction
 
@@ -363,7 +371,7 @@ ctx.EventBus.Subscribe(core.EventAfterParse, func(event core.Event) {
         process(model)
     }
 })
-```
+```text
 
 ### Pattern 6: Error Event Publishing
 
@@ -400,7 +408,7 @@ func setupErrorHandling(ctx *core.Context) {
         }
     })
 }
-```
+```text
 
 ---
 
@@ -463,7 +471,7 @@ func (m *ValidationModule) validate(model core.Model) error {
     // Validation logic
     return nil
 }
-```
+```text
 
 ### Example 2: Plugin with Event Hooks
 
@@ -502,7 +510,7 @@ func (p *DocGeneratorPlugin) generateDocs(ctx *core.Context, models []core.Model
 func (p *DocGeneratorPlugin) notifyDocGeneration(ctx *core.Context) {
     ctx.Logger.Info("documentation generation completed")
 }
-```
+```text
 
 ### Example 3: Health Check Module
 
@@ -567,7 +575,7 @@ func (m *HealthCheckModule) checkHealth(ctx *core.Context) {
         "timeouts", timeouts,
     )
 }
-```
+```text
 
 ---
 
@@ -608,7 +616,7 @@ func TestModulePublishesEvents(t *testing.T) {
     assert.NoError(t, err)
     assert.Equal(t, []string{"before.work", "after.work"}, events)
 }
-```
+```text
 
 ### Test Pattern 2: Verifying Event Data
 
@@ -635,7 +643,7 @@ func TestEventContainsCorrectData(t *testing.T) {
     assert.Equal(t, "parser", event.Source)
     assert.Equal(t, expectedModels, event.Data)
 }
-```
+```text
 
 ### Test Pattern 3: Verifying Handler Order
 
@@ -665,7 +673,7 @@ func TestHandlersExecuteInOrder(t *testing.T) {
     // Verify order
     assert.Equal(t, []int{1, 2, 3}, execution)
 }
-```
+```text
 
 ### Test Pattern 4: Testing Error Scenarios
 
@@ -692,7 +700,7 @@ func TestErrorHandling(t *testing.T) {
     err := receivedError.Load().(error)
     assert.Equal(t, expectedErr, err)
 }
-```
+```text
 
 ### Test Pattern 5: Panic Isolation Testing
 
@@ -728,7 +736,7 @@ func TestPanicIsolation(t *testing.T) {
     _, _, errors, _ := ctx.EventBus.GetMetrics()
     assert.Equal(t, int64(1), errors)
 }
-```
+```text
 
 ### Test Cleanup
 
@@ -743,7 +751,7 @@ func TestSomething(t *testing.T) {
 
     // Test code...
 }
-```
+```text
 
 ---
 
@@ -756,6 +764,7 @@ func TestSomething(t *testing.T) {
 **Common Causes:**
 
 1. **Event name mismatch:**
+
    ```go
    // Wrong: Subscribed to "parse", published "after.parse"
    ctx.EventBus.Subscribe("parse", handler)
@@ -764,18 +773,20 @@ func TestSomething(t *testing.T) {
    // Correct:
    ctx.EventBus.Subscribe(core.EventAfterParse, handler)
    ctx.EventBus.Publish(core.EventAfterParse, "module", nil)
-   ```
+```text
 
 2. **Handler registered after publish:**
+
    ```go
    // Wrong: Publish before subscribe
    ctx.EventBus.Publish("event", "source", nil)
    ctx.EventBus.Subscribe("event", handler)  // Too late!
 
    // Correct: Subscribe in Init, publish in Process
-   ```
+```text
 
 3. **Not waiting for async delivery:**
+
    ```go
    // Wrong: No wait
    ctx.EventBus.Publish("event", "source", nil)
@@ -783,9 +794,10 @@ func TestSomething(t *testing.T) {
 
    // Correct: Wait if testing
    time.Sleep(100 * time.Millisecond)
-   ```
+```text
 
 4. **Handler panicking:**
+
    ```go
    // Wrong: Handler panics immediately
    ctx.EventBus.Subscribe("event", func(e core.Event) {
@@ -794,7 +806,7 @@ func TestSomething(t *testing.T) {
 
    // Check metrics to detect panics:
    _, _, errors, _ := ctx.EventBus.GetMetrics()
-   ```
+```text
 
 ### Issue: Handler Timeout
 
@@ -813,7 +825,7 @@ ctx.EventBus.Subscribe("event", func(e core.Event) {
         slowOperation()  // Won't be timed out
     }()
 })
-```
+```text
 
 ### Issue: Event Data Type Mismatch
 
@@ -836,7 +848,7 @@ handler := func(e core.Event) {
     }
     // Safe to use models
 }
-```
+```text
 
 ### Issue: Handler Panic in Production
 
@@ -855,7 +867,7 @@ ctx.EventBus.Subscribe("event", func(e core.Event) {
 
     // Your code (panics will be caught by both EventBus and this defer)
 })
-```
+```text
 
 ### Issue: High Timeout Count
 
@@ -887,7 +899,7 @@ ctx.EventBus.Subscribe("event", func(e core.Event) {
         networkCall()
     }()
 })
-```
+```text
 
 ---
 
@@ -911,7 +923,7 @@ func BenchmarkMyHandler(b *testing.B) {
         })
     }
 }
-```
+```text
 
 ### Monitor Handler Performance
 
@@ -939,7 +951,7 @@ func (th *TimedHandler) Handle(e core.Event) {
 
     th.handler(e)
 }
-```
+```text
 
 ### Optimize Handler Throughput
 
@@ -972,7 +984,7 @@ go func() {
         }
     }
 }()
-```
+```text
 
 ### Metrics for Performance Analysis
 
@@ -998,7 +1010,7 @@ go func() {
         )
     }
 }()
-```
+```text
 
 ---
 

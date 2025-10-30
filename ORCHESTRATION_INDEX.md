@@ -9,10 +9,12 @@
 ## ORCHESTRATION DOCUMENTS (New - This Session)
 
 ### 1. ORCHESTRATION_KICKOFF_SUMMARY.md ⭐ START HERE
+
 **What**: Executive summary of the entire orchestration strategy
 **For**: Team leads, stakeholders, quick understanding
 **Length**: 10 pages
 **Key Sections**:
+
 - The opportunity and plan at a glance
 - What's been delivered today
 - Immediate next steps (this week)
@@ -23,10 +25,12 @@
 **Best for**: Getting everyone on the same page quickly
 
 ### 2. ORCHESTRATION_STRATEGY.md ⭐ MASTER PLAN
+
 **What**: Comprehensive master orchestration strategy (70+ pages)
 **For**: Detailed reference, decision-making, risk analysis
 **Length**: 70+ pages
 **Key Sections**:
+
 - Executive summary
 - Current state analysis (code quality A+)
 - 5-phase orchestration plan
@@ -40,10 +44,12 @@
 **Best for**: Understanding the complete strategy, making decisions
 
 ### 3. PROJECT_STATUS_INITIAL.md ⭐ BASELINE METRICS
+
 **What**: Detailed initial assessment with metrics baseline
 **For**: Tracking progress, understanding current state
 **Length**: 60+ pages
 **Key Sections**:
+
 - Executive summary
 - Current state detailed analysis
 - Code quality assessment (A+/A grades)
@@ -57,10 +63,12 @@
 **Best for**: Measuring progress, understanding starting point
 
 ### 4. PHASE_1_DETAILED_TASKS.md ⭐ EXECUTION PLAN
+
 **What**: Week-by-week detailed task breakdown for Phase 1
 **For**: Daily development work, task assignments, tracking
 **Length**: 80+ pages
 **Key Sections**:
+
 - Phase 1 objectives
 - 5 epics with 15 detailed tasks
 - Day-by-day timeline (Week 1 & 2)
@@ -74,10 +82,12 @@
 **Best for**: Assigning work, daily task execution, progress tracking
 
 ### 5. ORCHESTRATOR_QUICK_REFERENCE.md ⭐ DAILY DASHBOARD
+
 **What**: Quick reference guide for orchestration
 **For**: Daily monitoring, quick decisions, status checks
 **Length**: 40+ pages
 **Key Sections**:
+
 - Master project status
 - Agent roles & responsibilities
 - Current phase status
@@ -92,6 +102,7 @@
 **Best for**: Keep open while working, quick lookups
 
 ### 6. ORCHESTRATION_INDEX.md (This Document)
+
 **What**: Index of all orchestration documents
 **For**: Navigation, understanding what exists
 **Best for**: Finding the right document for your need
@@ -101,12 +112,14 @@
 ## PROJECT DOCUMENTS (Existing - Pre-Orchestration)
 
 ### Strategic Planning
+
 - **README.md** - Project overview and quick start
 - **DEVELOPMENT_PHASES.md** - Original 5-phase plan (2-10 weeks)
 - **ROADMAP.md** - High-level roadmap
 - **TECHNOLOGY_STACK.md** - Technology decisions and rationale
 
 ### Architecture & Design
+
 - **CLAUDE.md** - **MUST READ** - Development guidelines for Claude
 - **ARCHITECTURE.md** - Detailed architecture specification
 - **MODULES.md** - Module system documentation
@@ -114,10 +127,12 @@
 - **PLUGIN_SYSTEM.md** - Plugin development guide
 
 ### Getting Started
+
 - **GETTING_STARTED.md** - Quick start guide
 - **INDEX.md** - Original document index
 
 ### Project Status
+
 - **PROJECT_SUMMARY.md** - Project overview
 - **AGENTS.md** - Agent definitions (for multi-agent work)
 
@@ -126,6 +141,7 @@
 ## HOW TO USE THIS MATERIAL
 
 ### If You're a **New Team Member**
+
 1. Read: **ORCHESTRATION_KICKOFF_SUMMARY.md** (15 min)
 2. Skim: **ORCHESTRATION_STRATEGY.md** sections 1-3 (15 min)
 3. Reference: **ORCHESTRATOR_QUICK_REFERENCE.md** (keep open)
@@ -133,36 +149,42 @@
 5. Reference: **CLAUDE.md** for development patterns
 
 ### If You're a **Developer**
+
 1. Check: **ORCHESTRATOR_QUICK_REFERENCE.md** for daily status
 2. Reference: **PHASE_1_DETAILED_TASKS.md** for task details
 3. Build: Use **CLAUDE.md** for development guidelines
 4. Test: Follow testing sections in PHASE_1_DETAILED_TASKS.md
 
 ### If You're a **Code Reviewer**
+
 1. Reference: **ORCHESTRATOR_QUICK_REFERENCE.md** for review SLAs
 2. Check: **PHASE_1_DETAILED_TASKS.md** for acceptance criteria
 3. Verify: Test coverage targets (80%+)
 4. Ensure: Godoc comments complete
 
 ### If You're a **QA/Tester**
+
 1. Review: **PHASE_1_DETAILED_TASKS.md** Task T.1 (test framework)
 2. Plan: Testing strategy from PHASE_1_DETAILED_TASKS.md
 3. Track: Metrics from PROJECT_STATUS_INITIAL.md
 4. Monitor: Weekly coverage reports
 
 ### If You're a **Documenter**
+
 1. Review: **PHASE_1_DETAILED_TASKS.md** Tasks D.1 and D.2
 2. Update: **CLAUDE.md** with new patterns
 3. Create: Godoc comments per task acceptance criteria
 4. Reference: ORCHESTRATION_STRATEGY.md for documentation timeline
 
 ### If You're a **Project Manager/Orchestrator**
+
 1. Master: All 5 orchestration documents
 2. Daily: Use ORCHESTRATOR_QUICK_REFERENCE.md
 3. Weekly: Generate status report from PROJECT_STATUS_INITIAL.md baseline
 4. Phase Planning: Use PHASE_1_DETAILED_TASKS.md for schedule
 
 ### If You're a **Stakeholder**
+
 1. Read: **ORCHESTRATION_KICKOFF_SUMMARY.md** (executive summary)
 2. Skim: **ORCHESTRATION_STRATEGY.md** sections 1, 8-9 (plan & metrics)
 3. Check: Weekly status reports in reports/weekly/ directory
@@ -173,65 +195,74 @@
 ## DOCUMENT READING ORDER
 
 ### For Complete Understanding (Full Deep Dive)
-```
+
+```text
 1. ORCHESTRATION_KICKOFF_SUMMARY.md (15 min) - Overview
 2. ORCHESTRATION_STRATEGY.md (60 min) - Detailed strategy
 3. PROJECT_STATUS_INITIAL.md (30 min) - Current state
 4. PHASE_1_DETAILED_TASKS.md (45 min) - Task details
 5. ORCHESTRATOR_QUICK_REFERENCE.md (20 min) - Daily reference
 Total: ~2.5 hours for full understanding
-```
+```text
 
 ### For Quick Onboarding (New Person)
-```
+
+```text
 1. ORCHESTRATION_KICKOFF_SUMMARY.md (15 min) - The plan
 2. ORCHESTRATOR_QUICK_REFERENCE.md (15 min) - Your role
 3. PHASE_1_DETAILED_TASKS.md relevant section (10 min) - Your task
 4. CLAUDE.md (20 min) - Dev guidelines
 Total: ~60 minutes to get started
-```
+```text
 
 ### For Daily Work (Each Day)
-```
+
+```text
 1. ORCHESTRATOR_QUICK_REFERENCE.md (5 min) - Status check
 2. PHASE_1_DETAILED_TASKS.md (10 min) - Task details
 3. Code + test (rest of day)
 4. Status update before EOD (5 min)
-```
+```text
 
 ### For Weekly Planning (Friday)
-```
+
+```text
 1. PROJECT_STATUS_INITIAL.md (10 min) - Metric baselines
 2. ORCHESTRATOR_QUICK_REFERENCE.md (5 min) - Dashboard
 3. Weekly status report creation (30 min)
 4. Next week planning (20 min)
-```
+```text
 
 ---
 
 ## KEY DECISIONS MADE IN ORCHESTRATION
 
 ### Phase Structure
+
 - **Decision**: 5 phases, 2 weeks each (10 weeks total)
 - **Rationale**: Matches original DEVELOPMENT_PHASES.md, allows incremental delivery
 - **Reference**: ORCHESTRATION_STRATEGY.md Phases 1-5
 
 ### Parallel Work
+
 - **Decision**: Phase 2 modules can develop in parallel (Parser + Template)
 - **Rationale**: Reduces timeline, different skills
 - **Reference**: ORCHESTRATION_STRATEGY.md "Phase 2: Essential Modules"
 
 ### Team Size
+
 - **Decision**: 3-4 core people (1 senior dev + reviewer + tester + documenter)
 - **Rationale**: Efficient, lean, high-quality
 - **Reference**: ORCHESTRATION_STRATEGY.md "Resource Requirements"
 
 ### Test Coverage Target
+
 - **Decision**: 80%+ by end of Phase 1, maintain through all phases
 - **Rationale**: Quality bar, catches defects early
 - **Reference**: PHASE_1_DETAILED_TASKS.md "Acceptance Criteria"
 
 ### Documentation
+
 - **Decision**: Tests-first approach, documentation alongside code
 - **Rationale**: Better documentation, catches design issues early
 - **Reference**: PHASE_1_DETAILED_TASKS.md "Testing Infrastructure"
@@ -241,23 +272,29 @@ Total: ~60 minutes to get started
 ## SUCCESS METRICS & WHERE TO TRACK THEM
 
 ### Phase Completion
+
 **Tracked in**: PROJECT_STATUS_INITIAL.md, ORCHESTRATOR_QUICK_REFERENCE.md
 **Metrics**:
+
 - On-time delivery (target: 0 days early)
 - Deliverable completeness (target: 100%)
 - Test coverage (target: 80%+)
 
 ### Weekly Progress
+
 **Tracked in**: reports/weekly/YYYY-MM-DD.md (created every Friday)
 **Metrics**:
+
 - Tasks completed / tasks planned
 - Code coverage %
 - Code review turnaround (target: <4 hours)
 - Blockers encountered & resolved
 
 ### Team Performance
+
 **Tracked in**: Weekly status reports + phase retrospectives
 **Metrics**:
+
 - Velocity (tasks/week)
 - Code quality (review iterations, defects)
 - Team satisfaction (morale)
@@ -267,25 +304,33 @@ Total: ~60 minutes to get started
 ## ESCALATION PATHS
 
 ### Day-to-Day Issues
+
 **Resource**: ORCHESTRATOR_QUICK_REFERENCE.md "Escalation Protocol"
+
 - Mention in standup
 - Create issue with context
 - Orchestrator creates hint document if learning gap
 
 ### Schedule/Timeline Issues
+
 **Resource**: ORCHESTRATION_STRATEGY.md "Risk Mitigation"
+
 - Raise in weekly phase planning meeting
 - Assess: complexity vs. unforeseen dependency
 - Options: extend timeline, reduce scope, add help
 
 ### Quality/Test Coverage Issues
+
 **Resource**: PHASE_1_DETAILED_TASKS.md "Acceptance Criteria"
+
 - Pause work, don't merge low-quality code
 - Fix code or tests
 - Get sign-off before merge
 
 ### Strategic Decisions
+
 **Resource**: ORCHESTRATION_STRATEGY.md "Key Design Principles"
+
 - Discuss in phase planning meeting
 - Document decision rationale
 - Update CLAUDE.md if affects future work
@@ -295,24 +340,28 @@ Total: ~60 minutes to get started
 ## UPDATING THESE DOCUMENTS
 
 ### Weekly Updates
+
 - **File**: ORCHESTRATOR_QUICK_REFERENCE.md
 - **What**: Current phase progress, metrics, risks
 - **When**: Every Friday before status report
 - **Owner**: Orchestrator
 
 ### Weekly Status Reports (NEW)
+
 - **File**: reports/weekly/YYYY-MM-DD.md (create new each Friday)
 - **Contents**: Tasks, metrics, blockers, next week plan
 - **When**: Friday 6 PM PT
 - **Owner**: Orchestrator
 
 ### Phase Retrospectives
+
 - **File**: reports/phases/phase-X-completion.md (create at phase end)
 - **Contents**: What went well, what could improve, metrics
 - **When**: At phase completion
 - **Owner**: Team + Orchestrator
 
 ### CLAUDE.md Updates
+
 - **File**: /Users/kousha/Sites/Local/GoMeta/CLAUDE.md
 - **What**: New patterns, best practices from Phase 1
 - **When**: Continuously, especially after completing tasks
@@ -323,7 +372,8 @@ Total: ~60 minutes to get started
 ## IMPORTANT FILE LOCATIONS
 
 ### Orchestration Documents
-```
+
+```text
 /Users/kousha/Sites/Local/GoMeta/
 ├── ORCHESTRATION_KICKOFF_SUMMARY.md    ← Executive summary
 ├── ORCHESTRATION_STRATEGY.md           ← Master strategy
@@ -331,10 +381,11 @@ Total: ~60 minutes to get started
 ├── PHASE_1_DETAILED_TASKS.md           ← Task breakdown
 ├── ORCHESTRATOR_QUICK_REFERENCE.md     ← Daily dashboard
 ├── ORCHESTRATION_INDEX.md              ← This file
-```
+```text
 
 ### Original Project Documents
-```
+
+```text
 /Users/kousha/Sites/Local/GoMeta/
 ├── CLAUDE.md                           ← MUST UPDATE!
 ├── ARCHITECTURE.md
@@ -343,10 +394,11 @@ Total: ~60 minutes to get started
 ├── MODEL_SPEC.md
 ├── PLUGIN_SYSTEM.md
 └── ... (other docs)
-```
+```text
 
 ### Source Code
-```
+
+```text
 /Users/kousha/Sites/Local/GoMeta/GoMeta/
 ├── core/                               ← Phase 1 focus
 │   ├── runtime.go
@@ -359,10 +411,11 @@ Total: ~60 minutes to get started
 │   └── parser/
 │       └── parser.go                   ← Skeleton, Phase 2
 └── main.go
-```
+```text
 
 ### Reports & Tracking
-```
+
+```text
 /Users/kousha/Sites/Local/GoMeta/
 ├── reports/
 │   ├── weekly/
@@ -373,7 +426,7 @@ Total: ~60 minutes to get started
 │       └── project-complete.md         ← Create after Phase 5
 └── hints/
     └── (learning docs created as issues arise)
-```
+```text
 
 ---
 
@@ -412,21 +465,25 @@ Total: ~60 minutes to get started
 ## NEXT STEPS
 
 ### Immediate (Today)
+
 1. Read ORCHESTRATION_KICKOFF_SUMMARY.md
 2. Share all documents with team
 3. Schedule kickoff meeting
 
 ### This Week (Oct 29 - Nov 2)
+
 1. Team onboarding using this index
 2. Assign Phase 1 tasks from PHASE_1_DETAILED_TASKS.md
 3. First task begins (Test Framework - Task T.1)
 
 ### First Check-in (Nov 2, 5 PM)
+
 1. Phase 1 Week 1 status review
 2. Adjust Week 2 if needed
 3. Create weekly status report
 
 ### Phase 1 Completion (Nov 9)
+
 1. Completion review & demo
 2. Retrospective
 3. Phase 2 kickoff planning

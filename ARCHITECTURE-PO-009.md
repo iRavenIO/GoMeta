@@ -19,7 +19,7 @@ This document provides the complete technical architecture for integrating spf13
 
 ## High-Level Architecture
 
-```
+```text
 Configuration Loading Flow:
 ────────────────────────────
 
@@ -38,9 +38,10 @@ Environment Variables (GOMETA_*)
    Runtime Context
          ↓
    Modules Access Config
-```
+```text
 
 **Key Principles**:
+
 - Environment variables have highest priority (overrides everything)
 - File-based configuration comes next
 - Default values provide fallbacks
@@ -50,6 +51,7 @@ Environment Variables (GOMETA_*)
 ## Enhanced Configuration Structure
 
 ### Current Config (Existing)
+
 ```go
 type Config struct {
     ProjectRoot  string
@@ -58,9 +60,10 @@ type Config struct {
     TemplatesDir string
     Verbose      bool
 }
-```
+```text
 
 ### Enhanced Config (Proposed)
+
 ```go
 type Config struct {
     // Version of the configuration format
@@ -121,11 +124,12 @@ type PluginsConfig struct {
     Enabled  bool
     Autoload bool
 }
-```
+```text
 
 ## Configuration File Format
 
 ### YAML Format (Primary)
+
 ```yaml
 # gometa.yaml
 version: "1.0"
@@ -160,9 +164,10 @@ logging:
 plugins:
   enabled: true
   autoload: false
-```
+```text
 
 ### Environment Variable Overrides
+
 ```bash
 # Single value override
 GOMETA_PROJECT_NAME=myapp
@@ -175,15 +180,17 @@ GOMETA_MODULES_PARSER_ENABLED=true
 
 # Complex override
 GOMETA_LOGGING_LEVEL=debug
-```
+```text
 
 ## API Design
 
 ### Configuration Loading Functions
 
 #### 1. LoadConfig(path string) (*Config, error)
+
 **Purpose**: Load configuration from specific file path
 **Parameters**:
+
 - path: File path to configuration file
 **Returns**:
 - *Config: Loaded configuration
@@ -194,9 +201,11 @@ GOMETA_LOGGING_LEVEL=debug
 - Returns error if file not found or malformed
 
 #### 2. LoadConfigWithDefaults() (*Config, error)
+
 **Purpose**: Load configuration with fallback to defaults
 **Parameters**: None
 **Returns**:
+
 - *Config: Loaded configuration
 - error: Error if loading fails (non-critical)
 **Behavior**:
@@ -206,9 +215,11 @@ GOMETA_LOGGING_LEVEL=debug
 - Never fails due to missing file
 
 #### 3. (c *Config) Validate() error
+
 **Purpose**: Validate configuration values
 **Parameters**: Receiver Config
 **Returns**:
+
 - error: nil if valid, error with details if invalid
 **Validation Rules**:
 - ProjectRoot must not be empty
@@ -217,8 +228,10 @@ GOMETA_LOGGING_LEVEL=debug
 - Module config must have valid structure
 
 #### 4. (c *Config) Watch(callback func(*Config)) error
+
 **Purpose**: Watch for configuration file changes (optional)
 **Parameters**:
+
 - callback: Function to call when config changes
 **Returns**:
 - error: Error if watching fails
@@ -229,8 +242,10 @@ GOMETA_LOGGING_LEVEL=debug
 - Can be called multiple times to add multiple callbacks
 
 #### 5. DefaultConfig() *Config
+
 **Purpose**: Backward compatibility function
 **Returns**:
+
 - *Config: Default configuration
 **Behavior**:
 - Unchanged behavior (returns sensible defaults)
@@ -240,9 +255,11 @@ GOMETA_LOGGING_LEVEL=debug
 ## Implementation Details
 
 ### Module 1: Configuration Structures
+
 **File**: `GoMeta-HTTP/core/config.go`
 
 **Components**:
+
 1. Config struct - Main configuration object
 2. ProjectConfig struct - Project metadata
 3. PathsConfig struct - Path configuration
@@ -251,6 +268,7 @@ GOMETA_LOGGING_LEVEL=debug
 6. PluginsConfig struct - Plugin settings
 
 **Key Functions**:
+
 - `DefaultConfig() *Config` - Return defaults
 - `LoadConfig(path string) (*Config, error)` - Load from file
 - `LoadConfigWithDefaults() (*Config, error)` - Load with defaults
@@ -258,9 +276,11 @@ GOMETA_LOGGING_LEVEL=debug
 - `(c *Config) Watch(callback) error` - Watch for changes
 
 ### Module 2: Viper Integration
+
 **Responsibility**: Viper service initialization and configuration
 
 **Implementation Strategy**:
+
 1. Create viper instance per configuration load
 2. Set all defaults in Viper
 3. Read environment variables with GOMETA_ prefix
@@ -268,6 +288,7 @@ GOMETA_LOGGING_LEVEL=debug
 5. Unmarshal to Config struct
 
 **Code Pattern**:
+
 ```go
 func LoadConfig(path string) (*Config, error) {
     v := viper.New()
@@ -298,12 +319,14 @@ func LoadConfig(path string) (*Config, error) {
 
     return config, nil
 }
-```
+```text
 
 ## Backward Compatibility Strategy
 
 ### Compatibility Layer
+
 The existing `DefaultConfig()` function remains unchanged:
+
 ```go
 func DefaultConfig() *Config {
     return &Config{
@@ -329,59 +352,69 @@ func DefaultConfig() *Config {
         },
     }
 }
-```
+```text
 
 ### Migration Path
+
 **Phase 1 (Current)**: Both systems coexist
+
 - DefaultConfig() available
 - LoadConfigWithDefaults() available
 - Existing code continues to work
 
 **Phase 2 (Future)**: Deprecation notice
+
 - Document migration path
 - Recommend LoadConfigWithDefaults()
 - DefaultConfig() still works
 
 **Phase 3 (Future)**: Removal
+
 - DefaultConfig() removed in major version
 - Migration guide provided
 
 ## Configuration File Discovery
 
 ### Search Paths (when using LoadConfigWithDefaults)
+
 1. ./gometa.yaml (current directory)
 2. ./gometa.json (if yaml not found)
 3. ./gometa.toml (if json not found)
 4. Use defaults if none found
 
 ### Format Detection
+
 - Extension-based detection (.yaml, .json, .toml)
 - Automatic format handling by Viper
 
 ## Environment Variable Convention
 
 ### Format
+
 **Prefix**: GOMETA_
-**Separator**: _ (underscore)
+**Separator**:_ (underscore)
 **Case**: Environment variables are case-insensitive (standard Go convention)
 
 ### Examples
-```
+
+```text
 GOMETA_PROJECT_NAME → Config.Project.Name
 GOMETA_PATHS_MODELS → Config.Paths.Models
 GOMETA_LOGGING_LEVEL → Config.Logging.Level
 GOMETA_MODULES_PARSER_ENABLED → Config.Modules.Parser.Enabled
-```
+```text
 
 ## Validation Design
 
 ### Validation Levels
+
 1. **Structural**: Ensure all required fields are present
 2. **Path**: Ensure paths are valid and accessible
 3. **Semantic**: Ensure configuration makes logical sense
 4. **Custom**: Allow modules to add custom rules
 
 ### Validation Implementation
+
 ```go
 func (c *Config) Validate() error {
     var errs []string
@@ -407,11 +440,12 @@ func (c *Config) Validate() error {
 
     return nil
 }
-```
+```text
 
 ## Testing Strategy
 
 ### Unit Test Coverage
+
 1. **Loader Tests** (LoadConfig, LoadConfigWithDefaults)
    - YAML file loading
    - JSON file loading
@@ -437,6 +471,7 @@ func (c *Config) Validate() error {
    - Environment variables override correctly
 
 ### Test Coverage Target
+
 - Line coverage: >80%
 - Branch coverage: >75%
 - Critical paths: 100%
@@ -444,11 +479,13 @@ func (c *Config) Validate() error {
 ## Thread Safety
 
 ### Configuration Thread Safety
+
 - Configuration objects are immutable after loading
 - Safe to share across goroutines
 - No locks required for read-only access
 
 ### Viper Instance Management
+
 - Create new Viper instance per load operation
 - Don't share global Viper instance
 - Keep configuration loading deterministic
@@ -456,6 +493,7 @@ func (c *Config) Validate() error {
 ## Performance Characteristics
 
 ### Load Time
+
 - Target: <100ms for typical configuration
 - Measured on:
   - File read and parsing
@@ -463,6 +501,7 @@ func (c *Config) Validate() error {
   - Validation
 
 ### Runtime Access
+
 - O(1) field access (Go struct fields)
 - No runtime lookups after loading
 - Memory overhead: ~1-2KB per Config instance
@@ -472,30 +511,35 @@ func (c *Config) Validate() error {
 ### Error Categories
 
 1. **File Not Found**: Return clear error with path
-   ```
+
+```text
    failed to read config: open gometa.yaml: no such file or directory
-   ```
+```text
 
 2. **Malformed File**: Return parse error with context
-   ```
+
+```text
    failed to unmarshal config: line 5: invalid YAML syntax
-   ```
+```text
 
 3. **Validation Error**: Return validation error with details
-   ```
+
+```text
    configuration validation failed:
    - paths.models is required
    - paths.models is invalid: /nonexistent/path
-   ```
+```text
 
 4. **Environment Variable Error**: Return override error
-   ```
+
+```text
    invalid environment variable GOMETA_MODULES_PARSER_ENABLED: expected boolean
-   ```
+```text
 
 ## Example Configurations
 
 ### Development Configuration (gometa.dev.yaml)
+
 ```yaml
 version: "1.0"
 
@@ -525,9 +569,10 @@ logging:
 plugins:
   enabled: true
   autoload: false
-```
+```text
 
 ### Production Configuration (gometa.prod.yaml)
+
 ```yaml
 version: "1.0"
 
@@ -557,21 +602,24 @@ logging:
 plugins:
   enabled: true
   autoload: true
-```
+```text
 
 ## Integration Points
 
 ### With Runtime
+
 - Config passed to Runtime during initialization
 - Runtime provides config to modules via Context
 - Modules read config via ctx.Get("config")
 
 ### With Modules
+
 - Each module can have configuration section
 - ModuleConfig struct provides flexible settings
 - Modules validate their own configuration in Init()
 
 ### With CLI
+
 - Command-line flags can override environment variables
 - Configuration file specified via flag or env var
 - Future integration with Cobra for full CLI support
@@ -579,26 +627,32 @@ plugins:
 ## Risk Mitigation
 
 ### Risk 1: Version Conflicts with Viper
+
 **Mitigation**: Use specific version constraint (v1.18.2+), test compatibility
 
 ### Risk 2: Configuration Drift Between Environments
+
 **Mitigation**: Provide example files, documentation, validation
 
 ### Risk 3: Environment Variable Confusion
+
 **Mitigation**: Clear naming convention, comprehensive documentation
 
 ### Risk 4: Performance Degradation
+
 **Mitigation**: Load configuration once, reuse instance, no runtime lookups
 
 ## Future Enhancements
 
 ### Phase 2: Planned Additions
+
 1. Configuration hot-reload with notifications
 2. Configuration schema validation
 3. Per-module configuration validation hooks
 4. Configuration encryption for sensitive values
 
 ### Phase 3: Potential Additions
+
 1. Configuration templating
 2. Configuration inheritance/composition
 3. Remote configuration support
@@ -607,21 +661,25 @@ plugins:
 ## Dependencies
 
 ### External Dependencies
+
 - spf13/viper (v1.18.2+)
 
 ### Internal Dependencies
+
 - core/context.go (for configuration sharing)
 - None (self-contained module)
 
 ## Deployment Considerations
 
 ### Configuration File Distribution
+
 - Include example files in repository
 - Document configuration in README
 - Provide environment variable reference
 - Support both file and env var approaches
 
 ### Migration Strategy
+
 - Keep DefaultConfig() available
 - Document transition to LoadConfigWithDefaults()
 - Provide side-by-side comparison

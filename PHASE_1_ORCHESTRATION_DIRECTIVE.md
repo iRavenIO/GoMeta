@@ -13,12 +13,14 @@
 GoMeta Phase 1 foundation is **25% complete** (34/150 points) with excellent core infrastructure in place. This document provides the complete orchestration plan to reach **80% completion (120 points)** and unlock Phase 2 development.
 
 **Current Status**:
+
 - 4 of 15 tasks complete: Runtime, Context, Registry, Transactions
 - 0 tasks blocked or in progress
 - All tests passing, zero race conditions
 - 22.7% of target score achieved
 
 **Path Forward**:
+
 - Complete 11 remaining tasks following strict dependency order
 - 4 weeks of focused development (5 days per week)
 - Estimated completion: November 9-12, 2025
@@ -29,23 +31,28 @@ GoMeta Phase 1 foundation is **25% complete** (34/150 points) with excellent cor
 ## CRITICAL SUCCESS FACTORS
 
 ### 1. STRICT DEPENDENCY ORDERING
+
 **DO NOT** start tasks out of order. Each task depends on previous ones:
+
 - Week 1: PO-005, PO-009, PO-014 (can run in parallel, depend on PO-002 ✅)
 - Week 2: PO-006 (critical path - depends on PO-003 ✅), PO-007, PO-010
 - Week 3: PO-008, PO-011
 - Week 4: PO-012, PO-013 (optional), PO-015 (comprehensive test suite)
 
 ### 2. QUALITY GATES AT EVERY STEP
+
 Every task must pass before moving forward:
+
 ```bash
 # MANDATORY before task completion:
 go test ./... -v -race              # All tests pass, zero races
 go test ./... -cover                # >80% coverage minimum
 go fmt ./... && goimports -w .      # Format check
 go vet ./...                         # Static analysis
-```
+```text
 
 ### 3. DOCUMENTATION IS NOT OPTIONAL
+
 - Godoc comments on ALL public APIs
 - Example code for key features
 - README updates in task directories
@@ -53,6 +60,7 @@ go vet ./...                         # Static analysis
 - Marks task as "complete" when written
 
 ### 4. TESTING BEFORE IMPLEMENTATION
+
 - QA writes test cases before dev starts
 - Dev implements to pass tests
 - Tests verify acceptance criteria
@@ -73,6 +81,7 @@ go vet ./...                         # Static analysis
 **Start**: Tomorrow (Oct 30)
 
 **Specification**:
+
 ```go
 // Location: GoMeta-HTTP/core/events.go
 
@@ -93,9 +102,10 @@ func (eb *EventBus) Unsubscribe(subscriptionID string) error
 func (eb *EventBus) Publish(event *Event) error                             // sync publish
 func (eb *EventBus) PublishAsync(event *Event) error                        // async publish
 func (eb *EventBus) GetSubscriberCount(eventType string) int
-```
+```text
 
 **Acceptance Criteria**:
+
 - [ ] EventBus struct with thread-safe operations
 - [ ] Subscribe/Unsubscribe working
 - [ ] Multiple subscribers per event type
@@ -109,6 +119,7 @@ func (eb *EventBus) GetSubscriberCount(eventType string) int
 **Blockers**: None (depends on PO-002 ✅)
 
 **Integration Point**:
+
 - Will be used by PO-011 (Pipeline Stage Management)
 - Can be tested independently with mock subscribers
 
@@ -125,6 +136,7 @@ func (eb *EventBus) GetSubscriberCount(eventType string) int
 **Start**: Tomorrow (Oct 30)
 
 **Specification**:
+
 ```go
 // Location: GoMeta-HTTP/core/config.go (enhance existing)
 
@@ -142,9 +154,10 @@ func (cm *ConfigManager) GetInt(key string) int
 func (cm *ConfigManager) GetBool(key string) bool
 func (cm *ConfigManager) GetStringMap(key string) map[string]interface{}
 func (cm *ConfigManager) Watch(onChangeFunc func()) error            // file watch
-```
+```text
 
 **Acceptance Criteria**:
+
 - [ ] Viper integration complete
 - [ ] Load from YAML/JSON/TOML
 - [ ] Environment variable overrides (`GOMETA_*`)
@@ -160,11 +173,12 @@ func (cm *ConfigManager) Watch(onChangeFunc func()) error            // file wat
 **Blockers**: None (depends on PO-002 ✅)
 
 **Note**: Go 1.24.0 has viper available, add to go.mod if needed:
+
 ```bash
 cd /Users/kousha/Sites/Local/GoMeta/GoMeta-HTTP
 go get github.com/spf13/viper
 go mod tidy
-```
+```text
 
 ---
 
@@ -179,6 +193,7 @@ go mod tidy
 **Start**: Tomorrow (Oct 30)
 
 **Specification**:
+
 ```go
 // Location: GoMeta-HTTP/core/logger.go (enhance existing)
 
@@ -196,9 +211,10 @@ func (l *Logger) Warn(msg string, attrs ...slog.Attr)
 func (l *Logger) Error(msg string, err error, attrs ...slog.Attr)
 func (l *Logger) WithContext(ctx context.Context) *Logger
 func (l *Logger) WithFields(fields map[string]interface{}) *Logger
-```
+```text
 
 **Acceptance Criteria**:
+
 - [ ] slog integration complete
 - [ ] Structured logging with fields
 - [ ] Multiple log levels (DEBUG, INFO, WARN, ERROR)
@@ -220,6 +236,7 @@ func (l *Logger) WithFields(fields map[string]interface{}) *Logger
 ### TESTING COORDINATION
 
 **QA Agent Actions (Week 1)**:
+
 1. Create test plans for PO-005, PO-009, PO-014 before dev starts
 2. Write test cases for all acceptance criteria
 3. Run daily test verification
@@ -227,6 +244,7 @@ func (l *Logger) WithFields(fields map[string]interface{}) *Logger
 5. Report any race conditions found
 
 **Reviewer Agent Actions (Week 1)**:
+
 1. Review code daily as it's written
 2. Verify godoc completeness
 3. Check performance benchmarks
@@ -249,6 +267,7 @@ func (l *Logger) WithFields(fields map[string]interface{}) *Logger
 **This is the most critical remaining task**
 
 **Specification**:
+
 ```go
 // Location: GoMeta-HTTP/core/dependencies.go (NEW FILE)
 
@@ -270,9 +289,10 @@ func (dg *DependencyGraph) AddEdge(from, to string) error      // from depends o
 func (dg *DependencyGraph) Analyze() (*DependencyAnalysis, error)
 func (dg *DependencyGraph) GetExecutionOrder() ([]string, error)
 func (dg *DependencyGraph) DetectCycles() ([][]string, error)
-```
+```text
 
 **Acceptance Criteria**:
+
 - [ ] DAG structure representing all module dependencies
 - [ ] Topological sort for execution order
 - [ ] Cycle detection (returns error if found)
@@ -290,6 +310,7 @@ func (dg *DependencyGraph) DetectCycles() ([][]string, error)
   - Large graphs (1000+ nodes)
 
 **Architecture Notes**:
+
 - Use adjacency list representation for efficiency
 - DFS-based cycle detection
 - Kahn's algorithm for topological sort
@@ -298,6 +319,7 @@ func (dg *DependencyGraph) DetectCycles() ([][]string, error)
 **Blockers**: Depends on PO-003 (Registry) ✅
 
 **Unblocks**:
+
 - PO-007 (Circular Dependency Detection)
 - PO-008 (Module Prioritization)
 
@@ -306,6 +328,7 @@ func (dg *DependencyGraph) DetectCycles() ([][]string, error)
 ### SUPPORTING TASKS (Week 2)
 
 **PO-007: Circular Dependency Detection** (with DAG from PO-006)
+
 - Build on top of DAG cycle detection
 - Provide clear error messages with cycle path
 - Integrate with module registration
@@ -314,6 +337,7 @@ func (dg *DependencyGraph) DetectCycles() ([][]string, error)
 - After PO-006 basic structure ready
 
 **PO-010: Configuration Validation** (with Config from PO-009)
+
 - Schema validation on loaded configuration
 - Type and constraint checking
 - Required field validation
@@ -328,22 +352,26 @@ func (dg *DependencyGraph) DetectCycles() ([][]string, error)
 ### COMPLETION TASKS
 
 **PO-008: Module Prioritization** (2-3 days)
+
 - Uses DAG from PO-006
 - Implements priority-based ordering
 - Optimizes execution sequence
 - Owner: Developer Agent
 
 **PO-011: Pipeline Stage Management** (2-3 days)
+
 - Uses Events from PO-005
 - Manages pipeline stages (Parse, Generate, Build)
 - Progress tracking and pause/resume
 - Owner: Developer Agent
 
 **Optional (Time Permitting)**:
+
 - PO-012: Error Handling System (6 points)
 - PO-013: Error Recovery Strategies (6 points)
 
 **PO-015: Core Test Suite** (3-4 days)
+
 - Final validation of entire Phase 1
 - Integration tests across all modules
 - End-to-end pipeline tests
@@ -353,7 +381,7 @@ func (dg *DependencyGraph) DetectCycles() ([][]string, error)
 
 ## TASK DEPENDENCY TREE
 
-```
+```text
 COMPLETED (✅)
 ├─ PO-001: Runtime (10/10) ✅
 ├─ PO-002: Context (7/10) ✅
@@ -380,7 +408,7 @@ WEEK 3 (Depends on Week 2)
 GATE: Week 3 Complete
 → Phase 1 reaches 80%+ (120+ points)
 → Phase 2 UNLOCKED
-```
+```text
 
 ---
 
@@ -389,6 +417,7 @@ GATE: Week 3 Complete
 ### Before Each Task Starts
 
 **QA Agent**:
+
 1. Review acceptance criteria carefully
 2. Create detailed test case specification
 3. Identify edge cases and error scenarios
@@ -398,6 +427,7 @@ GATE: Week 3 Complete
 ### During Task Implementation
 
 **Daily Checks**:
+
 1. Run `go test ./... -v -race` - all tests must pass
 2. Run `go test ./... -cover` - verify >80% coverage
 3. Run `go vet ./...` - no static analysis issues
@@ -405,6 +435,7 @@ GATE: Week 3 Complete
 5. Manual testing of key features
 
 **Code Review Points**:
+
 1. Are all public functions documented (godoc)?
 2. Are examples provided for key features?
 3. Are tests comprehensive and independent?
@@ -437,31 +468,34 @@ Before marking task as "COMPLETE" (10/10):
 **Who**: Each developer + orchestrator
 **When**: 9 AM daily
 **Format**:
-```
+
+```text
 Completed since yesterday: [task name] - [% complete]
 Currently working on: [task name] - [% complete]
 Blockers: [none / describe]
 ETA for current task: [date]
-```
+```text
 
 ### Weekly Report (Friday 4 PM)
 
 **Who**: Orchestrator generates
 **Format**:
-```
+
+```text
 Week [#] Summary
 Tasks Completed: [list with scores]
 Points Earned: [#]/[target]
 Progress to 80%: [#]%
 Blockers/Issues: [list]
 Next Week: [planned tasks]
-```
+```text
 
 ### Phase 1 Completion Report (When ready)
 
 **Triggers**: When Phase 1 reaches 80% (120 points) or when all tasks complete
 
 **Contents**:
+
 - Executive summary (1 page)
 - All 15 tasks status table
 - Metrics dashboard (coverage, races, build time, LOC)
@@ -477,6 +511,7 @@ Next Week: [planned tasks]
 ### If Project Gets Behind Schedule
 
 **Priority Order** (if time is tight):
+
 1. **MUST COMPLETE**: PO-001, PO-002, PO-003, PO-004 ✅ (all done)
 2. **CRITICAL**: PO-006 (DAG), PO-005 (Events), PO-009 (Config)
 3. **IMPORTANT**: PO-007, PO-010, PO-014
@@ -484,6 +519,7 @@ Next Week: [planned tasks]
 5. **CAN-DEFER**: PO-015 (test suite can be expanded in Phase 2)
 
 **Contingency**: If tracking 2+ weeks behind:
+
 - Defer PO-012, PO-013 to Phase 2
 - Reduce scope of PO-006 (DAG) to simple chains only
 - Phase 1 can "PAUSE" at 90 points and Phase 2 can be started with Phase 1 cleanup as parallel track
@@ -491,6 +527,7 @@ Next Week: [planned tasks]
 ### If Project Gets Ahead
 
 **Accelerate**:
+
 1. Bring forward PO-012, PO-013
 2. Expand PO-015 test suite
 3. Add additional tests to earlier tasks
@@ -501,12 +538,14 @@ Next Week: [planned tasks]
 ## TOOLS & ENVIRONMENT
 
 ### Go Version
-```
+
+```text
 Go 1.24.0 required
 Toolchain: go1.24.9 (from go.mod)
-```
+```text
 
 ### Required Dependencies
+
 ```bash
 # Already have
 go get github.com/kousha/gometa
@@ -519,9 +558,10 @@ go get github.com/spf13/cobra              # Later, not Phase 1
 - log/slog                                 # Logging (PO-014)
 - sync                                     # Already using
 - context                                  # Already using
-```
+```text
 
 ### Testing Tools
+
 ```bash
 # Verify setup
 go test ./... -v                           # Run tests
@@ -531,13 +571,14 @@ go test -bench=. ./core                    # Run benchmarks
 go vet ./...                               # Static analysis
 goimports -w .                             # Format imports
 go fmt ./...                               # Format code
-```
+```text
 
 ---
 
 ## RISK MITIGATION
 
 ### Risk 1: DAG Implementation Overruns (HIGH)
+
 - **Impact**: Week 2 completion jeopardized
 - **Mitigation**:
   - Start with simple implementations (adjacency list only)
@@ -546,6 +587,7 @@ go fmt ./...                               # Format code
   - Estimated high bound: 7 days (not 5)
 
 ### Risk 2: Race Conditions Missed (MEDIUM)
+
 - **Impact**: Phase 1 blocked until resolved
 - **Mitigation**:
   - Every single test run with `-race` flag
@@ -554,6 +596,7 @@ go fmt ./...                               # Format code
   - Test concurrent scenarios in every test
 
 ### Risk 3: Performance Regressions (MEDIUM)
+
 - **Impact**: Pipeline becomes slow
 - **Mitigation**:
   - Benchmark critical paths (publish event, load config, etc.)
@@ -562,6 +605,7 @@ go fmt ./...                               # Format code
   - Document performance assumptions
 
 ### Risk 4: Scope Creep (LOW)
+
 - **Impact**: Phase 1 never completes
 - **Mitigation**:
   - Stick to acceptance criteria strictly
@@ -605,23 +649,27 @@ As Chief Project Orchestrator, I commit to:
 ## NEXT IMMEDIATE ACTIONS
 
 **TODAY** (October 29):
+
 - [ ] Verify this orchestration directive is understood by all agents
 - [ ] Confirm developers assigned to Week 1 tasks
 - [ ] Confirm QA agent understands test requirements
 - [ ] Confirm reviewer agent is available
 
 **TOMORROW** (October 30):
+
 - [ ] PO-005 (Events): Developer starts coding
 - [ ] PO-009 (Config): Developer starts coding
 - [ ] PO-014 (Logging): Developer starts coding
 - [ ] QA: Prepare test cases for Week 1 tasks
 
 **WEEK 1 CHECKPOINT** (November 1):
+
 - [ ] All three Week 1 tasks at 50%+ progress
 - [ ] Tests running and mostly passing
 - [ ] No blockers or critical issues
 
 **WEEK 1 COMPLETION** (November 2):
+
 - [ ] All three Week 1 tasks complete (9-10/10)
 - [ ] 54+ total points (36% toward 80%)
 - [ ] Ready to start Week 2 (DAG and supporting tasks)
@@ -662,6 +710,7 @@ This Phase 1 completion represents the **most critical foundation work** for GoM
 ---
 
 **Document Control**:
+
 - Version: 1.0
 - Created: October 29, 2025
 - Status: ACTIVE - Ready for execution
@@ -674,4 +723,3 @@ This Phase 1 completion represents the **most critical foundation work** for GoM
 ---
 
 **LET'S BUILD GOMETA! 🚀**
-

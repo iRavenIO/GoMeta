@@ -23,12 +23,14 @@ The EventBus will use an asynchronous, goroutine-based delivery model with panic
 **Decision:** NO Unsubscribe() method in v1.0
 
 **Rationale:**
+
 - Modules in GoMeta have a fixed lifecycle - they don't dynamically load/unload during runtime
 - Subscriptions are registered during Init() and persist for the application lifetime
 - Simplifies memory management and avoids handler list modification during iteration
 - Reduces API surface area and complexity
 
 **Trade-offs:**
+
 - (+) Simpler implementation, no need for handler tracking or ID generation
 - (+) No risk of use-after-unsubscribe bugs
 - (+) Thread-safety is easier without dynamic handler removal
@@ -44,12 +46,14 @@ The EventBus will use an asynchronous, goroutine-based delivery model with panic
 **Decision:** Allow empty event names and sources in v1.0, log warnings
 
 **Rationale:**
+
 - Defensive programming - don't crash on bad input
 - Easier debugging when events flow despite minor issues
 - Validation can be added later without breaking changes
 - Logging provides visibility into potential problems
 
 **Implementation:**
+
 ```go
 func (eb *EventBus) Publish(eventName string, source string, data interface{}) {
     if eventName == "" {
@@ -60,9 +64,10 @@ func (eb *EventBus) Publish(eventName string, source string, data interface{}) {
     }
     // Continue with publish...
 }
-```
+```text
 
 **Trade-offs:**
+
 - (+) System remains operational with bad input
 - (+) Gradual migration path to strict validation
 - (-) May hide bugs in module code
@@ -75,12 +80,14 @@ func (eb *EventBus) Publish(eventName string, source string, data interface{}) {
 **Decision:** Configurable timeout with 5-second default, configured via Context
 
 **Rationale:**
+
 - Different environments need different timeouts (CI vs production)
 - Some handlers legitimately need more time (e.g., network calls)
 - Configuration through Context maintains consistency with other settings
 - Default of 5 seconds is reasonable for most cases
 
 **Implementation:**
+
 ```go
 // In Context.Config
 type Config struct {
@@ -94,9 +101,10 @@ func (eb *EventBus) safeInvoke(handler EventHandler, event Event, timeout time.D
     case <-time.After(timeout):
         eb.logger.Printf("Event handler timeout for %s after %v", event.Name, timeout)
 }
-```
+```text
 
 **Trade-offs:**
+
 - (+) Flexibility for different deployment scenarios
 - (+) Can be tuned without code changes
 - (-) Additional configuration surface area
@@ -109,12 +117,14 @@ func (eb *EventBus) safeInvoke(handler EventHandler, event Event, timeout time.D
 **Decision:** Publish returns void, no error on zero subscribers
 
 **Rationale:**
+
 - Event publishing is fire-and-forget by design
 - Zero subscribers is a valid state (especially during startup)
 - Returning errors would force callers to handle non-actionable conditions
 - Logging provides sufficient visibility for debugging
 
 **Implementation:**
+
 ```go
 func (eb *EventBus) Publish(eventName string, source string, data interface{}) {
     // No return value
@@ -125,9 +135,10 @@ func (eb *EventBus) Publish(eventName string, source string, data interface{}) {
     }
     // Dispatch to handlers...
 }
-```
+```text
 
 **Trade-offs:**
+
 - (+) Clean API without error handling burden
 - (+) Publishers don't need to know about subscribers
 - (-) No feedback if events are being consumed
@@ -140,12 +151,14 @@ func (eb *EventBus) Publish(eventName string, source string, data interface{}) {
 **Decision:** Provide optional generic wrappers in addition to interface{} API
 
 **Rationale:**
+
 - Core API remains simple with interface{} for Go 1.17 compatibility
 - Generic helpers provide type safety for Go 1.18+ users
 - Both APIs can coexist without conflict
 - Gradual adoption path for type safety
 
 **Implementation:**
+
 ```go
 // Core API (Go 1.17+)
 func (eb *EventBus) Publish(eventName string, source string, data interface{})
@@ -164,9 +177,10 @@ func SubscribeTyped[T any](eb *EventBus, eventName string, handler func(Event, T
         }
     })
 }
-```
+```text
 
 **Trade-offs:**
+
 - (+) Type safety for modern Go versions
 - (+) Backward compatibility maintained
 - (+) Clear migration path
@@ -180,12 +194,14 @@ func SubscribeTyped[T any](eb *EventBus, eventName string, handler func(Event, T
 **Decision:** Basic metrics via atomic counters, detailed metrics deferred
 
 **Rationale:**
+
 - Essential metrics (publish count, handler count) have minimal overhead
 - Atomic operations avoid lock contention
 - Detailed metrics (latency histograms) deferred to observability module
 - Metrics exposed via GetMetrics() method for monitoring
 
 **Implementation:**
+
 ```go
 type EventBus struct {
     // ... existing fields
@@ -205,9 +221,10 @@ func (eb *EventBus) GetMetrics() EventMetrics {
         Timeouts:  atomic.LoadUint64(&eb.metrics.timeouts),
     }
 }
-```
+```text
 
 **Trade-offs:**
+
 - (+) Near-zero performance impact
 - (+) Essential visibility for production
 - (+) Foundation for future observability
@@ -221,12 +238,14 @@ func (eb *EventBus) GetMetrics() EventMetrics {
 **Decision:** Define constants for core lifecycle events, string literals for custom events
 
 **Rationale:**
+
 - Core events are part of the API contract and benefit from constants
 - Module-specific events should use descriptive strings
 - Constants prevent typos in critical event names
 - IDE support for autocomplete and refactoring
 
 **Implementation:**
+
 ```go
 // core/events.go
 package core
@@ -245,9 +264,10 @@ const (
 
 // Usage
 ctx.EventBus.Publish(core.EventAfterParse, "parser", models)
-```
+```text
 
 **Trade-offs:**
+
 - (+) Type safety for core events
 - (+) Refactoring support
 - (+) Clear API contract
@@ -261,12 +281,14 @@ ctx.EventBus.Publish(core.EventAfterParse, "parser", models)
 **Decision:** Allow recursive subscription with copy-on-write handler list
 
 **Rationale:**
+
 - Handlers may legitimately need to register additional handlers
 - Copy-on-write prevents modification during iteration
 - No risk of infinite loops (new handlers don't receive current event)
 - Clean semantics: handlers see consistent handler list
 
 **Implementation:**
+
 ```go
 func (eb *EventBus) Publish(eventName string, source string, data interface{}) {
     // Get snapshot of handlers under read lock
@@ -281,9 +303,10 @@ func (eb *EventBus) Publish(eventName string, source string, data interface{}) {
         go eb.safeInvoke(handler, event, eb.timeout)
     }
 }
-```
+```text
 
 **Trade-offs:**
+
 - (+) Natural API behavior
 - (+) No deadlock risk
 - (+) Predictable handler execution
@@ -297,12 +320,14 @@ func (eb *EventBus) Publish(eventName string, source string, data interface{}) {
 **Decision:** Three-tier timeout configuration hierarchy
 
 **Rationale:**
+
 - Global default (5 seconds) for most handlers
 - Per-event-type override for known slow operations
 - Environment variable override for deployment flexibility
 - Follows principle of least surprise
 
 **Implementation:**
+
 ```go
 type EventBusConfig struct {
     DefaultTimeout time.Duration                    // Global default: 5s
@@ -325,9 +350,10 @@ func (eb *EventBus) getTimeout(eventName string) time.Duration {
     // Use default
     return eb.config.DefaultTimeout
 }
-```
+```text
 
 **Trade-offs:**
+
 - (+) Maximum flexibility
 - (+) Production tuning without code changes
 - (+) Backward compatible defaults
@@ -341,12 +367,14 @@ func (eb *EventBus) getTimeout(eventName string) time.Duration {
 **Decision:** NO synchronous publish in v1.0, revisit if needed
 
 **Rationale:**
+
 - Async-only keeps API simple and consistent
 - Synchronous behavior can be achieved with channels if needed
 - Most use cases don't require synchronous delivery
 - Can be added later as PublishSync() without breaking changes
 
 **Alternative Pattern for Synchronous Behavior:**
+
 ```go
 // User code can implement sync behavior when needed
 done := make(chan bool)
@@ -356,9 +384,10 @@ ctx.EventBus.Subscribe("test.event", func(event Event) {
 })
 ctx.EventBus.Publish("test.event", "source", data)
 <-done // Wait for handler
-```
+```text
 
 **Trade-offs:**
+
 - (+) Simpler API surface
 - (+) Consistent async mental model
 - (+) No confusion about which method to use
@@ -425,11 +454,12 @@ type EventBus struct {
         timeouts  uint64
     }
 }
-```
+```text
 
 ### Internal State Management
 
 The EventBus maintains:
+
 1. **Handler Registry**: Map of event names to handler slices (preserves order)
 2. **Read-Write Mutex**: Optimized for read-heavy workload (many publishes, few subscribes)
 3. **Metrics Counters**: Atomic uint64 values for lock-free metric updates
@@ -469,7 +499,7 @@ func NewEventBus(logger *log.Logger, config *EventBusConfig) *EventBus {
         config:   config,
     }
 }
-```
+```text
 
 ### Subscribe Method
 
@@ -496,7 +526,7 @@ func (eb *EventBus) Subscribe(eventName string, handler EventHandler) {
             eventName, len(eb.handlers[eventName]))
     }
 }
-```
+```text
 
 ### Publish Method
 
@@ -557,7 +587,7 @@ func (eb *EventBus) Publish(eventName string, source string, data interface{}) {
         eb.logger.Printf("DEBUG: Event '%s' dispatched to %d handlers", eventName, len(handlersCopy))
     }
 }
-```
+```text
 
 ### SafeInvoke Method
 
@@ -596,7 +626,7 @@ func (eb *EventBus) safeInvoke(handler EventHandler, event Event, timeout time.D
         // Note: Handler goroutine continues running (no way to safely kill it)
     }
 }
-```
+```text
 
 ### Helper Methods
 
@@ -640,7 +670,7 @@ func (eb *EventBus) Clear() {
     atomic.StoreUint64(&eb.metrics.panics, 0)
     atomic.StoreUint64(&eb.metrics.timeouts, 0)
 }
-```
+```text
 
 ---
 
@@ -674,7 +704,7 @@ func NewContext(config *Config, logger *log.Logger) *Context {
         EventBus: NewEventBus(logger, eventConfig), // NEW
     }
 }
-```
+```text
 
 ### Access Patterns for Modules
 
@@ -713,7 +743,7 @@ func (m *GeneratorModule) Init(ctx *core.Context) error {
 
     return nil
 }
-```
+```text
 
 ---
 
@@ -754,7 +784,7 @@ func BenchmarkEventBusPublish(b *testing.B) {
 // Expected results:
 // BenchmarkEventBusPublish-8    1,500,000    750 ns/op    (Target: <1000 ns/op)
 // BenchmarkEventBusSubscribe-8  20,000,000   85 ns/op     (Target: <100 ns/op)
-```
+```text
 
 ---
 
@@ -781,7 +811,7 @@ defer func() {
         // Could send to monitoring system here
     }
 }()
-```
+```text
 
 ### Timeout Detection
 
@@ -807,7 +837,7 @@ func (eb *EventBus) safeInvokeWithContext(handler EventHandler, event Event, tim
             event.Name, ctx.Err())
     }
 }
-```
+```text
 
 ### Invalid Event Handling
 
@@ -840,7 +870,7 @@ func validateEvent(eventName, source string) []EventValidationError {
 
     return errors
 }
-```
+```text
 
 ---
 
@@ -926,7 +956,7 @@ func TestEventBusPanicRecovery(t *testing.T) {
         t.Error("Panic not logged")
     }
 }
-```
+```text
 
 ### Integration Test Strategy
 
@@ -954,7 +984,7 @@ func TestEventBusModuleIntegration(t *testing.T) {
         t.Error("Module B did not receive event from Module A")
     }
 }
-```
+```text
 
 ### Benchmark Design
 
@@ -1005,7 +1035,7 @@ func BenchmarkEventBusConcurrentPublish(b *testing.B) {
         }
     })
 }
-```
+```text
 
 ---
 
@@ -1060,6 +1090,7 @@ func BenchmarkEventBusConcurrentPublish(b *testing.B) {
 ## Success Criteria
 
 ### Quantitative Metrics
+
 - ✅ Subscribe latency: <100 ns/op
 - ✅ Publish latency: <1 μs/op
 - ✅ Concurrent throughput: >10,000 ops/sec
@@ -1069,6 +1100,7 @@ func BenchmarkEventBusConcurrentPublish(b *testing.B) {
 - ✅ All tests pass consistently (no flakes)
 
 ### Qualitative Metrics
+
 - ✅ Clean, idiomatic Go code
 - ✅ Comprehensive documentation
 - ✅ Clear error messages

@@ -27,24 +27,28 @@ The Runtime module test suite is technically feasible and ready for implementati
 ## 1. Architecture Decisions
 
 ### Decision 1: Mock Module Design Pattern
+
 **Decision:** Use base mockModule with specialized variants
 **Rationale:** The Registry test suite already provides excellent mock patterns that work well
 **Alternatives Considered:** Factory pattern, interface-based mocks
 **Trade-offs:** Simplicity over flexibility - specialized mocks are easy to understand
 
 ### Decision 2: Test File Organization
+
 **Decision:** Single `runtime_test.go` file following Registry pattern
 **Rationale:** Consistency with existing 912-line registry_test.go, easier navigation
 **Alternatives Considered:** Split files by lifecycle phase
 **Trade-offs:** Large file size vs. file proliferation
 
 ### Decision 3: Logger Testing Strategy
+
 **Decision:** Use `bytes.Buffer` with `log.New()` for output capture
 **Rationale:** Realistic testing of actual logger behavior, not mocked
 **Alternatives Considered:** Mock logger interface
 **Trade-offs:** Slightly more setup code but more accurate tests
 
 ### Decision 4: Lifecycle Order Verification
+
 **Decision:** Global atomic sequence counter with call trace recording
 **Rationale:** Precise order verification with concurrent-safe implementation
 **Alternatives Considered:** Timestamp-based ordering
@@ -57,9 +61,11 @@ The Runtime module test suite is technically feasible and ready for implementati
 ### 2.1 Test Structure and Organization
 
 #### Q1: Mock Module Design
+
 **Answer:** APPROVED with modifications
 
 Create this hierarchy of mock modules:
+
 - `mockModule` - Base implementation with call tracking
 - `mockModuleWithOrder` - Adds global sequence tracking
 - `mockModuleWithErrors` - Configurable error injection
@@ -67,6 +73,7 @@ Create this hierarchy of mock modules:
 - Specialized mocks: `mockParser`, `mockGenerator`, `mockBuilder`
 
 **Implementation Pattern:**
+
 ```go
 // Global sequence counter for order verification
 var globalSequence int32
@@ -96,12 +103,14 @@ func (m *mockModuleWithOrder) Init(ctx *Context) error {
     recordTrace(m.name, "Init", m.initSeq)
     return m.mockModule.Init(ctx)
 }
-```
+```text
 
 #### Q2: Test Helper Functions
+
 **Answer:** APPROVED - Create these helpers
 
 Essential helper functions:
+
 ```go
 // Core helpers
 func createRuntimeWithModules(count int) (*Runtime, []*mockModule)
@@ -117,9 +126,10 @@ func verifyLogContains(t *testing.T, output string, expected []string)
 // Context helpers
 func createTestContext() *Context
 func verifyContextData(t *testing.T, ctx *Context, key string, expected interface{})
-```
+```text
 
 #### Q3: Logger Testing Strategy
+
 **Answer:** APPROVED - Use bytes.Buffer approach
 
 ```go
@@ -147,12 +157,14 @@ func TestRuntimeInitLogging(t *testing.T) {
         t.Error("Missing initialization log message")
     }
 }
-```
+```text
 
 #### Q4: Test File Organization
+
 **Answer:** APPROVED - Single file with clear sections
 
 Structure for `runtime_test.go`:
+
 ```go
 package core
 
@@ -186,14 +198,16 @@ func TestNewRuntimeWithCustomConfig(t *testing.T) {...}
 // ============================================================================
 
 // ... continue pattern for all sections
-```
+```text
 
 ### 2.2 Module Lifecycle Simulation
 
 #### Q5: Call Order Tracking
+
 **Answer:** APPROVED with atomic counters
 
 Use atomic counters with a shared trace slice:
+
 ```go
 func TestRuntimeLifecycleOrder(t *testing.T) {
     resetGlobalState() // Clear traces
@@ -215,12 +229,14 @@ func TestRuntimeLifecycleOrder(t *testing.T) {
     reversed := []string{"builder", "generator", "parser"}
     verifyShutdownOrder(t, callTraces, reversed)
 }
-```
+```text
 
 #### Q6: Context State Between Lifecycle Phases
+
 **Answer:** APPROVED - Test realistic data flow
 
 Include at least 3 tests:
+
 1. Data persistence across lifecycle
 2. Parser writes, Generator reads pattern
 3. Concurrent Context access during Process
@@ -257,12 +273,14 @@ func TestRuntimeContextCommunication(t *testing.T) {
         t.Error("Generator failed to read parser's data from context")
     }
 }
-```
+```text
 
 #### Q7: Error Injection Points
+
 **Answer:** APPROVED - Comprehensive error testing
 
 Test errors at every lifecycle phase with partial cleanup:
+
 ```go
 func TestRuntimeInitErrorStopsSequence(t *testing.T) {
     runtime := NewRuntime(DefaultConfig())
@@ -299,11 +317,12 @@ func TestRuntimeInitErrorStopsSequence(t *testing.T) {
         t.Error("Module3 should not have been initialized")
     }
 }
-```
+```text
 
 ### 2.3 Concurrency Testing
 
 #### Q8: Concurrency Test Scope
+
 **Answer:** APPROVED with focus on Context thread-safety
 
 Focus on Context access during module execution. Document that Init/Run/Shutdown are not concurrent-safe:
@@ -343,12 +362,14 @@ func TestRuntimeContextConcurrency(t *testing.T) {
 // NOTE: Runtime lifecycle methods (Init, Run, Shutdown) are NOT designed
 // for concurrent execution. They should be called sequentially by a single
 // goroutine. The Context, however, IS thread-safe for concurrent access.
-```
+```text
 
 #### Q9: Race Detection Strategy
+
 **Answer:** APPROVED - Run all tests with -race in CI
 
 Strategy:
+
 1. All tests must pass with `go test -race`
 2. Create specific race condition test
 3. Follow Registry pattern with GOMAXPROCS variations
@@ -378,12 +399,14 @@ func TestRuntimeRaceConditions(t *testing.T) {
         t.Error("Not all modules registered")
     }
 }
-```
+```text
 
 #### Q10: GOMAXPROCS Testing
+
 **Answer:** APPROVED - Follow Registry pattern
 
 Test with GOMAXPROCS 1, 2, 4, 8:
+
 ```go
 func TestRuntimeWithDifferentGOMAXPROCS(t *testing.T) {
     procValues := []int{1, 2, 4, 8}
@@ -398,14 +421,16 @@ func TestRuntimeWithDifferentGOMAXPROCS(t *testing.T) {
         })
     }
 }
-```
+```text
 
 ### 2.4 Error Handling Patterns
 
 #### Q11: Error Wrapping Verification
+
 **Answer:** APPROVED - Verify with errors.Unwrap()
 
 Test error wrapping in at least 3 tests:
+
 ```go
 func TestRuntimeErrorWrapping(t *testing.T) {
     runtime := NewRuntime(DefaultConfig())
@@ -433,9 +458,10 @@ func TestRuntimeErrorWrapping(t *testing.T) {
         t.Error("errors.Is should work with wrapped error")
     }
 }
-```
+```text
 
 #### Q12: Partial Failure Handling
+
 **Answer:** DECIDED - No automatic cleanup
 
 If Init fails on module 2 of 3, Shutdown is NOT automatically called. This is the caller's responsibility:
@@ -471,11 +497,12 @@ func TestRuntimePartialInitFailure(t *testing.T) {
         t.Error("Module1 should be shut down after explicit Shutdown()")
     }
 }
-```
+```text
 
 ### 2.5 Performance Benchmarking
 
 #### Q13: Benchmark Functions Required
+
 **Answer:** APPROVED - Create all 5 benchmarks
 
 ```go
@@ -530,12 +557,14 @@ func BenchmarkRuntimeFullLifecycle(b *testing.B) {
         runtime.Shutdown()
     }
 }
-```
+```text
 
 #### Q14: Performance Baselines
+
 **Answer:** APPROVED - Set performance targets
 
 Performance SLOs:
+
 - Register: < 500ns per module (matching Registry)
 - Init (100 modules): < 5ms total
 - Run (100 modules): < 5ms total
@@ -547,9 +576,11 @@ These are reasonable given Runtime is a thin orchestration layer.
 ### 2.6 Integration with Registry
 
 #### Q15: Registry Interaction Testing
+
 **Answer:** APPROVED - Use real Registry
 
 Test with real Registry instance to verify delegation:
+
 ```go
 func TestRuntimeRegistryDelegation(t *testing.T) {
     runtime := NewRuntime(DefaultConfig())
@@ -576,9 +607,10 @@ func TestRuntimeRegistryDelegation(t *testing.T) {
         t.Error("Registry delegation not working correctly")
     }
 }
-```
+```text
 
 #### Q16: Registry Error Propagation
+
 **Answer:** APPROVED - Verify error propagation
 
 ```go
@@ -604,14 +636,16 @@ func TestRuntimeRegisterErrorPropagation(t *testing.T) {
         t.Errorf("Wrong error message: %v", err)
     }
 }
-```
+```text
 
 ### 2.7 Documentation and Examples
 
 #### Q17: Test Documentation
+
 **Answer:** APPROVED - Match Registry style
 
 Use this documentation pattern:
+
 ```go
 // DEV-2025-10-29-002: Runtime Test Suite Implementation
 
@@ -626,9 +660,10 @@ Use this documentation pattern:
 func TestNewRuntimeWithNilConfig(t *testing.T) {
     // Test implementation
 }
-```
+```text
 
 #### Q18: Example Tests
+
 **Answer:** APPROVED - Create comprehensive example
 
 ```go
@@ -663,14 +698,16 @@ func ExampleRuntime() {
     // Output:
     // Modules initialized and processed successfully
 }
-```
+```text
 
 ### 2.8 Edge Cases and Boundaries
 
 #### Q19: Nil and Empty Handling
+
 **Answer:** DECIDED - Test defensive scenarios
 
 Test these edge cases:
+
 ```go
 func TestRuntimeNilConfig(t *testing.T) {
     // Runtime should handle nil config
@@ -700,9 +737,10 @@ func TestRuntimeNilErrors(t *testing.T) {
         t.Error("Typed nil should be treated as no error")
     }
 }
-```
+```text
 
 #### Q20: Module Panics
+
 **Answer:** DECIDED - No panic recovery
 
 Runtime does NOT recover from module panics. Modules must be well-behaved:
@@ -723,13 +761,14 @@ func TestRuntimeModulePanicBehavior(t *testing.T) {
     // cmd := exec.Command(os.Args[0], "-test.run=TestPanicModule")
     // ... but this is overkill for now
 }
-```
+```text
 
 ---
 
 ## 3. Mock Module Implementation Pattern
 
 ### Base Mock Module
+
 ```go
 // mockModule implements the Module interface for testing
 type mockModule struct {
@@ -769,9 +808,10 @@ func (m *mockModule) Shutdown(ctx *Context) error {
     m.shutCount++
     return m.shutErr
 }
-```
+```text
 
 ### Order-Tracking Mock
+
 ```go
 var globalSequence int32
 var (
@@ -815,9 +855,10 @@ func recordTrace(module, method string, seq int32) {
         Time:     time.Now(),
     })
 }
-```
+```text
 
 ### Context-Testing Mock
+
 ```go
 type mockModuleWithContext struct {
     *mockModule
@@ -844,13 +885,14 @@ func (m *mockModuleWithContext) Process(ctx *Context) error {
 
     return m.mockModule.Process(ctx)
 }
-```
+```text
 
 ---
 
 ## 4. Test Helper Function Specifications
 
 ### Core Helpers
+
 ```go
 // createRuntimeWithModules creates a runtime with N mock modules for testing
 func createRuntimeWithModules(count int) (*Runtime, []*mockModule) {
@@ -874,9 +916,10 @@ func resetGlobalState() {
     callTraces = nil
     traceMutex.Unlock()
 }
-```
+```text
 
 ### Order Verification Helpers
+
 ```go
 // verifyInitOrder checks that modules were initialized in the expected order
 func verifyInitOrder(t *testing.T, traces []CallTrace, expectedOrder []string) {
@@ -923,9 +966,10 @@ func filterTracesByMethod(traces []CallTrace, method string) []CallTrace {
     }
     return filtered
 }
-```
+```text
 
 ### Logger Helpers
+
 ```go
 // createTestLogger creates a logger that captures output for testing
 func createTestLogger() (*log.Logger, *bytes.Buffer) {
@@ -955,7 +999,7 @@ func verifyLogContains(t *testing.T, output string, expected []string) {
         }
     }
 }
-```
+```text
 
 ---
 
@@ -1076,13 +1120,14 @@ var (
 // [Example tests here - 50 lines]
 
 // Total estimated: 1100-1200 lines (matching Registry scale)
-```
+```text
 
 ---
 
 ## 6. Implementation Readiness Checklist
 
 ### Prerequisites ✅
+
 - [x] Runtime implementation exists (79 lines)
 - [x] Registry tests provide patterns (912 lines)
 - [x] Dependencies understood (Context, Module, Config)
@@ -1091,6 +1136,7 @@ var (
 - [x] Helper functions specified
 
 ### Implementation Guidelines
+
 1. **Start with test infrastructure** - Mocks and helpers first
 2. **Follow Registry patterns** - Proven quality approach
 3. **Test incrementally** - Run tests after each section
@@ -1099,6 +1145,7 @@ var (
 6. **Document thoroughly** - Clear comments and examples
 
 ### Quality Targets
+
 - Line Coverage: ≥85% (aim for 100%)
 - Test Functions: 28+ implemented
 - Benchmarks: 5-7 functions
@@ -1107,6 +1154,7 @@ var (
 - Code Review Score: ≥9.0/10.0
 
 ### Risk Mitigations
+
 1. **Logger Testing**: bytes.Buffer approach proven to work
 2. **Order Verification**: Atomic counters ensure correctness
 3. **Error Wrapping**: Use errors.Is() for verification
@@ -1133,24 +1181,28 @@ The implementation is straightforward given the clean Runtime design and excelle
 ## 8. Subtasks for Implementation
 
 ### Subtask 1: Test Infrastructure Setup
+
 **ID:** DEV-2025-10-29-002-A
 **Title:** Create test infrastructure and mock modules
 **Assigned to:** GO_BACKEND
 **Estimated Effort:** 3 hours
 **Files to Create:** `/Users/kousha/Sites/Local/GoMeta/GoMeta-HTTP/core/runtime_test.go`
 **Technical Requirements:**
+
 - Implement base mockModule and variants
 - Create helper functions (10-12 helpers)
 - Setup global state management
 - Create logger capture utilities
 
 ### Subtask 2: Core Lifecycle Tests
+
 **ID:** DEV-2025-10-29-002-B
 **Title:** Implement constructor, registration, and lifecycle tests
 **Assigned to:** GO_BACKEND
 **Dependencies:** [DEV-2025-10-29-002-A]
 **Estimated Effort:** 6 hours
 **Technical Requirements:**
+
 - 3 constructor tests (nil, default, custom config)
 - 3 registration tests (success, duplicate, order)
 - 5 init tests (success, error, empty, order, context)
@@ -1158,12 +1210,14 @@ The implementation is straightforward given the clean Runtime design and excelle
 - 4 shutdown tests (success, reverse order, error, empty)
 
 ### Subtask 3: Advanced Tests
+
 **ID:** DEV-2025-10-29-002-C
 **Title:** Implement concurrency, integration, and edge case tests
 **Assigned to:** GO_BACKEND
 **Dependencies:** [DEV-2025-10-29-002-B]
 **Estimated Effort:** 4 hours
 **Technical Requirements:**
+
 - 1 context consistency test
 - 3 lifecycle integration tests
 - 2 concurrency tests with race detection
@@ -1171,24 +1225,28 @@ The implementation is straightforward given the clean Runtime design and excelle
 - Error wrapping verification
 
 ### Subtask 4: Benchmarks and Documentation
+
 **ID:** DEV-2025-10-29-002-D
 **Title:** Create benchmarks and example tests
 **Assigned to:** GO_BACKEND
 **Dependencies:** [DEV-2025-10-29-002-C]
 **Estimated Effort:** 2 hours
 **Technical Requirements:**
+
 - 5 benchmark functions
 - 1 comprehensive example test
 - Section headers and documentation
 - Performance baseline establishment
 
 ### Subtask 5: Quality Assurance
+
 **ID:** DEV-2025-10-29-002-E
 **Title:** Verify coverage, race conditions, and performance
 **Assigned to:** GO_BACKEND
 **Dependencies:** [DEV-2025-10-29-002-D]
 **Estimated Effort:** 1 hour
 **Technical Requirements:**
+
 - Achieve ≥85% code coverage
 - Zero race conditions with -race flag
 - Test execution < 2 seconds
@@ -1199,14 +1257,17 @@ The implementation is straightforward given the clean Runtime design and excelle
 ## 9. Risks and Mitigations
 
 ### Risk 1: Logger Output Format Changes
+
 **Impact:** MEDIUM
 **Mitigation:** Use Contains() checks rather than exact string matching
 
 ### Risk 2: Test Execution Speed
+
 **Impact:** LOW
 **Mitigation:** Lightweight mocks, no sleeps, parallel test execution where safe
 
 ### Risk 3: Concurrency Test Flakiness
+
 **Impact:** MEDIUM
 **Mitigation:** Use proper synchronization, avoid time-based assertions
 
@@ -1215,6 +1276,7 @@ The implementation is straightforward given the clean Runtime design and excelle
 ## 10. Estimated Total Effort
 
 **Total Development Time:** 16 hours (2 days)
+
 - Infrastructure: 3 hours
 - Core Tests: 6 hours
 - Advanced Tests: 4 hours

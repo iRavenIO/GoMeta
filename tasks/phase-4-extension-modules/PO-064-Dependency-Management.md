@@ -9,19 +9,23 @@
 ---
 
 ## Overview
+
 Implementation of Dependency Management for GoMeta extension modules system.
 
 ## Goals
+
 - Complete implementation of Dependency Management
 - Integration with core pipeline
 - Comprehensive testing
 
 ## Requirements
+
 - Implement core functionality
 - Integrate with existing modules
 - Write unit and integration tests
 
 ## Acceptance Criteria
+
 - [ ] Implementation complete
 - [ ] Tests with 80%+ coverage
 - [ ] Documentation complete

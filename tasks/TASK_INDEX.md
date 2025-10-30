@@ -243,6 +243,7 @@
 ## Scoring System
 
 **Task Scoring**: 0-10 points per task
+
 - 10: Perfect - Exceeds requirements
 - 9: Excellent - Meets all requirements
 - 8: Good - Meets requirements
@@ -253,6 +254,7 @@
 **Phase Completion**: Score >= 80% (of total possible points)
 
 **Project Completion**:
+
 - All P0 phases >= 80%
 - Overall score >= 80% (608/760 points)
 
@@ -263,6 +265,7 @@
 **Overall Project**: 3.3% complete (25/760 points)
 
 **Current Focus**: Phase 1 - Core Foundation
+
 - **Next Tasks**: PO-004, PO-006, PO-009
 - **Goal**: Reach 80% (120/150 points)
 - **Blocks**: Phase 2 start
@@ -272,34 +275,38 @@
 ## Usage
 
 ### View a Specific Task
+
 ```bash
 # View task details
 cat tasks/phase-1-core-foundation/PO-004-enhanced-context-transactions.md
-```
+```text
 
 ### List Tasks by Phase
+
 ```bash
 # List Phase 1 tasks
 ls tasks/phase-1-core-foundation/PO-*.md
 
 # Count tasks
 ls tasks/phase-1-core-foundation/PO-*.md | wc -l
-```
+```text
 
 ### Search Tasks
+
 ```bash
 # Find tasks by keyword
 grep -r "parser" tasks/*/PO-*.md
 
 # Find high priority tasks
 grep -r "Priority: P0" tasks/*/PO-*.md
-```
+```text
 
 ---
 
 ## Task File Format
 
 Each task file contains:
+
 - **Status**: Current state (Complete, In Progress, Not Started)
 - **Priority**: P0/P1/P2
 - **Phase**: Which development phase

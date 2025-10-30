@@ -12,6 +12,7 @@ Implement an event-driven pub/sub system to enable loose coupling between module
 ## Goals
 
 Enable modules and plugins to:
+
 1. **Publish events** when significant actions occur
 2. **Subscribe to events** to react to system state changes
 3. **Decouple modules** - modules don't need direct dependencies
@@ -46,6 +47,7 @@ Enable modules and plugins to:
    - `module.complete` - When module completes successfully
 
 4. **Event Payload**
+
    ```go
    type Event struct {
        Name      string
@@ -53,7 +55,8 @@ Enable modules and plugins to:
        Source    string // module name
        Data      interface{}
    }
-   ```
+
+```text
 
 ### Non-Functional Requirements
 
@@ -137,7 +140,7 @@ func (eb *EventBus) safeInvoke(handler EventHandler, event Event) {
         eb.logger.Printf("Event handler timeout for %s", event.Name)
     }
 }
-```
+```text
 
 ### Integration with Context
 
@@ -160,7 +163,7 @@ func NewContext(logger *log.Logger, config *Config) *Context {
         EventBus: NewEventBus(logger),  // NEW
     }
 }
-```
+```text
 
 ### Module Integration
 
@@ -190,13 +193,14 @@ func (m *AnotherModule) Init(ctx *core.Context) error {
     })
     return nil
 }
-```
+```text
 
 ---
 
 ## Implementation Steps
 
 ### Step 1: Create EventBus (Day 1)
+
 1. Create `core/eventbus.go`
 2. Implement Event struct
 3. Implement EventBus struct
@@ -204,16 +208,19 @@ func (m *AnotherModule) Init(ctx *core.Context) error {
 5. Add comprehensive logging
 
 ### Step 2: Integrate with Context (Day 1)
+
 1. Update `core/context.go` to include EventBus
 2. Initialize EventBus in NewContext
 3. Update Context tests
 
 ### Step 3: Update Modules (Day 2)
+
 1. Update parser to publish events
 2. Update runtime to publish lifecycle events
 3. Add event publishing to module wrappers
 
 ### Step 4: Testing (Day 3)
+
 1. Write unit tests for EventBus
 2. Write integration tests with modules
 3. Test concurrent subscriptions
@@ -253,7 +260,7 @@ func TestEventBusPanicRecovery(t *testing.T) {
 func TestEventBusTimeout(t *testing.T) {
     // Test slow handler timeout
 }
-```
+```text
 
 ### Integration Tests
 
@@ -264,7 +271,7 @@ func TestEventBusWithModules(t *testing.T) {
     // Register modules that publish/subscribe
     // Verify event flow
 }
-```
+```text
 
 ---
 
@@ -287,9 +294,11 @@ func TestEventBusWithModules(t *testing.T) {
 ## Dependencies
 
 ### Depends On
+
 - PO-002: Basic Context Implementation ✅
 
 ### Blocks
+
 - PO-034: Plugin System (needs event hooks)
 - Plugin integration in all modules
 
@@ -313,7 +322,7 @@ ctx.EventBus.Publish("after.parse", "parser", ParseResult{
     ModelsFound: 5,
     ErrorsFound: 0,
 })
-```
+```text
 
 ### Subscribing to Events
 
@@ -323,7 +332,7 @@ ctx.EventBus.Subscribe("after.parse", func(event core.Event) {
     result := event.Data.(ParseResult)
     log.Printf("Parser found %d models", result.ModelsFound)
 })
-```
+```text
 
 ### Lifecycle Events
 
@@ -332,7 +341,7 @@ ctx.EventBus.Subscribe("after.parse", func(event core.Event) {
 runtime.Publish("module.start", moduleName, nil)
 runtime.Publish("module.complete", moduleName, duration)
 runtime.Publish("module.error", moduleName, err)
-```
+```text
 
 ---
 

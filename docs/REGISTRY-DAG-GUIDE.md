@@ -66,7 +66,7 @@ func (m *MyModule) Shutdown(ctx *core.Context) error {
     // cleanup
     return nil
 }
-```
+```text
 
 ### 2. Register Modules
 
@@ -76,7 +76,7 @@ registry := core.NewRegistry()
 // Register in any order - Registry handles correct ordering
 registry.Register(&MyModule{})
 registry.Register(&OtherModule{})
-```
+```text
 
 ### 3. Execute in Dependency Order
 
@@ -91,7 +91,7 @@ if err != nil {
 for _, module := range modules {
     module.Process(ctx)
 }
-```
+```text
 
 ---
 
@@ -110,7 +110,7 @@ func (m *ParserModule) DependsOn() []string {
 func (m *ParserModule) DependsOn() []string {
     return core.NoDependencies()
 }
-```
+```text
 
 ### Single Dependency
 
@@ -120,7 +120,7 @@ For modules that depend on one module:
 func (m *GeneratorModule) DependsOn() []string {
     return []string{"parser"}
 }
-```
+```text
 
 ### Multiple Dependencies
 
@@ -130,11 +130,12 @@ For modules that depend on multiple modules:
 func (m *BuilderModule) DependsOn() []string {
     return []string{"parser", "generator", "validator"}
 }
-```
+```text
 
 ### Important Rules
 
 1. **Use Exact Module Names**: Must match `Name()` return value exactly
+
    ```go
    // Module name
    func (m *Parser) Name() string { return "parser" }
@@ -143,9 +144,10 @@ func (m *BuilderModule) DependsOn() []string {
    func (m *Generator) DependsOn() []string {
        return []string{"parser"}  // Must be lowercase "parser"
    }
-   ```
+```text
 
 2. **Only Direct Dependencies**: Only list modules you directly use
+
    ```go
    // GOOD: Only direct dependencies
    func (m *Builder) DependsOn() []string {
@@ -156,9 +158,10 @@ func (m *BuilderModule) DependsOn() []string {
    func (m *Builder) DependsOn() []string {
        return []string{"generator", "parser"}  // Don't list parser
    }
-   ```
+```text
 
 3. **No Circular Dependencies**: Can't create cycles
+
    ```go
    // BAD: Creates cycle
    func (m *A) DependsOn() []string { return []string{"b"} }
@@ -168,9 +171,10 @@ func (m *BuilderModule) DependsOn() []string {
    func (m *A) DependsOn() []string { return []string{} }
    func (m *B) DependsOn() []string { return []string{"a"} }
    func (m *C) DependsOn() []string { return []string{"b"} }
-   ```
+```text
 
 4. **No Self-Reference**: Can't depend on yourself
+
    ```go
    // BAD: Module depends on itself
    func (m *Parser) DependsOn() []string {
@@ -181,7 +185,7 @@ func (m *BuilderModule) DependsOn() []string {
    func (m *Parser) DependsOn() []string {
        return []string{}
    }
-   ```
+```text
 
 ---
 
@@ -191,9 +195,9 @@ func (m *BuilderModule) DependsOn() []string {
 
 Classic sequence where each module depends on the previous:
 
-```
+```text
 Parser → Generator → Builder → Deployer
-```
+```text
 
 **Implementation:**
 
@@ -209,7 +213,7 @@ func (b *Builder) DependsOn() []string { return []string{"generator"} }
 
 type Deployer struct{}
 func (d *Deployer) DependsOn() []string { return []string{"builder"} }
-```
+```text
 
 **Execution Order:** Parser → Generator → Builder → Deployer
 
@@ -219,13 +223,13 @@ func (d *Deployer) DependsOn() []string { return []string{"builder"} }
 
 One module depends on multiple modules which share a common dependency:
 
-```
+```text
       Parser
       /    \
   Template  Validator
       \    /
     Generator
-```
+```text
 
 **Implementation:**
 
@@ -243,9 +247,10 @@ type Generator struct{}
 func (g *Generator) DependsOn() []string {
     return []string{"template", "validator"}
 }
-```
+```text
 
 **Execution Order:** Parser → (Template | Validator) → Generator
+
 - Parser runs first
 - Template and Validator can run in parallel (both depend only on Parser)
 - Generator runs after both
@@ -256,11 +261,11 @@ func (g *Generator) DependsOn() []string {
 
 One module with many dependents:
 
-```
+```text
        Parser
     /   |   |   \
    A    B   C    D
-```
+```text
 
 **Implementation:**
 
@@ -275,9 +280,10 @@ type ModuleB struct{}
 func (b *ModuleB) DependsOn() []string { return []string{"parser"} }
 
 // Similar for C and D
-```
+```text
 
 **Execution Order:** Parser → (A | B | C | D)
+
 - Parser runs first
 - A, B, C, D can all run in parallel
 
@@ -287,13 +293,13 @@ func (b *ModuleB) DependsOn() []string { return []string{"parser"} }
 
 Several independent pipelines:
 
-```
+```text
 A → B → C
 
 D → E
 
 F
-```
+```text
 
 **Implementation:**
 
@@ -315,9 +321,10 @@ func (e *E) DependsOn() []string { return []string{"d"} }
 
 type F struct{}
 func (f *F) DependsOn() []string { return []string{} }
-```
+```text
 
 **Execution Order:** (A, D, F) → (B, E) → C
+
 - Three independent chains can progress independently
 - No module from one chain waits for another
 
@@ -344,9 +351,10 @@ if err != nil {
 // Fix: register parser first
 registry.Register(&ParserModule{})
 registry.Register(gen)  // Now succeeds
-```
+```text
 
 **Prevention:**
+
 - Register dependencies before dependents
 - Use clear module names
 - Double-check dependency name spelling
@@ -375,21 +383,24 @@ if err != nil {
         // Output: [parser, generator, validator, parser]
     }
 }
-```
+```text
 
 **Prevention:**
+
 - Think about data flow: does A feed into B feed into C?
 - Draw dependency graph on paper
 - Look for any backwards arrows (those create cycles)
 - Remember: dependencies should form a tree-like structure, not loops
 
 **How to Fix:**
+
 1. Identify modules in cycle: `[A, B, C, A]`
 2. Find which dependency is unnecessary
 3. Remove that dependency from `DependsOn()`
 4. Consider refactoring to split responsibilities
 
 Example fix:
+
 ```go
 // Before (cycle):
 func (m *Validator) DependsOn() []string {
@@ -400,7 +411,7 @@ func (m *Validator) DependsOn() []string {
 func (m *Validator) DependsOn() []string {
     return []string{}  // Moved validation elsewhere or run independently
 }
-```
+```text
 
 ---
 
@@ -416,9 +427,10 @@ func (m *ParserModule) DependsOn() []string {
 
 registry.Register(parserModule)
 // Error: module 'parser' cannot depend on itself
-```
+```text
 
 **Prevention:**
+
 - Don't include module's own `Name()` in `DependsOn()`
 - Review `DependsOn()` implementation
 - Never hardcode your own name
@@ -441,7 +453,7 @@ func (m *Generator) DependsOn() []string {
 func (m *Generator) DependsOn() []string {
     return []string{"parser", "logger", "config"}
 }
-```
+```text
 
 **Why:** Fewer dependencies = more parallelization opportunities
 
@@ -466,7 +478,7 @@ func (m *Generator) DependsOn() []string {
 func (m *Generator) DependsOn() []string {
     return []string{"parser"}
 }
-```
+```text
 
 **Why:** Catch typos at compile time, easier refactoring
 
@@ -483,7 +495,7 @@ func (m *Generator) DependsOn() []string {
         "template",    // Need template definitions
     }
 }
-```
+```text
 
 **Why:** Future maintainers understand the reasoning
 
@@ -512,7 +524,7 @@ func main() {
         log.Fatal(err)
     }
 }
-```
+```text
 
 **Why:** Fail fast with clear error message
 
@@ -530,7 +542,7 @@ for level, modules := range groups {
 // Level 0: [parser]
 // Level 1: [generator, validator]
 // Level 2: [builder]
-```
+```text
 
 **Why:** Understand where optimization opportunities exist
 
@@ -560,7 +572,7 @@ func TestModuleOrder(t *testing.T) {
         // Should get same order as Test 1
     }
 }
-```
+```text
 
 **Why:** Ensure dependencies truly control order, not registration order
 
@@ -571,11 +583,13 @@ func TestModuleOrder(t *testing.T) {
 ### Issue: "module X depends on missing module Y"
 
 **Causes:**
+
 1. Dependency not registered
 2. Dependency name typo
 3. Wrong case (names are case-sensitive)
 
 **Solutions:**
+
 ```go
 // Check spelling and case
 func (m *Generator) DependsOn() []string {
@@ -585,17 +599,19 @@ func (m *Generator) DependsOn() []string {
 // Ensure dependency registered first
 registry.Register(&ParserModule{})  // First
 registry.Register(&GeneratorModule{})  // Then
-```
+```text
 
 ---
 
 ### Issue: "circular dependency detected"
 
 **Causes:**
+
 1. Two modules depend on each other
 2. Chain of dependencies that loops back
 
 **Solutions:**
+
 ```go
 // Find the cycle
 // If error says: A → B → C → A
@@ -607,17 +623,19 @@ func (c *C) DependsOn() []string {
 
 // Option 2: Refactor to break coupling
 // Split C into independent parts
-```
+```text
 
 ---
 
 ### Issue: "module already registered: X"
 
 **Causes:**
+
 1. Module registered twice
 2. Two modules with same Name()
 
 **Solutions:**
+
 ```go
 // Ensure unique names
 func (m1 *ParserModule) Name() string { return "parser" }
@@ -626,18 +644,20 @@ func (m2 *OtherParser) Name() string { return "other-parser" }  // Different!
 // Register once
 registry.Register(m1)
 registry.Register(m2)
-```
+```text
 
 ---
 
 ### Issue: Module not executing
 
 **Causes:**
+
 1. Not registered
 2. Circular dependency (validation fails)
 3. Missing dependency
 
 **Solutions:**
+
 ```go
 // Validate before running
 if err := registry.Validate(); err != nil {
@@ -649,7 +669,7 @@ modules, _ := registry.GetExecutionOrder()
 for i, m := range modules {
     fmt.Printf("%d: %s\n", i, m.Name())
 }
-```
+```text
 
 ---
 
@@ -665,7 +685,7 @@ A → B → C → D
 
 // LESS GOOD: Depth 7 (same modules)
 A → B → C → B2 → D → E → F
-```
+```text
 
 **Impact:** Execution level computation is O(depth * V + E)
 
@@ -687,7 +707,7 @@ registry.Register(&NewModule{})
 
 // Next call: recomputes (~2-10μs)
 modules3, _ := registry.GetExecutionOrder()
-```
+```text
 
 **Impact:** Register all modules before repeated GetExecutionOrder calls
 
@@ -710,7 +730,7 @@ for _, plugin := range plugins {
 if err := runtime.Registry.Validate(); err != nil {
     return fmt.Errorf("invalid plugin pipeline: %w", err)
 }
-```
+```text
 
 ---
 
@@ -731,7 +751,7 @@ for _, level := range groups {
     }
     wg.Wait()
 }
-```
+```text
 
 ---
 
@@ -742,4 +762,3 @@ for _, level := range groups {
 - [Registry DAG Migration Guide](REGISTRY-DAG-MIGRATION.md) - Upgrading existing modules
 - [Architecture Document](ARCHITECTURE.md) - System design
 - [Code Examples](../examples/) - Working code examples
-

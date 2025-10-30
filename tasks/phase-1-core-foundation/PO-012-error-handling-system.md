@@ -27,13 +27,15 @@ Implement a comprehensive error handling system with error types, error aggregat
 ### Functional Requirements
 
 1. **Error Types**
+
    ```go
    - ParseError: Errors during model parsing
    - ValidationError: Validation failures
    - GenerationError: Code generation failures
    - ConfigError: Configuration issues
    - PluginError: Plugin-related errors
-   ```
+
+```text
 
 2. **Error Context**
    - File name and line number
@@ -110,7 +112,7 @@ func (el *ErrorList) Error() string {
     }
     return strings.Join(messages, "\n")
 }
-```
+```text
 
 ---
 

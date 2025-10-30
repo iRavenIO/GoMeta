@@ -6,7 +6,7 @@ GoMeta uses a **Pipeline-Based Modular Architecture** where code generation flow
 
 ## Architecture Diagram
 
-```
+```text
 User Models (Go structs with annotations)
             ↓
     ┌───────────────┐
@@ -40,7 +40,7 @@ User Models (Go structs with annotations)
 └─────────────────────────────────┘
             ↓
     Generated Output
-```
+```text
 
 ## Core Components
 
@@ -49,6 +49,7 @@ User Models (Go structs with annotations)
 **File**: `core/runtime.go`
 
 Manages the complete lifecycle:
+
 - Module registration and dependency resolution
 - Pipeline execution (Init → Process → Shutdown)
 - Error handling and recovery
@@ -59,6 +60,7 @@ Manages the complete lifecycle:
 **File**: `core/context.go`
 
 Thread-safe shared state with:
+
 - Versioned data storage
 - Transaction support for atomic updates
 - Event publishing/subscription
@@ -69,6 +71,7 @@ Thread-safe shared state with:
 **File**: `core/registry.go`
 
 Module management:
+
 - Module registration with dependency checking
 - Execution order resolution (DAG-based)
 - Circular dependency detection
@@ -79,6 +82,7 @@ Module management:
 **File**: `core/module.go`
 
 All modules implement:
+
 ```go
 type Module interface {
     Name() string
@@ -86,29 +90,33 @@ type Module interface {
     Process(ctx *Context) error
     Shutdown(ctx *Context) error
 }
-```
+```text
 
 ## Module Pipeline
 
 ### Stage 1: Parser
+
 - Reads Go source files
 - Extracts struct definitions using `go/ast`
 - Parses annotations and tags
 - Outputs: Model metadata as JSON
 
 ### Stage 2: Template Engine
+
 - Loads template definitions
 - Resolves template inheritance
 - Prepares template context
 - Outputs: Compiled templates
 
 ### Stage 3: Generator
+
 - Applies templates to metadata
 - Uses `dave/jennifer` for complex Go code
 - Formats with `goimports`
 - Outputs: Generated Go files
 
 ### Stage 4: Builder
+
 - Compiles generated code
 - Runs validation
 - Creates binary artifacts
@@ -117,13 +125,16 @@ type Module interface {
 ## Plugin System
 
 ### Architecture
+
 Uses `hashicorp/go-plugin` for RPC-based plugins:
+
 - Process isolation (plugins can't crash host)
 - Version negotiation
 - Hot reload support
 - Security through interface constraints
 
 ### Plugin Interface
+
 ```go
 type Plugin interface {
     Module
@@ -137,9 +148,10 @@ type Plugin interface {
     OnBeforeGenerate(ctx *Context) error
     OnAfterGenerate(ctx *Context, files []GeneratedFile) error
 }
-```
+```text
 
 ### Extension Points
+
 1. `before.parse` - Modify parser configuration
 2. `after.parse` - Transform model metadata
 3. `before.generate` - Inject templates
@@ -174,12 +186,13 @@ Models are represented as JSON:
     }
   ]
 }
-```
+```text
 
 ## Template System
 
 ### Template Hierarchy
-```
+
+```text
 base.tmpl (common structure)
   ├── http.tmpl (HTTP-specific)
   │   ├── gin.tmpl
@@ -187,10 +200,12 @@ base.tmpl (common structure)
   └── db.tmpl (Database-specific)
       ├── gorm.tmpl
       └── sqlx.tmpl
-```
+```text
 
 ### Composition
+
 Templates support:
+
 - Inheritance (`{{ extends "base" }}`)
 - Blocks (`{{ block "content" }}`)
 - Partials (`{{ include "header" }}`)
@@ -199,6 +214,7 @@ Templates support:
 ## Error Handling
 
 ### Error Types
+
 ```go
 type Error struct {
     Code     string              // ERR_PARSE_001
@@ -209,9 +225,10 @@ type Error struct {
     Context  map[string]interface{}
     Recovery RecoveryStrategy
 }
-```
+```text
 
 ### Recovery Strategies
+
 - Retry with backoff
 - Skip and continue
 - Use default values
@@ -220,6 +237,7 @@ type Error struct {
 ## Configuration
 
 ### Configuration Files
+
 ```yaml
 # gometa.yaml
 version: "1.0"
@@ -240,9 +258,10 @@ modules:
 plugins:
   - name: "auth"
     version: "^1.0.0"
-```
+```text
 
 ### Environment Overrides
+
 - `GOMETA_MODULE_DIR` - Override module directory
 - `GOMETA_PLUGIN_DIR` - Plugin search path
 - `GOMETA_VERBOSE` - Enable debug logging
@@ -258,26 +277,34 @@ plugins:
 ## Extension Modules
 
 ### Migration Module
+
 Generates database migrations from model definitions:
+
 - Schema creation
 - Index generation
 - Foreign key constraints
 - Version tracking
 
 ### Policy Module
+
 Creates authorization middleware:
+
 - Role-based access control
 - Field-level permissions
 - Custom policy rules
 
 ### Admin Module
+
 Generates admin panel metadata:
+
 - CRUD interfaces
 - Field configurations
 - Action definitions
 
 ### CLI Module
+
 Creates CLI commands:
+
 - Command registration
 - Flag parsing
 - Help text generation

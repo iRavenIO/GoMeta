@@ -47,24 +47,27 @@ type Module interface {
     // Shutdown performs cleanup and resource release
     Shutdown(ctx *Context) error
 }
-```
+```text
 
 ### DependsOn() Method
 
 **Signature:**
+
 ```go
 DependsOn() []string
-```
+```text
 
 **Purpose:**
 Declares which modules must be initialized before this module.
 
 **Return Value:**
+
 - Slice of module names this module depends on
 - Empty slice (`[]string{}` or `core.NoDependencies()`) for modules with no dependencies
 - Never returns `nil` - always a slice (possibly empty)
 
 **Properties:**
+
 - **Static:** Dependencies are declared once at module creation, never change
 - **Exact Matching:** Dependency names must match module names exactly (case-sensitive)
 - **Direct Only:** Only declare direct dependencies - transitive dependencies are resolved automatically
@@ -79,24 +82,27 @@ Declares which modules must be initialized before this module.
 func NoDependencies() []string {
     return []string{}
 }
-```
+```text
 
 **Usage:**
+
 ```go
 func (m *ParserModule) DependsOn() []string {
     return core.NoDependencies()
     // or: return []string{}
 }
-```
+```text
 
 ### When Dependency Validation Occurs
 
 **Registration Time Validation:**
+
 - Self-reference detection (module depends on itself)
 - Missing dependency validation (dependency module not registered)
 - Performed during `Registry.Register()` call
 
 **Resolution Time Validation:**
+
 - Circular dependency detection (cycle in dependency graph)
 - Performed during `Registry.GetExecutionOrder()` call
 
@@ -109,14 +115,17 @@ func (m *ParserModule) DependsOn() []string {
 Returns all registered modules in topologically sorted order based on declared dependencies. This ensures all dependencies execute before their dependents.
 
 **Signature:**
+
 ```go
 func (r *Registry) GetExecutionOrder() ([]Module, error)
-```
+```text
 
 **Parameters:**
+
 - None (operates on registered modules)
 
 **Returns:**
+
 - `[]Module`: Modules in dependency order (dependencies before dependents)
 - `error`: Non-nil if circular dependency detected
 
@@ -125,6 +134,7 @@ func (r *Registry) GetExecutionOrder() ([]Module, error)
 **Space Complexity:** O(V)
 
 **Performance:**
+
 - First call: ~2-10μs (depends on graph size)
 - Subsequent calls: ~200ns (cached result)
 - 100 modules: 2.0 μs/op
@@ -134,18 +144,20 @@ func (r *Registry) GetExecutionOrder() ([]Module, error)
 **Error Cases:**
 
 1. **CircularDependencyError**: Circular dependency detected
+
    ```go
    order, err := registry.GetExecutionOrder()
    if circErr, ok := err.(*core.CircularDependencyError); ok {
        fmt.Printf("Cycle: %v\n", circErr.Cycle)
        // Cycle is []string like ["parser", "generator", "builder", "parser"]
    }
-   ```
+```text
 
 2. **MissingDependencyError**: Dependency not registered (should not occur if Register validates)
 3. **SelfReferenceError**: Module depends on itself (should not occur if Register validates)
 
 **Example:**
+
 ```go
 registry := core.NewRegistry()
 registry.Register(parserModule)
@@ -160,9 +172,10 @@ if err != nil {
 for _, module := range modules {
     fmt.Printf("Execute: %s\n", module.Name())
 }
-```
+```text
 
 **Caching Behavior:**
+
 - Topological sort result is cached after first call
 - Cache is invalidated when new module registered
 - Subsequent calls return cached result (very fast)
@@ -175,14 +188,17 @@ for _, module := range modules {
 Groups modules by dependency level. Modules in the same group can be executed in parallel since they don't depend on each other.
 
 **Signature:**
+
 ```go
 func (r *Registry) GetParallelGroups() ([][]Module, error)
-```
+```text
 
 **Parameters:**
+
 - None
 
 **Returns:**
+
 - `[][]Module`: Modules grouped by dependency level
   - Group 0: Modules with no dependencies
   - Group N: Modules depending only on modules from groups 0 to N-1
@@ -193,6 +209,7 @@ func (r *Registry) GetParallelGroups() ([][]Module, error)
 **Space Complexity:** O(V)
 
 **Example:**
+
 ```go
 groups, err := registry.GetParallelGroups()
 if err != nil {
@@ -216,9 +233,10 @@ for level, modules := range groups {
 //   - generator
 // Level 3 (can run in parallel):
 //   - builder
-```
+```text
 
 **Use Cases:**
+
 - Determining which modules can run concurrently
 - Optimizing execution time for independent modules
 - Understanding dependency depth and graph structure
@@ -231,26 +249,30 @@ for level, modules := range groups {
 Validates the registry for dependency errors without executing modules.
 
 **Signature:**
+
 ```go
 func (r *Registry) Validate() error
-```
+```text
 
 **Parameters:**
+
 - None
 
 **Returns:**
+
 - `nil`: Registry is valid (no dependency errors)
 - `error`: Circular or other dependency error
 
 **Time Complexity:** O(V + E)
 
 **Example:**
+
 ```go
 if err := registry.Validate(); err != nil {
     return fmt.Errorf("dependency validation failed: %w", err)
 }
 // All registered modules can be executed safely
-```
+```text
 
 ---
 
@@ -259,14 +281,17 @@ if err := registry.Validate(); err != nil {
 Enhanced with dependency validation.
 
 **Signature:**
+
 ```go
 func (r *Registry) Register(module Module) error
-```
+```text
 
 **Parameters:**
+
 - `module Module`: Module to register
 
 **Returns:**
+
 - `nil`: Module registered successfully
 - `error`: Registration failed due to:
   - Duplicate module name
@@ -274,11 +299,13 @@ func (r *Registry) Register(module Module) error
   - Missing dependency
 
 **Validation Performed:**
+
 1. Check module not already registered (duplicate)
 2. Check module doesn't depend on itself (self-reference)
 3. Check all dependencies are already registered (missing dependency)
 
 **Error Messages:**
+
 ```go
 // Duplicate registration
 "module already registered: generator"
@@ -289,9 +316,10 @@ func (r *Registry) Register(module Module) error
 // Missing dependency
 "module 'generator' depends on missing module 'parser'.
 Ensure 'parser' is registered before 'generator'"
-```
+```text
 
 **Example:**
+
 ```go
 registry := core.NewRegistry()
 
@@ -312,9 +340,10 @@ if err := registry.Register(templateModule); err != nil {
 }
 
 // All modules successfully registered with valid dependencies
-```
+```text
 
 **Atomicity:**
+
 - Registration is atomic
 - Failed registration doesn't modify registry state
 - Graph remains consistent even if validation fails
@@ -326,9 +355,10 @@ if err := registry.Register(templateModule); err != nil {
 Retrieves a module by name (unchanged).
 
 **Signature:**
+
 ```go
 func (r *Registry) Get(name string) (Module, bool)
-```
+```text
 
 ---
 
@@ -337,9 +367,10 @@ func (r *Registry) Get(name string) (Module, bool)
 Returns all modules in registration order (unchanged, preserved for backward compatibility).
 
 **Signature:**
+
 ```go
 func (r *Registry) All() []Module
-```
+```text
 
 **Note:** For dependency-aware execution, use `GetExecutionOrder()` instead.
 
@@ -367,13 +398,14 @@ type GraphNode struct {
     DependsOn []string // Direct dependencies
     Level     int      // Computed dependency level
 }
-```
+```text
 
 ### TopologicalSort() (Internal)
 
 **Algorithm:** Kahn's Algorithm (BFS-based)
 
 **Implementation:**
+
 1. Calculate in-degree for all nodes (incoming dependency count)
 2. Initialize queue with all zero in-degree nodes (no dependencies)
 3. Process queue:
@@ -389,7 +421,7 @@ type GraphNode struct {
 
 **Example Walkthrough:**
 
-```
+```text
 Graph: A→B→C, A→D, B→D, C→E, D→E
 
 Dependencies:
@@ -424,7 +456,7 @@ Step 5: Process E: Add to result
 
 Result: [A, B, C, D, E]
 (One valid topological order)
-```
+```text
 
 ### ComputeLevels() (Internal)
 
@@ -433,6 +465,7 @@ Computes execution levels for parallel execution.
 **Algorithm:** Iterative level assignment
 
 **Implementation:**
+
 1. Level 0: Modules with no dependencies
 2. Level N: Modules where max(dependency_level) = N-1
 3. Iterate until all nodes assigned levels
@@ -448,26 +481,30 @@ Computes execution levels for parallel execution.
 Indicates a circular dependency detected in the module graph.
 
 **Definition:**
+
 ```go
 type CircularDependencyError struct {
     Cycle []string  // Modules involved in the cycle
 }
 
 func (e CircularDependencyError) Error() string
-```
+```text
 
 **Example Error Message:**
-```
+
+```text
 circular dependency detected: parser → generator → builder → parser
 To fix: Remove one of these dependencies to break the cycle
-```
+```text
 
 **When Raised:**
+
 - `GetExecutionOrder()` call with circular dependencies
 - `Validate()` call with circular dependencies
 - Never raised during `Register()` (requires full graph)
 
 **Handling:**
+
 ```go
 modules, err := registry.GetExecutionOrder()
 if err != nil {
@@ -477,7 +514,7 @@ if err != nil {
         // Take corrective action
     }
 }
-```
+```text
 
 ---
 
@@ -486,6 +523,7 @@ if err != nil {
 Indicates a module depends on a module that is not registered.
 
 **Definition:**
+
 ```go
 type MissingDependencyError struct {
     Module     string  // Module declaring the dependency
@@ -493,21 +531,24 @@ type MissingDependencyError struct {
 }
 
 func (e MissingDependencyError) Error() string
-```
+```text
 
 **Example Error Message:**
-```
+
+```text
 module 'generator' depends on missing module 'parser'
 Ensure 'parser' is registered before 'generator':
   registry.Register(parserModule)
   registry.Register(generatorModule)
-```
+```text
 
 **When Raised:**
+
 - `Register()` call when dependency not yet registered
 - Never happens with `GetExecutionOrder()` (validated at registration)
 
 **Handling:**
+
 ```go
 err := registry.Register(generatorModule)
 if err != nil {
@@ -515,7 +556,7 @@ if err != nil {
         fmt.Printf("Missing: %s needs %s\n", depErr.Module, depErr.Dependency)
     }
 }
-```
+```text
 
 ---
 
@@ -524,27 +565,31 @@ if err != nil {
 Indicates a module depends on itself.
 
 **Definition:**
+
 ```go
 type SelfReferenceError struct {
     Module string  // Module with self-reference
 }
 
 func (e SelfReferenceError) Error() string
-```
+```text
 
 **Example Error Message:**
-```
+
+```text
 module 'parser' cannot depend on itself
 Fix in parser module:
   func (m *ParserModule) DependsOn() []string {
       return []string{} // Remove 'parser' from list
   }
-```
+```text
 
 **When Raised:**
+
 - `Register()` call when module depends on itself
 
 **Handling:**
+
 ```go
 err := registry.Register(module)
 if err != nil {
@@ -552,7 +597,7 @@ if err != nil {
         fmt.Printf("Module %s has self-dependency\n", selfErr.Module)
     }
 }
-```
+```text
 
 ---
 
@@ -570,7 +615,7 @@ type Module interface {
     Process(ctx *Context) error
     Shutdown(ctx *Context) error
 }
-```
+```text
 
 ### Registry
 
@@ -589,7 +634,7 @@ func (r *Registry) All() []Module
 func (r *Registry) GetExecutionOrder() ([]Module, error)
 func (r *Registry) GetParallelGroups() ([][]Module, error)
 func (r *Registry) Validate() error
-```
+```text
 
 ### DependencyGraph
 
@@ -649,7 +694,7 @@ func main() {
         println(m.Name())  // Output: parser, generator, builder
     }
 }
-```
+```text
 
 ### Example 2: Diamond Dependencies
 
@@ -681,7 +726,7 @@ registry.Register(&D{})
 // Execution order: [a, b, c, d] or [a, c, b, d]
 // Both valid - ensures D runs after B and C
 modules, _ := registry.GetExecutionOrder()
-```
+```text
 
 ### Example 3: Error Handling
 
@@ -700,7 +745,7 @@ if err != nil {
 // Fix: register parser first
 registry.Register(&Parser{})
 registry.Register(&Generator{})  // Now succeeds
-```
+```text
 
 ### Example 4: Parallel Execution Groups
 
@@ -719,13 +764,14 @@ for level, modules := range groups {
         fmt.Printf("  - %s\n", m.Name())
     }
 }
-```
+```text
 
 ---
 
 ## Thread Safety
 
 All Registry methods are thread-safe:
+
 - `Register()`: Write lock (serialized)
 - `GetExecutionOrder()`: Read lock (concurrent)
 - `GetParallelGroups()`: Read lock (concurrent)
@@ -770,4 +816,3 @@ The DAG system maintains 100% backward compatibility:
 - [Registry DAG Migration Guide](REGISTRY-DAG-MIGRATION.md) - Upgrading existing modules
 - [Architecture Document](ARCHITECTURE.md) - System design decisions
 - [API Reference](../API_REFERENCE.md) - Other API documentation
-

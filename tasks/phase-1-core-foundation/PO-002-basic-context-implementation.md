@@ -29,7 +29,7 @@ type Context struct {
     Logger *log.Logger
     Config *Config
 }
-```
+```text
 
 - Thread-safe data storage with RWMutex
 - Basic Get/Set/MustGet methods
@@ -76,9 +76,10 @@ type Context struct {
 ## Implementation Details
 
 ### File Location
-```
+
+```text
 GoMeta/core/context.go
-```
+```text
 
 ### Key Code Sections
 
@@ -105,46 +106,52 @@ func (c *Context) MustGet(key string) interface{} {
     }
     return value
 }
-```
+```text
 
 ---
 
 ## Testing
 
 ### Test File
+
 `GoMeta/core/context_test.go` - ⚠️ MISSING (reduces score)
 
 ### Required Tests (Not Yet Written)
 
 1. **Basic Operations**
+
    ```go
    func TestContextSetGet(t *testing.T)
    func TestContextMustGet(t *testing.T)
    func TestContextMustGetPanics(t *testing.T)
-   ```
+```text
 
 2. **Concurrency Safety**
+
    ```go
    func TestContextConcurrentAccess(t *testing.T)
    // Run with: go test -race
-   ```
+```text
 
 3. **Integration**
+
    ```go
    func TestContextWithModules(t *testing.T)
-   ```
+```text
 
 ---
 
 ## Score Rationale: 7/10
 
 ### Strengths (+)
+
 - ✅ Core functionality works
 - ✅ Thread-safe implementation
 - ✅ Clean, simple API
 - ✅ Integration with Logger and Config
 
 ### Weaknesses (-)
+
 - ❌ No test file (major deduction)
 - ❌ No type-safe getters (e.g., GetString, GetInt)
 - ❌ No Has(key) method
@@ -152,6 +159,7 @@ func (c *Context) MustGet(key string) interface{} {
 - ❌ No documentation comments
 
 ### What Would Make It 10/10
+
 - Comprehensive test suite (60-80% coverage)
 - Type-safe helper methods
 - GoDoc comments on all exported types/methods
@@ -162,9 +170,11 @@ func (c *Context) MustGet(key string) interface{} {
 ## Dependencies
 
 ### Depends On
+
 - None (foundation component)
 
 ### Blocks
+
 - PO-004: Enhanced Context with Transactions
 - All module implementations (need context to share data)
 
@@ -191,7 +201,7 @@ models := ctx.Get("models").([]Model)
 
 // Module 3: MustGet (panics if missing)
 templates := ctx.MustGet("templates").([]Template)
-```
+```text
 
 ---
 
@@ -210,6 +220,7 @@ templates := ctx.MustGet("templates").([]Template)
 ## Notes
 
 This is the foundation for all module communication. While functional, it needs:
+
 1. **Tests** (critical gap)
 2. **Documentation** (for maintainability)
 3. **Enhanced features** (addressed in PO-004)

@@ -6,14 +6,12 @@ GoMeta supports a modular plugin system allowing new features without changing c
 
 ## 🔌 Plugin Structure
 
-````
-
+```text
 plugins/
 └── myplugin/
-├── plugin.yaml
-└── main.go
-
-````
+    ├── plugin.yaml
+    └── main.go
+```
 
 ### `plugin.yaml`
 
@@ -36,7 +34,7 @@ func Run(ctx *framework.Context) error {
     }
     return nil
 }
-```
+```text
 
 ---
 
@@ -63,7 +61,7 @@ type Context interface {
     AddRoute(method, path, handler string)
     WriteFile(path string, data []byte)
 }
-```
+```text
 
 ---
 
@@ -74,7 +72,7 @@ type Context interface {
 //   search:
 //     provider: opensearch
 //     fields: [Name, Email]
-```
+```text
 
 Plugin reads this metadata and:
 
@@ -90,6 +88,6 @@ Plugins are discovered dynamically at startup:
 
 ```go
 registry.Register(plugin)
-```
+```text
 
 Plugins can depend on each other or override behavior using the registry API.

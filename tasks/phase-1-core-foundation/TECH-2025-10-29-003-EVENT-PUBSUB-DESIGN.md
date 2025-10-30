@@ -10,6 +10,7 @@
 ## 1. Complete Type Definitions
 
 ### Event Structure
+
 ```go
 package core
 
@@ -27,15 +28,17 @@ type Event struct {
     Source    string        // Module/component that published
     Data      interface{}   // Event-specific payload
 }
-```
+```text
 
 ### EventHandler Type
+
 ```go
 // EventHandler is a function that processes events
 type EventHandler func(event Event)
-```
+```text
 
 ### EventBus Structure
+
 ```go
 // EventBus manages event publishing and subscription
 type EventBus struct {
@@ -52,13 +55,14 @@ type EventMetrics struct {
     TimeoutCount   int64
     PanicCount     int64
 }
-```
+```text
 
 ---
 
 ## 2. Core Implementation
 
 ### Constructor
+
 ```go
 // NewEventBus creates a new event bus instance
 func NewEventBus(logger *log.Logger) *EventBus {
@@ -72,9 +76,10 @@ func NewEventBus(logger *log.Logger) *EventBus {
         metrics:  &EventMetrics{},
     }
 }
-```
+```text
 
 ### Subscribe Method
+
 ```go
 // Subscribe registers a handler for an event
 func (eb *EventBus) Subscribe(eventName string, handler EventHandler) {
@@ -94,9 +99,10 @@ func (eb *EventBus) Subscribe(eventName string, handler EventHandler) {
     eb.handlers[eventName] = append(eb.handlers[eventName], handler)
     eb.logger.Printf("Subscribed to %s (total: %d)", eventName, len(eb.handlers[eventName]))
 }
-```
+```text
 
 ### Publish Method
+
 ```go
 // Publish sends an event to all registered handlers
 func (eb *EventBus) Publish(eventName string, source string, data interface{}) {
@@ -128,9 +134,10 @@ func (eb *EventBus) Publish(eventName string, source string, data interface{}) {
         go eb.invokeHandler(handler, event, i)
     }
 }
-```
+```text
 
 ### Safe Invocation with Timeout
+
 ```go
 // invokeHandler safely invokes a handler with timeout and panic recovery
 func (eb *EventBus) invokeHandler(handler EventHandler, event Event, index int) {
@@ -167,9 +174,10 @@ func (eb *EventBus) invokeHandler(handler EventHandler, event Event, index int) 
             index, event.Name, event.Source)
     }
 }
-```
+```text
 
 ### Utility Methods
+
 ```go
 // UnsubscribeAll removes all handlers for an event
 func (eb *EventBus) UnsubscribeAll(eventName string) {
@@ -197,13 +205,14 @@ func (eb *EventBus) GetMetrics() EventMetrics {
         PanicCount:    atomic.LoadInt64(&eb.metrics.PanicCount),
     }
 }
-```
+```text
 
 ---
 
 ## 3. Context Integration
 
 ### Updated Context Structure
+
 ```go
 // In core/context.go - Add EventBus field
 
@@ -224,13 +233,14 @@ func NewContext(config *Config, logger *log.Logger) *Context {
         EventBus: NewEventBus(logger), // NEW: Initialize event bus
     }
 }
-```
+```text
 
 ---
 
 ## 4. Module Integration Patterns
 
 ### Parser Module Integration
+
 ```go
 // In modules/parser/parser.go
 
@@ -259,9 +269,10 @@ func (p *ParserModule) Process(ctx *core.Context) error {
 
     return nil
 }
-```
+```text
 
 ### Runtime Module Integration
+
 ```go
 // In core/runtime.go
 
@@ -287,7 +298,7 @@ func (r *Runtime) executeModule(ctx *Context, module Module) error {
     ctx.EventBus.Publish("module.complete", "runtime", moduleName)
     return nil
 }
-```
+```text
 
 ---
 
@@ -314,13 +325,14 @@ const (
     EventSystemStart    = "system.start"
     EventSystemShutdown = "system.shutdown"
 )
-```
+```text
 
 ---
 
 ## 6. Test Implementation Strategy
 
 ### Unit Test Structure
+
 ```go
 // In core/eventbus_test.go
 
@@ -361,25 +373,28 @@ func TestEventBusIntegration(t *testing.T) {
     // Test event flow
     // Test lifecycle events
 }
-```
+```text
 
 ### Benchmark Tests
+
 ```go
 func BenchmarkEventBusPublishNoSubscribers(b *testing.B)
 func BenchmarkEventBusPublishSingleSubscriber(b *testing.B)
 func BenchmarkEventBusPublishTenSubscribers(b *testing.B)
 func BenchmarkEventBusSubscribe(b *testing.B)
 func BenchmarkEventBusConcurrentPublish(b *testing.B)
-```
+```text
 
 ---
 
 ## 7. Implementation Subtasks
 
 ### Subtask 1: Core EventBus Implementation (2 hours)
+
 **File:** `GoMeta-HTTP/core/eventbus.go`
 **Developer:** @agent-go-backend-developer
 **Deliverables:**
+
 - Event struct
 - EventHandler type
 - EventBus struct with NewEventBus
@@ -387,65 +402,81 @@ func BenchmarkEventBusConcurrentPublish(b *testing.B)
 - Basic Publish (no timeout yet)
 
 ### Subtask 2: Safe Invocation with Timeout (1 hour)
+
 **File:** `GoMeta-HTTP/core/eventbus.go`
 **Developer:** @agent-go-backend-developer
 **Deliverables:**
+
 - invokeHandler method with timeout
 - Panic recovery logic
 - Proper context usage
 - Logging integration
 
 ### Subtask 3: Context Integration (30 min)
+
 **File:** `GoMeta-HTTP/core/context.go`
 **Developer:** @agent-go-backend-developer
 **Deliverables:**
+
 - Add EventBus field to Context
 - Update NewContext
 - Verify backward compatibility
 
 ### Subtask 4: Event Constants (15 min)
+
 **File:** `GoMeta-HTTP/core/events.go`
 **Developer:** @agent-go-backend-developer
 **Deliverables:**
+
 - Define event name constants
 - Document each event type
 
 ### Subtask 5: Basic Unit Tests (2 hours)
+
 **File:** `GoMeta-HTTP/core/eventbus_test.go`
 **Developer:** @agent-go-backend-developer
 **Deliverables:**
+
 - Subscribe tests
 - Publish tests
 - Basic integration test
 
 ### Subtask 6: Concurrency & Edge Case Tests (2 hours)
+
 **File:** `GoMeta-HTTP/core/eventbus_test.go`
 **Developer:** @agent-go-backend-developer
 **Deliverables:**
+
 - Concurrency tests with -race
 - Panic recovery tests
 - Timeout tests
 - Memory leak tests
 
 ### Subtask 7: Benchmarks (1 hour)
+
 **File:** `GoMeta-HTTP/core/eventbus_test.go`
 **Developer:** @agent-go-backend-developer
 **Deliverables:**
+
 - All benchmark functions
 - Performance baseline documentation
 
 ### Subtask 8: Module Integration (1 hour)
+
 **Files:** Various module files
 **Developer:** @agent-go-backend-developer
 **Deliverables:**
+
 - Update parser module (if exists)
 - Update runtime module
 - Add example subscriber
 
 ### Subtask 9: Documentation (30 min)
+
 **File:** `GoMeta-HTTP/core/README_EVENTBUS.md`
 **Developer:** @agent-go-backend-developer
 **Deliverables:**
+
 - API documentation
 - Usage examples
 - Best practices
@@ -455,6 +486,7 @@ func BenchmarkEventBusConcurrentPublish(b *testing.B)
 ## 8. Success Criteria
 
 ### Functional
+
 - ✅ All predefined events working
 - ✅ Async delivery verified
 - ✅ Panic recovery functional
@@ -463,12 +495,14 @@ func BenchmarkEventBusConcurrentPublish(b *testing.B)
 - ✅ Thread-safe operations
 
 ### Performance
+
 - ✅ Publish < 1µs (10 subscribers)
 - ✅ Subscribe < 500ns
 - ✅ No goroutine leaks
 - ✅ Memory usage < 1MB
 
 ### Quality
+
 - ✅ Test coverage ≥ 85%
 - ✅ Zero race conditions
 - ✅ All tests passing

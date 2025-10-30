@@ -16,12 +16,14 @@ Enhance the basic registry (PO-003) with Directed Acyclic Graph (DAG) based depe
 ## Problem Statement
 
 Currently, modules execute in registration order. This is insufficient because:
+
 - Parser must run before Generator
 - Generator must run before Builder
 - Template module must run before Generator
 - But registration order might be arbitrary
 
 We need **automatic dependency resolution** to:
+
 1. Determine correct execution order from declared dependencies
 2. Enable parallel execution of independent modules
 3. Detect circular dependencies (handled in PO-007)
@@ -43,6 +45,7 @@ We need **automatic dependency resolution** to:
 ### Functional Requirements
 
 1. **Dependency Declaration**
+
    ```go
    type Module interface {
        Name() string
@@ -51,7 +54,8 @@ We need **automatic dependency resolution** to:
        Process(ctx *Context) error
        Shutdown(ctx *Context) error
    }
-   ```
+
+```text
 
 2. **Topological Sort**
    - Registry resolves dependencies using topological sort
@@ -63,7 +67,8 @@ We need **automatic dependency resolution** to:
    - Clear error messages identify which dependencies are missing
 
 4. **Execution Order**
-   ```
+
+```text
    Example:
    - Parser (depends on: [])
    - Template (depends on: ["parser"])
@@ -71,7 +76,7 @@ We need **automatic dependency resolution** to:
    - Builder (depends on: ["generator"])
 
    Execution order: Parser → Template → Generator → Builder
-   ```
+```text
 
 ### Non-Functional Requirements
 
@@ -100,7 +105,7 @@ type Module interface {
 func NoDependencies() []string {
     return []string{}
 }
-```
+```text
 
 ### Enhanced Registry
 
@@ -178,7 +183,7 @@ func (r *Registry) GetParallelGroups() ([][]Module, error) {
 
     return groups, nil
 }
-```
+```text
 
 ### Topological Sort Implementation
 
@@ -298,25 +303,28 @@ func (g *DependencyGraph) ComputeLevels() [][]string {
 
     return levels
 }
-```
+```text
 
 ---
 
 ## Implementation Steps
 
 ### Day 1: Design & Interface Changes
+
 1. ✅ Update Module interface to add `DependsOn() []string`
 2. ✅ Update all existing modules (parser, etc.) to implement DependsOn
 3. ✅ Create `core/dag.go` with DependencyGraph structure
 4. ✅ Write basic graph operations (AddNode, GetNode)
 
 ### Day 2: Topological Sort
+
 1. ✅ Implement Kahn's algorithm for topological sort
 2. ✅ Implement level computation for parallel groups
 3. ✅ Add validation for missing dependencies
 4. ✅ Update Registry to use dependency graph
 
 ### Day 3: Testing & Integration
+
 1. ✅ Write comprehensive unit tests
 2. ✅ Test with real module dependencies
 3. ✅ Update Runtime to use execution order
@@ -364,7 +372,7 @@ func TestDAGMissingDependency(t *testing.T) {
     assert.Error(t, err)
     assert.Contains(t, err.Error(), "missing")
 }
-```
+```text
 
 ### Integration Tests
 
@@ -382,7 +390,7 @@ func TestRegistryWithDependencies(t *testing.T) {
     assert.Equal(t, "parser", order[0].Name())
     assert.Equal(t, "generator", order[1].Name())
 }
-```
+```text
 
 ---
 
@@ -417,7 +425,7 @@ func (m *GeneratorModule) DependsOn() []string {
 }
 
 // ...rest of implementation
-```
+```text
 
 ---
 
@@ -444,7 +452,7 @@ func (r *Runtime) Run() error {
 
     return nil
 }
-```
+```text
 
 ---
 
@@ -468,9 +476,11 @@ func (r *Runtime) Run() error {
 ## Dependencies
 
 ### Depends On
+
 - PO-003: Basic Registry Implementation ✅
 
 ### Blocks
+
 - PO-007: Circular Dependency Detection
 - All module implementations (need to implement DependsOn)
 

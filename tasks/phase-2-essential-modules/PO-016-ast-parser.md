@@ -78,7 +78,7 @@ type FieldDefinition struct {
     Tags     map[string]string
     Comments []string
 }
-```
+```text
 
 ### Example Usage
 
@@ -97,7 +97,7 @@ structs, err := parser.ExtractStructs(file)
 for _, s := range structs {
     fmt.Printf("Found struct: %s with %d fields\n", s.Name, len(s.Fields))
 }
-```
+```text
 
 ## Implementation Tasks
 
@@ -118,22 +118,26 @@ for _, s := range structs {
 ## Files to Create
 
 ### New Files
+
 - `GoMeta/modules/parser/ast_parser.go` - Main implementation
 - `GoMeta/modules/parser/ast_parser_test.go` - Tests
 - `GoMeta/modules/parser/ast_visitor.go` - AST visitor pattern
 - `GoMeta/modules/parser/types.go` - Type definitions
 
 ### Modified Files
+
 - `GoMeta/modules/parser/parser.go` - Integrate AST parser
 - `GoMeta/go.mod` - Add dependencies (stdlib, no new deps)
 
 ## Dependencies
 
 **Depends On**:
+
 - Phase 1 >= 80% (blocked until complete)
 - PO-012: Error Handling System (for error types)
 
 **Blocks**:
+
 - PO-017: Struct Definition Extraction (uses this)
 - PO-018: Annotation Parser (uses this)
 - All other Phase 2 tasks (foundation)
@@ -163,10 +167,12 @@ func TestExtractStructs(t *testing.T) {
     }
     // ...
 }
-```
+```text
 
 ### Test Data
+
 Create `testdata/` directory with sample Go files:
+
 - `simple.go` - Basic struct
 - `complex.go` - Multiple structs with various field types
 - `embedded.go` - Embedded structs
@@ -175,6 +181,7 @@ Create `testdata/` directory with sample Go files:
 ## External Dependencies
 
 None - uses Go standard library only:
+
 - `go/ast`
 - `go/parser`
 - `go/token`
@@ -182,12 +189,14 @@ None - uses Go standard library only:
 ## Performance Considerations
 
 ### Optimization Strategies
+
 1. **Reuse FileSet**: Share token.FileSet across multiple files
 2. **Parallel Parsing**: Parse multiple files concurrently
 3. **Caching**: Cache parsed ASTs for unchanged files
 4. **Lazy Evaluation**: Only parse when needed
 
 ### Performance Targets
+
 - Parse single file: <10ms
 - Parse 100 files: <1 second
 - Memory usage: <50MB for 1000 files
@@ -195,6 +204,7 @@ None - uses Go standard library only:
 ## Example Input/Output
 
 ### Input: user.go
+
 ```go
 package models
 
@@ -205,9 +215,10 @@ type User struct {
     Name  string `db:"name" validate:"required"`
     Email string `db:"email" validate:"required,email"`
 }
-```
+```text
 
 ### Output: StructDefinition
+
 ```go
 StructDefinition{
     Name: "User",
@@ -234,7 +245,7 @@ StructDefinition{
         // ... Email field
     },
 }
-```
+```text
 
 ## Edge Cases to Handle
 
@@ -266,8 +277,9 @@ StructDefinition{
 ## References
 
 Study these for implementation guidance:
-- Go AST documentation: https://pkg.go.dev/go/ast
-- AST parser tutorial: https://go.dev/blog/ast
+
+- Go AST documentation: <https://pkg.go.dev/go/ast>
+- AST parser tutorial: <https://go.dev/blog/ast>
 - Similar projects: go-swagger, gorm, etc.
 
 ## Notes
@@ -275,6 +287,7 @@ Study these for implementation guidance:
 This is the most critical component of Phase 2. Take time to understand Go's AST structure thoroughly. Consider using `go/types` in future tasks for more advanced type information.
 
 The parser should be:
+
 - **Fast**: Don't become a bottleneck
 - **Accurate**: Extract all necessary information
 - **Robust**: Handle edge cases gracefully

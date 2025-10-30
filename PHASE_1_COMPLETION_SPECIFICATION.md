@@ -71,6 +71,7 @@ From a developer's perspective, Phase 1 completion means:
 **File**: `GoMeta-HTTP/core/runtime.go`
 
 **Must Support**:
+
 - Module registration with dependency declaration
 - Dependency resolution using Directed Acyclic Graph (DAG)
 - Module execution in dependency order (topological sort)
@@ -81,6 +82,7 @@ From a developer's perspective, Phase 1 completion means:
 - Metrics collection
 
 **Acceptance Criteria**:
+
 - ✅ Runtime can execute pipeline of modules
 - ✅ Dependencies are resolved correctly
 - ✅ Circular dependencies are detected and reported
@@ -93,6 +95,7 @@ From a developer's perspective, Phase 1 completion means:
 **Files**: `GoMeta-HTTP/core/context.go`, `GoMeta-HTTP/core/transaction.go`
 
 **Must Support**:
+
 - Thread-safe data storage with RWMutex
 - Transaction support with Begin/Commit/Rollback
 - Nested transactions (savepoints)
@@ -102,6 +105,7 @@ From a developer's perspective, Phase 1 completion means:
 - Versioned data storage (optional for 80%, required for 100%)
 
 **Acceptance Criteria**:
+
 - ✅ Context is thread-safe (passes `go test -race`)
 - ✅ Transactions work atomically
 - ✅ Rollback restores previous state
@@ -116,6 +120,7 @@ From a developer's perspective, Phase 1 completion means:
 **Files**: `GoMeta-HTTP/core/registry.go`, `GoMeta-HTTP/core/dependencies.go`
 
 **Must Support**:
+
 - Module registration with dependency declaration
 - Directed Acyclic Graph (DAG) construction
 - Topological sort for execution order
@@ -125,6 +130,7 @@ From a developer's perspective, Phase 1 completion means:
 - Query capabilities (list modules, get status, etc.)
 
 **Acceptance Criteria**:
+
 - ✅ DAG correctly represents module dependencies
 - ✅ Topological sort produces valid execution order
 - ✅ Circular dependencies are detected before execution
@@ -137,6 +143,7 @@ From a developer's perspective, Phase 1 completion means:
 **Files**: `GoMeta-HTTP/core/config.go`, `GoMeta-HTTP/core/config_loader.go`, `GoMeta-HTTP/core/config_validation.go`
 
 **Must Support**:
+
 - YAML, JSON, TOML file loading (via Viper)
 - Environment variable overrides (with prefix)
 - Default value merging
@@ -145,6 +152,7 @@ From a developer's perspective, Phase 1 completion means:
 - Example configuration file provided
 
 **Acceptance Criteria**:
+
 - ✅ Loads configuration from YAML/JSON/TOML files
 - ✅ Environment variables override file values
 - ✅ Validation catches invalid configurations
@@ -157,6 +165,7 @@ From a developer's perspective, Phase 1 completion means:
 **Files**: `GoMeta-HTTP/core/errors.go`, `GoMeta-HTTP/core/recovery.go`
 
 **Must Support**:
+
 - Typed error hierarchy (GoMetaError)
 - Error codes (e.g., MODULE_NOT_FOUND, MODULE_INIT_FAILED)
 - Error wrapping with context
@@ -166,6 +175,7 @@ From a developer's perspective, Phase 1 completion means:
 - Transient vs permanent error classification
 
 **Acceptance Criteria**:
+
 - ✅ Comprehensive error types defined
 - ✅ Error codes documented
 - ✅ Errors can be wrapped with context
@@ -179,6 +189,7 @@ From a developer's perspective, Phase 1 completion means:
 **Files**: `GoMeta-HTTP/core/logger.go`
 
 **Must Support**:
+
 - Structured logging via log/slog (Go 1.21+)
 - Multiple log levels (Debug, Info, Warn, Error)
 - JSON and text output formats
@@ -187,6 +198,7 @@ From a developer's perspective, Phase 1 completion means:
 - Acceptable performance (<1% overhead)
 
 **Acceptance Criteria**:
+
 - ✅ slog integrated successfully
 - ✅ All log levels work
 - ✅ Structured fields added to logs
@@ -200,6 +212,7 @@ From a developer's perspective, Phase 1 completion means:
 **Files**: `GoMeta-HTTP/core/*_test.go`, `GoMeta-HTTP/test/helpers.go`
 
 **Must Include**:
+
 - Unit tests for all core modules
 - Integration tests for full pipeline
 - Table-driven tests for comprehensive scenarios
@@ -209,6 +222,7 @@ From a developer's perspective, Phase 1 completion means:
 - CI/CD configuration (GitHub Actions)
 
 **Acceptance Criteria**:
+
 - ✅ All tests passing
 - ✅ Overall coverage >= 80%
 - ✅ Zero race conditions detected
@@ -300,14 +314,16 @@ Phase 1 completion requires passing **ALL** of the following quality gates:
 **Requirement**: ≥ 80% test coverage on all core modules
 
 **Measurement**:
+
 ```bash
 cd GoMeta-HTTP
 go test ./core/... -cover
-```
+```text
 
 **Current State**: 62.8% on core (need +17.2%)
 
 **Pass Criteria**:
+
 - `core/runtime.go`: ≥ 80%
 - `core/context.go`: ≥ 80%
 - `core/transaction.go`: ✅ 77-100% (acceptable)
@@ -323,12 +339,14 @@ go test ./core/... -cover
 **Requirement**: Zero race conditions detected
 
 **Measurement**:
+
 ```bash
 cd GoMeta-HTTP
 go test ./... -race
-```
+```text
 
 **Pass Criteria**:
+
 - Exit code 0
 - No "WARNING: DATA RACE" messages
 - All tests pass with `-race` flag
@@ -338,12 +356,14 @@ go test ./... -race
 **Requirement**: 100% test pass rate
 
 **Measurement**:
+
 ```bash
 cd GoMeta-HTTP
 go test ./...
-```
+```text
 
 **Pass Criteria**:
+
 - All unit tests pass
 - All integration tests pass
 - Zero test failures
@@ -356,6 +376,7 @@ go test ./...
 **Measurement**: Manual review of godoc comments
 
 **Pass Criteria**:
+
 - All public types have godoc comments
 - All public functions have godoc comments
 - Examples provided for complex APIs
@@ -367,12 +388,14 @@ go test ./...
 **Requirement**: Clean build with no warnings
 
 **Measurement**:
+
 ```bash
 cd GoMeta-HTTP
 go build -o bin/gometa .
-```
+```text
 
 **Pass Criteria**:
+
 - Exit code 0
 - No compiler errors
 - No compiler warnings
@@ -383,12 +406,14 @@ go build -o bin/gometa .
 **Requirement**: Passes static analysis
 
 **Measurement**:
+
 ```bash
 cd GoMeta-HTTP
 golangci-lint run
-```
+```text
 
 **Pass Criteria** (for 80% - full linting for 100%):
+
 - No critical issues
 - No security issues
 - Acceptable minor issues documented
@@ -398,12 +423,14 @@ golangci-lint run
 **Requirement**: Benchmarks run successfully
 
 **Measurement**:
+
 ```bash
 cd GoMeta-HTTP
 go test -bench=. -benchmem
-```
+```text
 
 **Pass Criteria**:
+
 - All benchmarks complete
 - Results documented in baseline file
 - No performance regressions vs documented expectations
@@ -487,12 +514,14 @@ Use this checklist to objectively validate Phase 1 completion:
 ### Current State
 
 **Points**: 25/150 (16.7%)
+
 - PO-001: 10/10 ✅
 - PO-002: 7/10 ✅
 - PO-003: 8/10 ✅
 - PO-004: 9/10 ✅ (recently completed)
 
 **Code**:
+
 - Production LOC: 681 lines
 - Test Coverage: 62.8% on core (need +17.2%)
 - Modules Implemented: Runtime, Context, Registry, Transaction
@@ -503,6 +532,7 @@ Use this checklist to objectively validate Phase 1 completion:
 **Points Needed**: 95 points
 
 **Estimated Point Distribution**:
+
 - PO-006 (DAG): 10 points
 - PO-007 (Circular Deps): 8 points
 - PO-009 (Config): 10 points
@@ -520,15 +550,19 @@ Use this checklist to objectively validate Phase 1 completion:
 ### Recommended Path to 80%
 
 **Option A: Complete all remaining 12 tasks at medium quality (7/10)**
+
 - 12 tasks × 7 = 84 points + 34 existing = 118 points (78.7%) ❌ Doesn't reach 80%
 
 **Option B: Complete 8 high-priority tasks at high quality (9/10)**
+
 - 8 tasks × 9 = 72 points + 34 existing = 106 points (70.7%) ❌ Doesn't reach 80%
 
 **Option C: Complete all 12 remaining tasks at 8.5/10 average**
+
 - 12 tasks × 8.5 = 102 points + 34 existing = 136 points (90.7%) ✅ Exceeds 80%
 
 **Option D: Realistic mixed approach**
+
 - 4 critical tasks at 10/10 (DAG, Config, Errors, Logging): 40 points
 - 3 important tasks at 9/10 (Circular Deps, Validation, Tests): 27 points
 - 3 additional tasks at 8/10 (Events, Priority, Pipeline): 24 points
@@ -629,24 +663,28 @@ Use this checklist to objectively validate Phase 1 completion:
 ### Qualitative Metrics
 
 **Code Quality**:
+
 - All code follows Go best practices
 - Idiomatic Go patterns used throughout
 - Clear separation of concerns
 - Minimal technical debt
 
 **Developer Experience**:
+
 - Module developers can register modules easily
 - Configuration is intuitive
 - Error messages are helpful
 - Documentation is clear and comprehensive
 
 **Extensibility**:
+
 - New modules can be added without core changes
 - Plugin system can extend functionality
 - Configuration supports future enhancements
 - APIs are stable and well-designed
 
 **Reliability**:
+
 - Zero known bugs in core
 - Thread-safe operations verified
 - Error handling comprehensive
@@ -659,6 +697,7 @@ Use this checklist to objectively validate Phase 1 completion:
 ### Phase 1 Blocks
 
 **Phase 2: Essential Modules**
+
 - Cannot start until Phase 1 >= 80%
 - Specifically blocks:
   - PO-016: AST Parser (needs Runtime to execute)
@@ -668,14 +707,17 @@ Use this checklist to objectively validate Phase 1 completion:
 ### External Dependencies
 
 **Go Version**: Requires Go 1.21+ (for log/slog)
+
 - Current: Go 1.24.0 ✅
 
 **Libraries to Add**:
+
 - `github.com/spf13/viper` (Configuration)
 - `github.com/spf13/cobra` (Future CLI)
 - `github.com/stretchr/testify` (Testing, optional)
 
 **Infrastructure**:
+
 - GitHub Actions for CI/CD (PO-015)
 - Code coverage reporting (PO-015)
 
@@ -686,6 +728,7 @@ Use this checklist to objectively validate Phase 1 completion:
 ### High Priority Risks
 
 **R1: DAG Implementation Complexity**
+
 - **Likelihood**: Medium
 - **Impact**: High (blocks multiple tasks)
 - **Mitigation**:
@@ -695,6 +738,7 @@ Use this checklist to objectively validate Phase 1 completion:
 - **Contingency**: Use simpler priority-based ordering if DAG proves too complex
 
 **R2: Test Coverage Gap**
+
 - **Likelihood**: Medium
 - **Impact**: Medium (blocks completion gate)
 - **Current**: 62.8%, need 80%
@@ -705,6 +749,7 @@ Use this checklist to objectively validate Phase 1 completion:
 - **Contingency**: Accept 75% coverage if tests cover all critical paths
 
 **R3: Timeline Slippage**
+
 - **Likelihood**: Medium-High
 - **Impact**: High (delays Phase 2)
 - **Mitigation**:
@@ -714,6 +759,7 @@ Use this checklist to objectively validate Phase 1 completion:
 - **Contingency**: Reduce scope to P0 tasks only, move P1 tasks to Phase 2
 
 **R4: Transaction System Integration**
+
 - **Likelihood**: Low
 - **Impact**: Medium
 - **Status**: PO-004 complete but needs event integration
@@ -723,12 +769,14 @@ Use this checklist to objectively validate Phase 1 completion:
 ### Medium Priority Risks
 
 **R5: Configuration System Complexity**
+
 - **Likelihood**: Low
 - **Impact**: Medium
 - **Mitigation**: Viper library is well-established and documented
 - **Contingency**: Support only YAML if multi-format proves complex
 
 **R6: Logging Performance**
+
 - **Likelihood**: Low
 - **Impact**: Low (performance, not functionality)
 - **Mitigation**: Use slog which is optimized for performance
@@ -780,11 +828,13 @@ Phase 1 is approved for completion when:
 ### Recommended Timeline (10 working days)
 
 **Week 1**:
+
 - Day 1-2: PO-006 (DAG) + PO-009 (Config) start
 - Day 3-4: PO-012 (Errors) + PO-014 (Logging)
 - Day 5: PO-007 (Circular Deps) + PO-010 (Validation)
 
 **Week 2**:
+
 - Day 6-7: PO-005 (Events) + PO-011 (Pipeline)
 - Day 8-9: PO-015 (Test Suite) + Coverage improvements
 - Day 10: Final validation, documentation, approval
@@ -792,11 +842,13 @@ Phase 1 is approved for completion when:
 ### Milestones
 
 **M1: DAG & Config Complete** (Day 3)
+
 - PO-006: 10/10
 - PO-009: 10/10
 - Score: 54/150 (36%)
 
 **M2: Errors & Logging Complete** (Day 5)
+
 - PO-012: 10/10
 - PO-014: 10/10
 - PO-007: 9/10
@@ -804,12 +856,14 @@ Phase 1 is approved for completion when:
 - Score: 92/150 (61.3%)
 
 **M3: Test Suite Complete** (Day 9)
+
 - PO-015: 9/10
 - PO-005: 8/10
 - PO-011: 8/10
 - Score: 117/150 (78%)
 
 **M4: Final Validation** (Day 10)
+
 - Coverage improvements
 - Documentation complete
 - All quality gates passed
@@ -913,7 +967,7 @@ golangci-lint run
 
 # QG7: Benchmarks
 go test -bench=. -benchmem ./core/...
-```
+```text
 
 ---
 

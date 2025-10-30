@@ -9,19 +9,23 @@
 ---
 
 ## Overview
+
 Implementation of Example Plugin - Validator for GoMeta plugin architecture using hashicorp/go-plugin.
 
 ## Goals
+
 - Complete implementation of Example Plugin - Validator
 - Process isolation for safety
 - Comprehensive testing
 
 ## Requirements
+
 - Implement core functionality
 - Ensure process isolation
 - Write unit and integration tests
 
 ## Acceptance Criteria
+
 - [ ] Implementation complete
 - [ ] Tests with 80%+ coverage
 - [ ] Documentation complete

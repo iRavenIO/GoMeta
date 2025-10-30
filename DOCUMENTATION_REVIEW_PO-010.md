@@ -14,6 +14,7 @@ The documentation for PO-010: Configuration Validation is **comprehensive, well-
 **Overall Documentation Score: 9.1/10**
 
 The implementation successfully covers:
+
 - All 7 custom validators with clear documentation
 - Two-phase validation system explanation
 - Business rules with rationale and examples
@@ -24,6 +25,7 @@ The implementation successfully covers:
 - Migration guidance
 
 ### Strengths
+
 1. Exceptional error message formatting with actionable suggestions
 2. Clear two-phase validation explanation
 3. Practical, runnable code examples
@@ -32,6 +34,7 @@ The implementation successfully covers:
 6. Excellent README integration
 
 ### Minor Gaps
+
 1. Custom validator development guide could be more detailed
 2. Some validator behaviors undocumented (dirreadable, dirwritable status)
 3. Limited examples for environment variable overrides
@@ -48,12 +51,14 @@ The implementation successfully covers:
 #### Structure & Organization: 9.5/10
 
 **Strengths**:
+
 - Clear hierarchical structure with logical progression
 - Well-organized sections: Phases → Validators → Configuration Fields → Error Messages → Business Rules
 - Excellent use of subsections (Phase 1, Phase 2, each validator)
 - Visual separation with code blocks and tables
 
 **Minor Issues**:
+
 - No table of contents at the top (would improve navigation for 327-line document)
 - FAQ section is excellent but appears late; could benefit from earlier visibility
 
@@ -81,6 +86,7 @@ The implementation successfully covers:
 | Troubleshooting guide | ✗ Missing | - |
 
 **Custom Validator Development**:
+
 - Present: Basic steps (1-3) for implementing validators
 - Missing:
   - Error message formatting patterns
@@ -89,6 +95,7 @@ The implementation successfully covers:
   - Common pitfalls and how to avoid them
 
 **Troubleshooting Guide**:
+
 - Not present as dedicated section
 - FAQ addresses some issues but lacks dedicated troubleshooting format
 
@@ -99,6 +106,7 @@ The implementation successfully covers:
 #### Code Examples Quality: 9.2/10
 
 **Coverage**:
+
 - ✓ Configuration loading examples (✓ Manual, ✓ Automatic)
 - ✓ Environment variable overrides example
 - ✓ Custom validator implementation template
@@ -106,18 +114,21 @@ The implementation successfully covers:
 - ✓ Configuration file examples (YAML)
 
 **Example Quality**:
+
 - **Lines 120-140**: Configuration loading - Syntactically correct, runnable, includes error handling
 - **Lines 294-310**: Custom validator implementation - Clear template with comments
 - **Lines 99-107**: Error message examples - Realistic and actionable
 - **Lines 42-90**: Configuration field examples - Well-formatted YAML with comments
 
 **Missing Examples**:
+
 - JSON/TOML configuration examples (only YAML shown)
 - Complex validation scenarios with multiple errors
 - Environment variable override scenarios beyond basic syntax
 - Error handling in production code
 
 **Strengths**:
+
 - All examples are syntactically valid Go and YAML
 - Examples include error messages showing expected output
 - Code is readable with appropriate comments
@@ -142,12 +153,14 @@ The implementation successfully covers:
 | alphanum_dash | ✓ | ✓ | ✓ | Good pattern explanation |
 
 **Strengths** (Lines 24-36):
+
 - Excellent table format with all 7 validators
 - Purpose clearly stated for each
 - Syntax examples provided
 - Usage examples in subsequent sections
 
 **Issues**:
+
 - Line 31 and 32: `dirreadable` and `dirwritable` validators documented but implementation note missing that these validators exist but are currently unused in production config
 - No documentation of validator parameters (if any exist)
 - No mention of validator precedence/order
@@ -185,12 +198,14 @@ The implementation successfully covers:
    - Quality: Excellent
 
 **Strengths**:
+
 - Consistent format across all rules
 - Clear rationale helps developers understand the "why"
 - Real error messages show exactly what users will see
 - Suggested fixes are practical and actionable
 
 **Minor Issue**:
+
 - Could mention which rules are enforced in Phase 1 vs. Phase 2
 
 **Recommendation**: Add a note indicating which phase each business rule is validated in.
@@ -200,28 +215,33 @@ The implementation successfully covers:
 #### Error Message Guide: 9.5/10
 
 **Format Documentation** (Lines 95-115):
+
 - ✓ Overall structure explained (3 components)
 - ✓ Format examples clear
 - ✓ YAML path notation explained
 - ✓ Suggested fix pattern clear
 
 **Error Catalog** (Lines 95-107):
+
 - ✓ Required field errors
 - ✓ Directory existence errors
 - ✓ Enum validation errors
 - ✓ Cross-field validation errors
 
 **Message Format Quality**:
+
 - Error messages use YAML paths (e.g., `paths.models`) - correctly matches user config
 - Suggested fixes are actionable (mkdir commands, permission fixes)
 - Format is consistent across all error types
 
 **Strengths**:
+
 - Real examples match actual code output (verified in validators.go formatFieldError)
 - Two-component format: problem + suggestion is excellent for UX
 - YAML path translation is clearly explained
 
 **Minor Issue**:
+
 - formatFieldError function (lines 199-252 in validators.go) shows more error cases than documented in VALIDATION.md
 - Some edge cases not covered (e.g., default case in formatFieldError line 241-243)
 
@@ -232,6 +252,7 @@ The implementation successfully covers:
 #### Performance Documentation: 9.7/10
 
 **Coverage** (Lines 204-220):
+
 - ✓ Target time stated: <100ms
 - ✓ Actual time provided: ~0.01ms (10 microseconds)
 - ✓ Implementation approach mentioned: Thread-safe lazy initialization
@@ -240,17 +261,20 @@ The implementation successfully covers:
 - ✓ Expected output included
 
 **Strengths**:
+
 - Actual measured performance (~0.01ms) is exceptional
 - Explanation of why it's fast (sync.Once caching) is helpful
 - Benchmark instructions are clear and reproducible
 - Order of validation (fast checks first) is documented
 
 **Verification**:
+
 - `validators.go` line 18-34: Confirms sync.Once pattern
 - `validators_test.go` line 347-356: BenchmarkConfigValidation exists as documented
 - Performance matches documented values
 
 **Minor Issues**:
+
 - Benchmark expected output shows "~10000 ns/op" but 0.01ms = 10,000 ns = 10 µs - could be clearer
 - No context about how this compares to other systems
 - No load testing information (single config vs. multiple validates)
@@ -262,18 +286,21 @@ The implementation successfully covers:
 #### Migration Guide: 8.8/10
 
 **Coverage** (Lines 242-273):
+
 - ✓ Old code example provided
 - ✓ New code example provided
 - ✓ Breaking changes section
 - ✓ Backward compatibility assurance
 
 **Strengths**:
+
 - Clear before/after code comparison
 - Explicitly states "No breaking changes"
 - Indicates backward compatibility
 - Suggests users can use DefaultConfig()
 
 **Issues**:
+
 - Limited scope: Only shows validation change
 - Doesn't address:
   - Migration path if developers have custom validation code
@@ -282,6 +309,7 @@ The implementation successfully covers:
 - Could explain why the new system is better (error messages, performance, consistency)
 
 **Recommendation**: Expand migration guide with:
+
 1. Steps for users with custom validation code
 2. Example of updating old config files (if applicable)
 3. Benefits of new system vs. old approach
@@ -291,17 +319,20 @@ The implementation successfully covers:
 #### Testing Section: 8.7/10
 
 **Coverage** (Lines 213-240):
+
 - ✓ Unit test command provided
 - ✓ Integration test command provided
 - ✓ Benchmark command provided
 - ✓ Expected output shown
 
 **Strengths**:
+
 - Clear commands to run tests
 - Filter examples show how to run specific tests
 - Benchmark expected output is helpful
 
 **Issues**:
+
 - No explanation of test categories (unit vs. integration)
 - No information about test coverage percentage (87.2% - noted in code review)
 - No guidance on writing tests for custom validators
@@ -309,11 +340,13 @@ The implementation successfully covers:
 - No explanation of what tests verify
 
 **Code Review Context**:
+
 - Implementation has 87.2% test coverage (below 90% target, noted in code review)
 - No documentation explaining this
 - 367 test cases in validators_test.go + config_test.go
 
 **Recommendation**:
+
 - Add test coverage information
 - Explain what each test file tests
 - Provide guidance for testing custom validators
@@ -332,12 +365,14 @@ The implementation successfully covers:
 5. **Performance impact** (Q5) - Excellent, quantified with actual numbers
 
 **Strengths**:
+
 - Addresses most common questions
 - Practical, actionable answers
 - Good mix of "how" and "why" questions
 - Concise but complete answers
 
 **Missing Questions**:
+
 - How do environment variables interact with validation?
 - What happens if config file contains invalid values?
 - Can I customize error messages?
@@ -345,6 +380,7 @@ The implementation successfully covers:
 - How do I debug validation failures?
 
 **Recommendation**: Add 2-3 FAQ entries:
+
 - Environment variable validation behavior
 - Error message customization options
 - Debugging validation failures
@@ -380,23 +416,27 @@ The implementation successfully covers:
    - Encourages deeper learning
 
 **Strengths**:
+
 - Perfect length for README section (not too long)
 - Practical examples (mkdir, ./bin/gometa)
 - All major config sections represented
 - Clear progression: overview → quick start → example → reference
 
 **Issues**:
+
 - Quick start shows only directory names, not the actual gometa.yaml setup
 - Example shows YAML but doesn't mention other formats supported (JSON, TOML)
 - No mention of environment variable overrides
 - "logging.output" field missing in config example (should have stdout/stderr option documented)
 
 **Verification**:
+
 - Looking at README.md content: Configuration Validation section exists
 - It's well-positioned and concise
 - Integration with existing content is natural
 
 **Recommendation**:
+
 - Add note about supported config formats
 - Consider showing minimal gometa.yaml in quick start section
 - Document logging.output field in example
@@ -406,12 +446,14 @@ The implementation successfully covers:
 #### Integration with Existing Content: 9.3/10
 
 **Strengths**:
+
 - Fits naturally after project title
 - Writing style consistent with rest of README
 - Markdown formatting matches existing patterns
 - Links work and reference correct file
 
 **Issues**:
+
 - Appears early in README (before architecture/project overview) - might be better positioned after explaining what GoMeta is
 - Could benefit from being cross-referenced in other sections
 
@@ -426,6 +468,7 @@ The implementation successfully covers:
 **validators.go** (267 lines):
 
 All exported functions documented:
+
 - ✓ `getValidator()` - Line 18-19: Thread-safe lazy initialization
 - ✓ `validateDirExists()` - Line 36-37: Directory validation with empty string handling
 - ✓ `validateDirReadable()` - Line 52-53: Read permission check
@@ -439,6 +482,7 @@ All exported functions documented:
 - ✓ `formatValidationErrors()` - Line 254-255: Multiple error formatting
 
 **Quality Assessment**:
+
 - All comments follow Go convention: start with function name
 - Parameters explained where non-obvious (field level, path)
 - Return values implicit but clear from function names
@@ -446,11 +490,13 @@ All exported functions documented:
 - Examples of special handling documented (empty strings)
 
 **Strengths**:
+
 - Exceptionally clear documentation
 - Explains edge cases (empty string handling, Unix permissions)
 - Documents thread-safety and singleton pattern
 
 **Minor Issues**:
+
 - `validateDirWritable()` documents "simplified check" but doesn't explain limitation well
 - Error code comments are extensive but could reference error constants
 - No examples in godoc (though code is clear)
@@ -462,6 +508,7 @@ All exported functions documented:
 **config.go** (357 lines):
 
 Exported functions documented:
+
 - ✓ `DefaultConfig()` - Line 74-75: Returns pre-validated defaults
 - ✓ `setViperDefaults()` - Line 116-117: Sets default values in Viper
 - ✓ `LoadConfig()` - Line 150-152: Loading from specific path with validation
@@ -470,17 +517,20 @@ Exported functions documented:
 - ✓ `validateBusinessRules()` - Line 236-237: Business logic validation
 
 **Quality Assessment**:
+
 - All comments explain purpose clearly
 - Validation phases are well documented
 - Function relationships explained (two-phase approach)
 - Default behavior documented
 
 **Strengths**:
+
 - `Validate()` godoc explains two-phase approach clearly
 - `validateBusinessRules()` documents all 4 rules with comments (Lines 241-294)
 - Function interactions are clear
 
 **Minor Issues**:
+
 - Business rules comments are in code but not in godoc
 - `Watch()` function is documented as TODO but unclear what it does
 - Error formatting logic could be documented better (Lines 331-344)
@@ -502,11 +552,13 @@ Exported functions documented:
 - Line 208-244: ✓ Each case documented with error message pattern
 
 **Strengths**:
+
 - Comments explain non-obvious code (permission checks, EOF handling)
 - Edge cases documented
 - Comments help maintainers understand design decisions
 
 **Issues**:
+
 - Line 105: Permission check `mode.Perm()&0200 != 0` could use clearer comment explaining octal notation
 - Line 172: Regex pattern could use explanation of allowed characters
 
@@ -522,11 +574,13 @@ Exported functions documented:
 - Line 278-294: ✓ Rule 4 with path resolution explanation
 
 **Strengths**:
+
 - Each business rule documented with rationale
 - Comments explain "why" not just "what"
 - Error messages with suggestions show user-facing intent
 
 **Issues**:
+
 - Line 331-344: Error combining logic is complex; could use comment explaining precedence
 - Line 307-318: Phase 1 handling could be more detailed
 
@@ -537,6 +591,7 @@ Exported functions documented:
 #### Edge Case Documentation: 8.7/10
 
 **Documented Edge Cases**:
+
 - ✓ Empty strings in validators (handled specifically)
 - ✓ EOF in directory reading (Line 78)
 - ✓ Cross-field validation rules
@@ -545,6 +600,7 @@ Exported functions documented:
 - ✓ Unix permission checking limitations (Line 103)
 
 **Missing Edge Cases**:
+
 - Symlinks: No mention of how direxists handles symlinks
 - Relative vs. absolute paths: No documentation
 - Directory permissions on different OS (Windows vs. Unix)
@@ -559,7 +615,7 @@ Exported functions documented:
 
 **Task Specification Reference**: PO-010-configuration-validation.md (Lines 54-131 specify required documentation)
 
-#### Requirements Checklist:
+#### Requirements Checklist
 
 | Requirement | Status | Evidence | Score |
 |------------|--------|----------|-------|
@@ -575,6 +631,7 @@ Exported functions documented:
 | **Validation phases explained** | ✓ | VALIDATION.md lines 5-22 | ✓ |
 
 **Compliance Summary**:
+
 - Fully Compliant: 6/9 (67%)
 - Partially Compliant: 3/9 (33%)
 - Non-Compliant: 0/9 (0%)
@@ -582,6 +639,7 @@ Exported functions documented:
 **Overall PM Compliance: 8.3/10**
 
 **Issues**:
+
 1. **Custom validator guide**: Present but minimal (basic template only)
    - Missing: Error message formatting patterns, testing approach, validation registration pattern
    - Recommendation: Expand with 2-3 complete examples and testing guidance
@@ -613,21 +671,25 @@ All validator implementations verified against code:
 | alphanum_dash | [a-zA-Z0-9-]+ | ✓ Regex pattern | ✓ |
 
 **Issues**:
+
 - `validateDirWritable()` implementation (Line 105) uses permission bit check which is "simplified" (doesn't account for ACLs, ownership, etc.)
 - Documentation states this limitation in comment (Line 103) but not in VALIDATION.md
 
 **Code Example Accuracy**: 9.5/10
+
 - All YAML examples are syntactically valid
 - All Go examples are compilable (verified against config.go structure)
 - Error message examples match formatFieldError() output format
 - Custom validator example matches getValidator() registration pattern
 
 **Performance Claims**: 9.8/10
+
 - Target: <100ms ✓ (VALIDATION.md line 208)
 - Actual: ~0.01ms ✓ (verified in BenchmarkConfigValidation)
 - Implementation: sync.Once ✓ (validators.go line 15-16, 21-22)
 
 **Configuration Examples**: 9.6/10
+
 - All fields match Config struct definition (config.go lines 13-31)
 - Field names match mapstructure tags
 - Default values match DefaultConfig() (config.go lines 76-114)
@@ -642,17 +704,20 @@ All validator implementations verified against code:
 **Language Level**: 8.9/10
 
 **Strengths**:
+
 - Technical terms explained when introduced (e.g., "YAML path", "struct tags")
 - Assumes Go knowledge (appropriate for audience)
 - Jargon is standard Go (validator, struct, tags, etc.)
 - Explanations are clear without being condescending
 
 **Examples**:
+
 - Line 120-140: Code examples include error handling (realistic)
 - Line 42-90: Configuration examples show actual usage patterns
 - Line 294-310: Custom validator template is appropriate for intermediate developer
 
 **Clarity Issues**:
+
 - Line 102: "octal permissions" might need brief explanation
 - Line 176-177: YAML path conversion could use example
 - Line 18: "struct tags" assumes familiarity with Go
@@ -674,17 +739,20 @@ All validator implementations verified against code:
 **Navigation & Organization**: 9.0/10
 
 **Strengths**:
+
 - Clear section headings enable quick scanning
 - Logical progression: Phases → Validators → Configuration → Errors → Business Rules → Testing
 - Cross-references to related sections work
 - Links to external resources (go-playground/validator)
 
 **Issues**:
+
 - No table of contents for 327-line document
 - No index of all validators
 - VALIDATION.md mentioned in README but not listed in main navigation
 
 **Search-Friendly Topics**:
+
 - ✓ "Configuration Validation" - main document
 - ✓ "Error Messages" - section 4
 - ✓ "Custom Validators" - section in FAQ
@@ -693,6 +761,7 @@ All validator implementations verified against code:
 - ◐ "Environment Variables" - mentioned in section 2 but limited detail
 
 **Information Architecture**:
+
 - User wants to understand validation phases → Section 1 is first
 - User wants to see all validators → Section 3 table is clear
 - User wants error message examples → Section 4 has good examples
@@ -700,6 +769,7 @@ All validator implementations verified against code:
 - User has validation failure → No dedicated troubleshooting section
 
 **Recommendation**:
+
 1. Add table of contents with anchor links
 2. Add troubleshooting section
 3. Consider creating index or quick reference table
@@ -709,6 +779,7 @@ All validator implementations verified against code:
 ### 8. Code Review Issues Integration
 
 **Code Review Findings** (Score 8.4/10):
+
 - Missing error handling for RegisterValidation
 - validateDirWritable implementation flaw noted
 - Unused validators (dirreadable, dirwritable)
@@ -724,6 +795,7 @@ All validator implementations verified against code:
 | Test coverage below target | ✗ | Not mentioned | Missing |
 
 **Recommendations**:
+
 1. Document RegisterValidation error handling as known issue/limitation
 2. In VALIDATION.md validators table, note which validators are implemented but not currently used
 3. Document test coverage (87.2%) and note the 3.8% gap from 90% target
@@ -733,7 +805,7 @@ All validator implementations verified against code:
 
 ### 9. Missing Documentation Gaps
 
-#### Critical Gaps (Must Add):
+#### Critical Gaps (Must Add)
 
 1. **Validator Status** - Which validators are actively used vs. implemented but unused
    - Current: All 7 listed as if equally available
@@ -750,7 +822,7 @@ All validator implementations verified against code:
    - Should explain: What happens if validator registration fails
    - Impact: Developers might not handle edge cases
 
-#### Important Gaps (Should Add):
+#### Important Gaps (Should Add)
 
 4. **Troubleshooting Section** - Common validation failures and solutions
    - Should cover:
@@ -784,7 +856,7 @@ All validator implementations verified against code:
      - How to debug env var overrides
    - Impact: Developers misunderstand override behavior
 
-#### Nice-to-Have Gaps (Could Add):
+#### Nice-to-Have Gaps (Could Add)
 
 8. **Configuration File Format Comparison** - YAML vs. JSON vs. TOML
    - Should compare: readability, structure, when to use each
@@ -803,39 +875,46 @@ All validator implementations verified against code:
 ### 10. Documentation Quality Standards Assessment
 
 #### Grammar & Spelling: 9.8/10
+
 - Excellent overall; no obvious errors found
 - Consistent capitalization and formatting
 - Professional tone throughout
 
 #### Terminology Consistency: 9.5/10
+
 - "Configuration validation" vs. "validation system" - used consistently
 - "Business rules" terminology clear
 - "Struct tags", "YAML path", "enum values" - consistent usage
 
 #### Markdown Formatting: 9.6/10
+
 - Code blocks properly formatted with language specifiers
 - Tables are well-structured and readable
 - Emphasis (bold/italic) used appropriately
 - Lists are consistent and clear
 
 #### Code Syntax Highlighting: 9.7/10
+
 - Go code blocks properly marked (```go)
 - YAML blocks properly marked (```yaml)
 - Shell/bash commands properly marked
 - Consistent indentation
 
 #### Admonitions & Warnings: 8.5/10
+
 - **Strengths**: Suggested fixes are clear
 - **Issues**: No explicit warning blocks (could use blockquote or Note: prefix)
 - **Recommendation**: Add "Note:" or "> " markdown for important caveats
 
 #### Link Quality: 9.3/10
+
 - ✓ Link to VALIDATION.md in README works
 - ✓ Link to go-playground/validator documentation works
 - ✓ Cross-references within document work
 - ◐ No links to examples in code repository
 
 #### Example Consistency: 9.4/10
+
 - All YAML examples follow same formatting
 - All Go examples follow same style
 - Error message examples consistent
@@ -869,7 +948,7 @@ All validator implementations verified against code:
 
 ## Recommendations Summary
 
-### Priority 1 - Critical (Must Add):
+### Priority 1 - Critical (Must Add)
 
 1. **Document Validator Status**
    - File: VALIDATION.md, Section "Custom Validators" (after table)
@@ -888,7 +967,7 @@ All validator implementations verified against code:
      - validateDirWritable limitations (Unix permission bits only)
      - Test coverage: 87.2% (2.8% below 90% target)
 
-### Priority 2 - Important (Should Add):
+### Priority 2 - Important (Should Add)
 
 4. **Expand Custom Validator Guide**
    - File: VALIDATION.md, Section "Q: How do I add custom validators?" (lines 292-310)
@@ -907,7 +986,7 @@ All validator implementations verified against code:
    - File: VALIDATION.md, Section "Environment Variable Overrides" (lines 142-152)
    - Add: Multiple examples, override precedence explanation, validation of env vars
 
-### Priority 3 - Recommended (Could Add):
+### Priority 3 - Recommended (Could Add)
 
 8. **Add Table of Contents**
    - File: VALIDATION.md
@@ -930,6 +1009,7 @@ All validator implementations verified against code:
 ### Overall Documentation Score: 9.1/10
 
 **Strengths**:
+
 - Exceptionally comprehensive coverage of validation system
 - Clear, well-organized structure
 - Excellent code examples that are runnable and practical
@@ -940,6 +1020,7 @@ All validator implementations verified against code:
 - Good integration with existing project documentation
 
 **Weaknesses**:
+
 - Missing troubleshooting section for common issues
 - Custom validator guide is basic (just template, no deep guidance)
 - No documentation of validator implementation status (which are used vs. unused)
@@ -958,7 +1039,8 @@ The documentation is professional, comprehensive, and ready for publication. The
 ### VALIDATION.md Changes
 
 **Add after Line 36 (after Custom Validators table)**:
-```
+
+```text
 ## Validator Status
 
 All seven validators are implemented and available for use in custom configuration validation. However, the following validators are currently used only in custom code, not in the default GoMeta configuration schema:
@@ -967,10 +1049,11 @@ All seven validators are implemented and available for use in custom configurati
 - **dirwritable**: Available for use when you need to validate writable directories
 
 These validators were implemented to provide a complete set of directory permission checks, making it easy to extend GoMeta's validation for custom configuration needs.
-```
+```text
 
 **Add new section after Line 290 (after "Migration Guide")**:
-```
+
+```text
 ## Troubleshooting Validation Errors
 
 ### Directory validation fails with "does not exist"
@@ -992,18 +1075,20 @@ pwd  # Should match the directory GoMeta is running from
 
 # If using symlinks, verify they point to existing directories
 ls -L ./app  # -L follows symlinks
-```
+```text
 
 ### Permission denied errors
 
 **Problem**: Validation error says directory is not readable/writable.
 
 **Causes**:
+
 1. Directory permissions are too restrictive
 2. Running GoMeta as a different user than directory owner
 3. Directory is read-only mounted filesystem
 
 **Solutions**:
+
 ```bash
 # Fix read permissions
 chmod u+r ./app
@@ -1013,24 +1098,26 @@ chmod u+w ./generated
 
 # Verify current user owns directories
 ls -la | grep $(whoami)
-```
+```text
 
 ### Enum validation errors
 
 **Problem**: Validation error says field must be one of allowed values.
 
 **Solutions**:
+
 ```yaml
 # For logging level, use exactly one of:
 logging:
   level: debug    # Valid: debug, info, warn, error (case-insensitive)
   format: text    # Valid: text, json
   output: stdout  # Valid: stdout, stderr
-```
+```text
 
 ### Debugging validation failures
 
 **Steps**:
+
 1. Check error message carefully - it specifies which field failed
 2. Verify the field value in your configuration file
 3. Check for typos and case sensitivity (most enum validations are case-insensitive)
@@ -1043,16 +1130,19 @@ env | grep GOMETA_
 
 # Run GoMeta with verbose logging
 ./bin/gometa --log-level debug
-```
-```
+```text
+
+```text
 
 **Add new section "Known Issues" after Line 290, before FAQ**:
-```
+```text
+
 ## Known Issues & Limitations
 
 ### validateDirWritable Simplified Permission Check
 
 The `validateDirWritable` validator performs a simplified Unix permission bit check and does not account for:
+
 - ACLs (Access Control Lists)
 - SELinux policies
 - AppArmor restrictions
@@ -1073,11 +1163,13 @@ Custom validators registered with `RegisterValidation()` may fail silently if re
 Current test coverage: **87.2%** (Target: 90%)
 
 The following code paths have limited test coverage:
+
 - Error message formatting for unknown validator types
 - Complex error combination scenarios with both struct and business rule violations
 
 See `core/validators_test.go` and `core/config_test.go` for details.
-```
+
+```text
 
 **Expand Section "Environment Variable Overrides" (Lines 142-152)** with:
 
@@ -1088,17 +1180,19 @@ See `core/validators_test.go` and `core/config_test.go` for details.
 ```bash
 export GOMETA_LOGGING_LEVEL=debug
 ./bin/gometa  # Uses debug level from env var
-```
+```text
 
 **Multiple Overrides**:
+
 ```bash
 export GOMETA_LOGGING_LEVEL=debug
 export GOMETA_LOGGING_FORMAT=json
 export GOMETA_PATHS_MODELS=/custom/models
 ./bin/gometa
-```
+```text
 
 **Environment Variable Precedence**:
+
 1. Environment variable (highest priority)
 2. Config file (YAML/JSON/TOML)
 3. Default values (lowest priority)
@@ -1113,7 +1207,8 @@ Environment variable names use the pattern `GOMETA_<PATH>_<FIELD>` where path el
 | paths.generated | GOMETA_PATHS_GENERATED |
 
 **Note**: Environment variables are validated using the same validation rules as config file values. Invalid values in environment variables will cause validation to fail.
-```
+
+```text
 
 **Expand FAQ "Q: How do I add custom validators?"** (Lines 292-310):
 
@@ -1135,9 +1230,10 @@ func validateCustom(fl validator.FieldLevel) bool {
     // Return true if valid, false if invalid
     return len(value) > 0 && len(value) <= 100
 }
-```
+```text
 
 **Step 2: Register in getValidator()**
+
 ```go
 func getValidator() *validator.Validate {
     validateOnce.Do(func() {
@@ -1148,26 +1244,29 @@ func getValidator() *validator.Validate {
     })
     return validate
 }
-```
+```text
 
 **Step 3: Use in struct tags**
+
 ```go
 type Config struct {
     CustomField string `mapstructure:"customField" validate:"required,custom"`
 }
-```
+```text
 
 **Step 4: Add error message formatting** (in `formatFieldError()`)
+
 ```go
 case "custom":
     message = fmt.Sprintf("%s: failed custom validation", yamlPath)
     suggestion = "Check the field value against validation rules"
-```
+```text
 
 **Step 5: Test your validator**
+
 ```bash
 go test -v -run TestValidateCustom ./core/
-```
+```text
 
 ### Best Practices for Custom Validators
 
@@ -1180,13 +1279,15 @@ go test -v -run TestValidateCustom ./core/
 ### When to Use Custom Validators
 
 Use custom validators when you need validation that:
+
 - Requires cross-field dependencies (use business rules instead)
 - Checks external systems (use business rules instead)
 - Applies to multiple fields with same rule (good candidate)
 - Is reusable across projects (good candidate)
 
 For complex business logic, consider adding to `validateBusinessRules()` instead of using struct validation tags.
-```
+
+```text
 
 ### README.md Changes
 
@@ -1217,11 +1318,12 @@ logging:
 plugins:
   enabled: false
   autoload: false
-```
+```text
 
 GoMeta supports YAML, JSON, and TOML configuration formats. File detection order: `gometa.yaml`, `gometa.yml`, `gometa.json`, `gometa.toml`.
 
 Alternative JSON format:
+
 ```json
 {
   "project": {
@@ -1242,8 +1344,9 @@ Alternative JSON format:
     "enabled": false
   }
 }
-```
-```
+```text
+
+```text
 
 ---
 

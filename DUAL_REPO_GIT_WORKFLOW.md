@@ -1,8 +1,39 @@
 # Dual Repository Git Workflow Guide
 
-**Version:** 1.0
-**Date:** 2025-10-29
+**Version:** 2.0
+**Date:** October 30, 2025
+**Organization:** iRavenIO (GitHub Team)
 **Purpose:** Define Git/GitHub workflow for managing GoMeta's dual-repository structure
+
+---
+
+## ⚠️ IMPORTANT: Branch Protection Active
+
+**As of October 30, 2025**, both repositories have **branch protection enabled**:
+
+### GoMeta-HTTP (main branch)
+
+- ✅ **4 required status checks** (build-test, lint-vet, vulnerability-scan, check-dockerfile)
+- ✅ **1+ PR approval required** (auto-assigned via CODEOWNERS)
+- ✅ **Linear history enforced** (no merge commits)
+- ✅ **Force pushes prevented**
+- ❌ **Direct pushes to main BLOCKED**
+
+### GoMeta (master branch)
+
+- ✅ **1+ PR approval required** (auto-assigned via CODEOWNERS)
+- ✅ **Linear history enforced** (no merge commits)
+- ✅ **Force pushes prevented**
+- ❌ **Direct pushes to master BLOCKED**
+
+**Result**: You **MUST** use the Pull Request workflow below. Direct pushes will fail with error:
+
+```text
+remote: error: GH006: Protected branch update failed
+remote: - Changes must be made through a pull request.
+```text
+
+See [BRANCH_PROTECTION_COMPLETE.md](./BRANCH_PROTECTION_COMPLETE.md) for full configuration details.
 
 ---
 
@@ -22,7 +53,7 @@
 
 ## Overview
 
-### Why Two Repositories?
+### Why Two Repositories
 
 GoMeta uses a **dual-repository architecture** to separate concerns:
 
@@ -38,16 +69,19 @@ GoMeta uses a **dual-repository architecture** to separate concerns:
 
 ### Design Principles
 
-1. **Synchronized Branches**: Feature branches use the same naming pattern in both repos
-2. **Parallel Operations**: Git operations happen in both repos simultaneously
-3. **Coordinated Merging**: PRs for both repos are created and merged together
-4. **Clean Working Trees**: Always ensure both repos are clean before starting new work
+1. **Branch Protection Enforced**: Direct pushes to main/master are BLOCKED - all changes via PR
+2. **Synchronized Branches**: Feature branches use the same naming pattern in both repos
+3. **Parallel Operations**: Git operations happen in both repos simultaneously
+4. **Coordinated Merging**: PRs for both repos are created and merged together
+5. **Required Approvals**: 1+ PR approval required before merge (CODEOWNERS auto-assigns @koushamad)
+6. **Automated Quality Gates**: 4 CI/CD checks must pass for GoMeta-HTTP before merge
+7. **Clean Working Trees**: Always ensure both repos are clean before starting new work
 
 ---
 
 ## Repository Structure
 
-```
+```text
 /Users/kousha/Sites/Local/GoMeta/
 ├── .git/                      # GoMeta repo (github.com:iRavenIO/GoMeta.git)
 ├── .gitignore                 # Contains: GoMeta-HTTP/
@@ -63,7 +97,7 @@ GoMeta uses a **dual-repository architecture** to separate concerns:
     ├── errors/                # Error handling packages
     ├── docs/                  # In-code documentation
     └── *.go                   # Go source files
-```
+```text
 
 **Key Point:** GoMeta-HTTP is **gitignored** in the parent repository because it has its own `.git` directory.
 
@@ -73,7 +107,7 @@ GoMeta uses a **dual-repository architecture** to separate concerns:
 
 ### High-Level Flow
 
-```
+```text
 ┌─────────────────────────────────────────────────────────────┐
 │  PHASE 0: Preparation - Create Branches in BOTH Repos      │
 ├─────────────────────────────────────────────────────────────┤
@@ -119,7 +153,7 @@ GoMeta uses a **dual-repository architecture** to separate concerns:
 │  3. Delete feature branches locally and remotely            │
 │  4. Verify clean state, ready for next task                 │
 └─────────────────────────────────────────────────────────────┘
-```
+```text
 
 ---
 
@@ -162,14 +196,16 @@ git status
 cd GoMeta-HTTP && git status && cd ..
 go version
 cd GoMeta-HTTP && go mod tidy && cd ..
-```
+```text
 
 **Output:**
+
 - PREP-YYYY-MM-DD-NNN.md in `/Users/kousha/Sites/Local/GoMeta/reports/`
 - Confirms both branches created successfully
 - Lists current commit SHAs for both repos
 
 **Verification:**
+
 ```bash
 # Check both repos are on feature branch
 cd /Users/kousha/Sites/Local/GoMeta
@@ -177,7 +213,7 @@ git branch --show-current  # Should show: feature/PO-XXX-description
 
 cd GoMeta-HTTP
 git branch --show-current  # Should show: feature/PO-XXX-description
-```
+```text
 
 ---
 
@@ -209,7 +245,7 @@ Related: PO-XXX
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
 
 Co-Authored-By: Claude <noreply@anthropic.com>"
-```
+```text
 
 **Note:** GoMeta-HTTP repo remains unchanged in this phase.
 
@@ -243,7 +279,7 @@ Related: PM-YYYY-MM-DD-NNN, PO-XXX
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
 
 Co-Authored-By: Claude <noreply@anthropic.com>"
-```
+```text
 
 **Note:** GoMeta-HTTP repo remains unchanged unless architect creates placeholder files.
 
@@ -302,7 +338,7 @@ Related: ARCH-YYYY-MM-DD-NNN, PO-XXX
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
 
 Co-Authored-By: Claude <noreply@anthropic.com>"
-```
+```text
 
 **Key Point:** Code goes to GoMeta-HTTP, documentation goes to GoMeta.
 
@@ -337,7 +373,7 @@ Related: DEV-YYYY-MM-DD-NNN, PO-XXX
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
 
 Co-Authored-By: Claude <noreply@anthropic.com>"
-```
+```text
 
 **Note:** If fixes are needed, developer returns to Phase 3 and commits to GoMeta-HTTP.
 
@@ -487,7 +523,7 @@ echo "GoMeta PR #$GOMETA_PR_NUMBER created: $GOMETA_PR_URL"
 echo "✅ Both PRs created successfully:"
 echo "   GoMeta-HTTP: PR #$HTTP_PR_NUMBER - $HTTP_PR_URL"
 echo "   GoMeta:      PR #$GOMETA_PR_NUMBER - $GOMETA_PR_URL"
-```
+```text
 
 **Output:** Creates two PRs with cross-references
 
@@ -521,9 +557,10 @@ while true; do
     sleep 30
   fi
 done
-```
+```text
 
 **Key Checks:**
+
 - ✅ Unit Tests (`go test ./...`)
 - ✅ Integration Tests
 - ✅ Linting (`golangci-lint run`)
@@ -538,6 +575,7 @@ done
 **Git Operations:** Merge both PRs in correct order
 
 **Merge Order:**
+
 1. **First:** GoMeta-HTTP (implementation)
 2. **Second:** GoMeta (documentation)
 
@@ -592,7 +630,7 @@ Related Implementation: GoMeta-HTTP PR #$HTTP_PR_NUMBER
 Co-Authored-By: Claude <noreply@anthropic.com>"
 
 echo "✅ GoMeta PR #$GOMETA_PR_NUMBER merged to master"
-```
+```text
 
 **Post-Merge Verification:**
 
@@ -608,7 +646,7 @@ cd /Users/kousha/Sites/Local/GoMeta
 git checkout master
 git pull origin master
 git log -1  # Verify latest commit
-```
+```text
 
 ---
 
@@ -638,7 +676,7 @@ Added comprehensive documentation:
 Co-Authored-By: Claude <noreply@anthropic.com>"
 
 git push origin master
-```
+```text
 
 **Note:** Since work is already merged, this is a direct push to master.
 
@@ -648,9 +686,9 @@ git push origin master
 
 ### Format
 
-```
+```text
 <type>/<task-id>-<short-description>
-```
+```text
 
 **Examples:**
 
@@ -660,9 +698,10 @@ feature/PO-013-error-recovery
 bugfix/PO-025-parser-crash
 refactor/PO-030-registry-cleanup
 hotfix/PO-042-security-patch
-```
+```text
 
 **Type Prefixes:**
+
 - `feature/` - New functionality
 - `bugfix/` - Bug fixes
 - `refactor/` - Code restructuring
@@ -670,6 +709,7 @@ hotfix/PO-042-security-patch
 - `docs/` - Documentation-only changes
 
 **Rules:**
+
 1. Use **same branch name** in both repositories
 2. Include task ID (e.g., PO-001)
 3. Use **kebab-case** for description
@@ -682,13 +722,13 @@ hotfix/PO-042-security-patch
 
 ### Format (Conventional Commits)
 
-```
+```text
 <type>(<scope>): <subject>
 
 <body>
 
 <footer>
-```
+```text
 
 ### Types
 
@@ -702,12 +742,14 @@ hotfix/PO-042-security-patch
 ### Scopes
 
 **GoMeta-HTTP:**
+
 - `core` - Core package
 - `modules` - Module implementations
 - `errors` - Error handling
 - `parser` - Parser module
 
 **GoMeta:**
+
 - `pm` - Product management
 - `arch` - Architecture
 - `dev` - Development reports
@@ -745,7 +787,7 @@ Related: DEV-2025-10-29-042, PO-008
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
 
 Co-Authored-By: Claude <noreply@anthropic.com>
-```
+```text
 
 ---
 
@@ -757,9 +799,10 @@ Co-Authored-By: Claude <noreply@anthropic.com>
 
 - [ ] Both repos on same feature branch
 - [ ] All changes committed (no uncommitted files)
-- [ ] Tests passing locally in GoMeta-HTTP
-- [ ] Code formatted (`go fmt ./...`)
-- [ ] Code review completed and approved
+- [ ] Tests passing locally in GoMeta-HTTP (`go test -race ./...`)
+- [ ] Code formatted (`go fmt ./...` and `goimports -w .`)
+- [ ] Linter passing (`golangci-lint run`)
+- [ ] Coverage target met (80%+ for new code)
 
 **Creating PRs:**
 
@@ -768,6 +811,24 @@ Co-Authored-By: Claude <noreply@anthropic.com>
 - [ ] Cross-link both PRs in descriptions
 - [ ] Add appropriate labels (feature, bugfix, etc.)
 - [ ] Verify PR descriptions are complete
+
+**After Creating PRs (REQUIRED):**
+
+- [ ] **GoMeta-HTTP**: Wait for 4 status checks to pass:
+  - ✅ build-test (Build & Test with race detection)
+  - ✅ lint-vet (golangci-lint + go vet)
+  - ✅ vulnerability-scan (govulncheck)
+  - ✅ check-dockerfile (Docker validation)
+- [ ] **Both repos**: Wait for CODEOWNERS auto-assignment (@koushamad)
+- [ ] **Both repos**: Obtain 1+ PR approval
+- [ ] **Both repos**: Resolve all review conversations
+- [ ] **Both repos**: Merge button will be **DISABLED** until all checks pass + approval
+
+**Merge Strategies (Linear History Required):**
+
+- ✅ **Squash and merge** (recommended)
+- ✅ **Rebase and merge** (preserves commits)
+- ❌ **Create a merge commit** (BLOCKED by branch protection)
 
 ### PR Description Template
 
@@ -800,7 +861,7 @@ Co-Authored-By: Claude <noreply@anthropic.com>
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
 
 Co-Authored-By: Claude <noreply@anthropic.com>
-```
+```text
 
 **GoMeta PR:**
 
@@ -828,7 +889,7 @@ Phase X: XX% → YY% (+Z points)
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
 
 Co-Authored-By: Claude <noreply@anthropic.com>
-```
+```text
 
 ---
 
@@ -855,7 +916,7 @@ git push -u origin docs/update-user-guide
 
 # Create PR (only for GoMeta)
 gh pr create --title "docs: Update user guide" --body "..."
-```
+```text
 
 **Note:** GoMeta-HTTP repo is not affected.
 
@@ -897,7 +958,7 @@ git push -u origin bugfix/PO-025-parser-crash
 
 # Create PR
 gh pr create --title "docs(PO-025): Bug fix documentation" --body "..."
-```
+```text
 
 ---
 
@@ -929,7 +990,7 @@ cd /Users/kousha/Sites/Local/GoMeta
 git commit -m "docs(review): Updated review (Score: 9.0/10, APPROVED)"
 
 # Continue to Phase 5 (CI/CD)
-```
+```text
 
 **Key Point:** Multiple commits on the same branch are fine. PR will squash them on merge.
 
@@ -940,6 +1001,7 @@ git commit -m "docs(review): Updated review (Score: 9.0/10, APPROVED)"
 ### Issue 1: Repos Out of Sync
 
 **Symptoms:**
+
 - Feature branch exists in one repo but not the other
 - Different commit states
 
@@ -960,13 +1022,14 @@ git checkout -b <branch-name>
 
 # If commits are missing, check if you forgot to commit in one repo
 git log --oneline
-```
+```text
 
 ---
 
 ### Issue 2: Merge Conflicts
 
 **Symptoms:**
+
 - PR shows merge conflicts
 - Cannot auto-merge
 
@@ -989,13 +1052,14 @@ cd /Users/kousha/Sites/Local/GoMeta
 git fetch origin master
 git merge origin/master
 # ... resolve conflicts ...
-```
+```text
 
 ---
 
 ### Issue 3: Wrong Branch Name
 
 **Symptoms:**
+
 - Branch names don't match between repos
 - Created branch with typo
 
@@ -1012,13 +1076,14 @@ git push origin --delete <old-name>
 git push -u origin <new-name>
 
 # Repeat for both repos
-```
+```text
 
 ---
 
 ### Issue 4: Forgot to Push Both Repos
 
 **Symptoms:**
+
 - Created PR for only one repo
 - Feature branch not pushed to GitHub
 
@@ -1035,7 +1100,7 @@ git push -u origin <branch-name>
 gh pr create --title "..." --body "..."
 
 # Update other PR description to cross-link
-```
+```text
 
 ---
 
@@ -1057,7 +1122,7 @@ gh pr create --title "..." --body "..."
 - [ ] Verify clean working trees (both repos)
 - [ ] Run go mod tidy in GoMeta-HTTP
 - [ ] Document branch names and commit SHAs in PREP report
-```
+```text
 
 ---
 
@@ -1086,7 +1151,7 @@ gh pr create --title "..." --body "..."
 - [ ] Update GoMeta-HTTP PR description with GoMeta PR link
 - [ ] Verify both PRs are visible on GitHub
 - [ ] Confirm automated status checks are running (GoMeta-HTTP)
-```
+```text
 
 **Phase 7 Merge:**
 
@@ -1110,13 +1175,13 @@ gh pr create --title "..." --body "..."
 - [ ] Verify clean working trees (both repos)
 - [ ] Confirm feature branches deleted remotely
 - [ ] Ready for next task
-```
+```text
 
 ---
 
 ## Best Practices
 
-### ✅ DO:
+### ✅ DO
 
 1. **Always use the same branch name** in both repositories
 2. **Create branches before making any changes**
@@ -1127,7 +1192,7 @@ gh pr create --title "..." --body "..."
 7. **Pull latest** after merging to keep local repos in sync
 8. **Verify clean state** before starting new work
 
-### ❌ DON'T:
+### ❌ DON'T
 
 1. **Don't commit to main/master directly** (use feature branches)
 2. **Don't push without committing** in both repos
@@ -1180,7 +1245,7 @@ cd /Users/kousha/Sites/Local/GoMeta/GoMeta-HTTP
 git checkout main && git pull origin main
 cd /Users/kousha/Sites/Local/GoMeta
 git checkout master && git pull origin master
-```
+```text
 
 ---
 

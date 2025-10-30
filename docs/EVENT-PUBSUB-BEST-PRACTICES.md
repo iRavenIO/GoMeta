@@ -39,7 +39,7 @@ func (p *Parser) Process(ctx *core.Context) error {
     ctx.EventBus.Publish(core.EventAfterParse, p.Name(), models)
     return nil
 }
-```
+```text
 
 **Bad Pattern:**
 
@@ -55,9 +55,10 @@ func (p *Parser) Process(ctx *core.Context) error {
     gen := generator.New()
     return gen.Process(ctx)
 }
-```
+```text
 
 **Benefits:**
+
 - Easy to test modules in isolation
 - Easy to replace implementations
 - Easy to add/remove pipeline stages
@@ -72,7 +73,7 @@ func (p *Parser) Process(ctx *core.Context) error {
 ```go
 // Event: "Something happened"
 ctx.EventBus.Publish("file.created", "compiler", "main.go")
-```
+```text
 
 **Bad Pattern:**
 
@@ -85,9 +86,10 @@ event.Data = map[string]interface{}{
 }
 ctx.EventBus.Publish("please.generate", "parser", event.Data)
 <-responseChan  // Waiting for response - this is RPC, not pub/sub!
-```
+```text
 
 **Guidance:**
+
 - Events should be notifications of things that happened
 - Not requests for services
 - Not queries for data
@@ -116,7 +118,7 @@ ctx.EventBus.Subscribe(core.EventAfterParse, func(e core.Event) {
 ctx.EventBus.Subscribe(core.EventAfterParse, func(e core.Event) {
     metrics.Increment("parse.complete")
 })
-```
+```text
 
 **Bad Pattern:**
 
@@ -136,9 +138,10 @@ ctx.EventBus.Subscribe(core.EventAfterParse, func(e core.Event) {
     // Send notifications
     sendEmail("parsing complete")
 })
-```
+```text
 
 **Benefits:**
+
 - Easy to understand handlers
 - Easy to test handlers
 - Easy to enable/disable features
@@ -162,7 +165,7 @@ ctx.Logger.Warn("event published with empty name", "source", source)
 
 // ERROR: Serious problem
 ctx.Logger.Error("handler panic", "event", name, "panic", r)
-```
+```text
 
 **Bad Pattern:**
 
@@ -172,7 +175,7 @@ ctx.Logger.Info("About to parse file at", filepath)
 ctx.Logger.Info("Parsing line 1")
 ctx.Logger.Info("Parsing line 2")
 // ... thousands of log lines
-```
+```text
 
 ---
 
@@ -181,6 +184,7 @@ ctx.Logger.Info("Parsing line 2")
 ### Event Naming Convention
 
 **Standard Format:** `{scope}.{action}` where:
+
 - **scope:** `before`, `after`, `module`, `{resource}` (lowercase)
 - **action:** Verb in past tense or thing that happened (lowercase)
 
@@ -198,7 +202,7 @@ ctx.Logger.Info("Parsing line 2")
 "config.changed"      // Scope: config, Action: changed
 "file.created"        // Scope: file, Action: created
 "build.failed"        // Scope: build, Action: failed
-```
+```text
 
 **Event Names to Avoid:**
 
@@ -209,7 +213,7 @@ ctx.Logger.Info("Parsing line 2")
 "do_parse"           // ❌ Wrong pattern
 "evt"                // ❌ Abbreviation
 "event1"             // ❌ Not descriptive
-```
+```text
 
 ### Event Payload Design
 
@@ -237,7 +241,7 @@ ctx.EventBus.Publish("after.parse", "parser", map[string]interface{}{
     "duration":    100*time.Millisecond,
     "models":      models,
 })
-```
+```text
 
 **Better Pattern: Use typed structures**
 
@@ -262,7 +266,7 @@ ctx.EventBus.Subscribe(core.EventAfterParse, func(e core.Event) {
     // Type-safe access
     process(result.Models)
 })
-```
+```text
 
 **Bad Pattern:**
 
@@ -276,7 +280,7 @@ ctx.EventBus.Subscribe("event", func(e core.Event) {
     result := e.Data
     // Have to try different types
 })
-```
+```text
 
 **Documentation in Constant Comments:**
 
@@ -287,7 +291,7 @@ const (
     // Source: parser module
     EventAfterParse = "after.parse"
 )
-```
+```text
 
 ### Nil vs Empty Data
 
@@ -304,7 +308,7 @@ ctx.EventBus.Publish("after.parse", "parser", map[string]interface{}{
 
 // Use empty slice for collections
 ctx.EventBus.Publish("after.parse", "parser", []Model{})  // Empty, not nil
-```
+```text
 
 ---
 
@@ -313,6 +317,7 @@ ctx.EventBus.Publish("after.parse", "parser", []Model{})  // Empty, not nil
 ### Handler Responsibilities
 
 **What Handlers Should Do:**
+
 - React to state changes
 - Log events for debugging
 - Update metrics and monitoring
@@ -321,6 +326,7 @@ ctx.EventBus.Publish("after.parse", "parser", []Model{})  // Empty, not nil
 - Send notifications
 
 **What Handlers Should NOT Do:**
+
 - Mutate shared state (use Context.Set)
 - Block for long periods (use goroutines)
 - Return values (handlers return nothing)
@@ -354,7 +360,7 @@ ctx.EventBus.Subscribe(core.EventAfterParse, func(e core.Event) {
         }
     }()
 })
-```
+```text
 
 **2. Handle Errors Gracefully**
 
@@ -378,7 +384,7 @@ ctx.EventBus.Subscribe("data.received", func(e core.Event) {
     data := e.Data.([]byte)  // Panics if wrong type
     processData(data)         // Doesn't check error
 })
-```
+```text
 
 **3. Use Closures for Context**
 
@@ -408,7 +414,7 @@ func (m *MyModule) Init(ctx *core.Context) error {
     ctx.EventBus.Subscribe("event", m.handleEvent)
     return nil
 }
-```
+```text
 
 **4. Document Handler Behavior**
 
@@ -428,7 +434,7 @@ func (m *Module) Init(ctx *core.Context) error {
     })
     return nil
 }
-```
+```text
 
 ---
 
@@ -491,11 +497,11 @@ func (m *MyModule) doWork(ctx *core.Context) error {
     // Actual work
     return nil
 }
-```
+```text
 
 ### Module Communication Pattern
 
-```
+```text
 Parser Module          Generator Module       Builder Module
        |                      |                      |
        |--publish--->         |                      |
@@ -520,7 +526,7 @@ Parser Module          Generator Module       Builder Module
        |                      |                      |--publish--->
        |                      |                      | after.build
        |                      |                      |
-```
+```text
 
 ---
 
@@ -562,7 +568,7 @@ func (p *MyPlugin) deployArtifacts(e core.Event) {
     artifacts := e.Data.([]Artifact)
     // Deployment logic
 }
-```
+```text
 
 ### Plugin Composition
 
@@ -582,7 +588,7 @@ func (pm *PluginManager) LoadPlugins(ctx *core.Context, names []string) error {
     }
     return nil
 }
-```
+```text
 
 ---
 
@@ -615,7 +621,7 @@ func setupErrorHandling(ctx *core.Context) {
         }
     })
 }
-```
+```text
 
 ### Pattern 2: Performance Monitoring
 
@@ -649,7 +655,7 @@ func setupMonitoring(ctx *core.Context) {
         }
     })
 }
-```
+```text
 
 ### Pattern 3: Audit Logging
 
@@ -676,7 +682,7 @@ func setupAuditLogging(ctx *core.Context) {
         })
     }
 }
-```
+```text
 
 ### Pattern 4: Circuit Breaker
 
@@ -713,7 +719,7 @@ func setupCircuitBreaker(ctx *core.Context) {
         }
     })
 }
-```
+```text
 
 ---
 
@@ -722,6 +728,7 @@ func setupCircuitBreaker(ctx *core.Context) {
 ### Anti-Pattern 1: Using Events for RPC
 
 **Bad:**
+
 ```go
 // Trying to call a function via events
 responseChan := make(chan interface{})
@@ -730,17 +737,19 @@ ctx.EventBus.Publish("compute.fibonacci", "app", map[string]interface{}{
     "response_channel": responseChan,
 })
 result := <-responseChan  // Blocking wait - this is RPC!
-```
+```text
 
 **Good:**
+
 ```go
 // Direct function call for synchronous operations
 result := fibonacci(10)
-```
+```text
 
 ### Anti-Pattern 2: Circular Dependencies
 
 **Bad:**
+
 ```go
 // Module A publishes event that triggers Module B
 // Module B publishes event that triggers Module A
@@ -753,47 +762,52 @@ ctx.EventBus.Subscribe("module.a.done", func(e core.Event) {
 ctx.EventBus.Subscribe("module.b.done", func(e core.Event) {
     ctx.EventBus.Publish("module.a.process", "moduleA", nil)  // Cycle!
 })
-```
+```text
 
 **Good:**
+
 ```go
 // Linear pipeline: A → B → C
 // No circular dependencies
 ctx.EventBus.Subscribe(core.EventAfterParse, func(e core.Event) {
     // Generate code, don't trigger parser again
 })
-```
+```text
 
 ### Anti-Pattern 3: Blocking Handlers
 
 **Bad:**
+
 ```go
 ctx.EventBus.Subscribe("quick.event", func(e core.Event) {
     time.Sleep(10 * time.Second)  // Blocks handler
     doWork()
 })
-```
+```text
 
 **Good:**
+
 ```go
 ctx.EventBus.Subscribe("quick.event", func(e core.Event) {
     go func() {
         doWork()  // Non-blocking
     }()
 })
-```
+```text
 
 ### Anti-Pattern 4: Ignoring Handler Errors
 
 **Bad:**
+
 ```go
 ctx.EventBus.Subscribe("event", func(e core.Event) {
     result, _ := someOperation()  // Ignoring error!
     useResult(result)             // result might be invalid
 })
-```
+```text
 
 **Good:**
+
 ```go
 ctx.EventBus.Subscribe("event", func(e core.Event) {
     result, err := someOperation()
@@ -803,11 +817,12 @@ ctx.EventBus.Subscribe("event", func(e core.Event) {
     }
     useResult(result)
 })
-```
+```text
 
 ### Anti-Pattern 5: Storing Handlers
 
 **Bad:**
+
 ```go
 // Trying to unsubscribe later
 var savedHandler core.EventHandler
@@ -819,9 +834,10 @@ ctx.EventBus.Subscribe("event", savedHandler)
 
 // Later: try to unsubscribe
 // Can't! EventBus doesn't support unsubscribe in v1.0
-```
+```text
 
 **Good:**
+
 ```go
 // Register handlers during Init, keep them until shutdown
 func (m *Module) Init(ctx *core.Context) error {
@@ -832,7 +848,7 @@ func (m *Module) Init(ctx *core.Context) error {
 func (m *Module) handleEvent(e core.Event) {
     // Handler lives for entire module lifetime
 }
-```
+```text
 
 ---
 
@@ -841,6 +857,7 @@ func (m *Module) handleEvent(e core.Event) {
 ### Migrating from Direct Calls to Events
 
 **Before: Direct Module Calls**
+
 ```go
 parser := modules.NewParser(config)
 if err := parser.Process(ctx); err != nil {
@@ -856,9 +873,10 @@ builder := modules.NewBuilder(config)
 if err := builder.Process(ctx); err != nil {
     return err
 }
-```
+```text
 
 **After: Event-Driven**
+
 ```go
 // Register modules
 runtime := core.NewRuntime()
@@ -868,11 +886,12 @@ runtime.Register(modules.NewBuilder(config))
 
 // Run pipeline (modules communicate via events)
 runtime.Execute(ctx)
-```
+```text
 
 ### Migrating Existing Modules
 
 **Step 1: Add Event Publishing**
+
 ```go
 func (m *MyModule) Process(ctx *core.Context) error {
     // Before
@@ -893,9 +912,10 @@ func (m *MyModule) Process(ctx *core.Context) error {
     ctx.EventBus.Publish("after.mywork", m.Name(), result)
     return nil
 }
-```
+```text
 
 **Step 2: Add Event Subscriptions**
+
 ```go
 func (m *MyModule) Init(ctx *core.Context) error {
     // Subscribe to dependencies
@@ -907,9 +927,10 @@ func (m *MyModule) handleParsed(e core.Event) {
     models := e.Data.([]Model)
     m.process(models)
 }
-```
+```text
 
 **Step 3: Test Event Flow**
+
 ```go
 func TestEventIntegration(t *testing.T) {
     ctx := setupTestContext()
@@ -932,7 +953,7 @@ func TestEventIntegration(t *testing.T) {
     assert.NoError(t, err)
     assert.Equal(t, []string{"before", "after"}, eventsReceived)
 }
-```
+```text
 
 ---
 

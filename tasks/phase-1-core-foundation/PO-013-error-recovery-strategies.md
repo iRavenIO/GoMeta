@@ -51,7 +51,7 @@ func (rs *RetryStrategy) Retry(fn func() error, maxAttempts int) error {
 
     return fmt.Errorf("retry exhausted after %d attempts: %w", maxAttempts, lastErr)
 }
-```
+```text
 
 ---
 

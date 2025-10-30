@@ -1,8 +1,28 @@
 # GoMeta Agent Workflow - User Guide
 
-**Version:** 1.0
-**Date:** 2025-10-29
+**Version:** 1.1 (With Branch Protection)
+**Date:** October 30, 2025
+**Organization:** iRavenIO (GitHub Team)
 **Audience:** Product Owners, Developers, Project Managers
+
+---
+
+## 🔒 Important: Branch Protection Active
+
+**As of October 30, 2025**, the agent workflow integrates with GitHub branch protection:
+
+- All code must be merged via **Pull Request** (direct pushes blocked)
+- **4 automated CI/CD checks** must pass (build-test, lint-vet, vulnerability-scan, check-dockerfile)
+- **1+ approval required** (CODEOWNERS auto-assigns @koushamad)
+- **Linear history enforced** (squash/rebase merge only)
+
+This means the agent workflow automatically:
+
+- Creates feature branches (not pushes to main/master)
+- Creates PRs with proper descriptions
+- Waits for CI/CD checks to pass
+- Requests code review via CODEOWNERS
+- Only merges when all requirements met
 
 ---
 
@@ -21,9 +41,11 @@
 
 ## Introduction
 
-### What is the GoMeta Agent System?
+### What is the GoMeta Agent System
 
-The GoMeta Agent System is an **automated AI-driven development workflow** that takes user requests and delivers production-ready code through a coordinated pipeline of 17 specialized AI agents. From idea to deployed feature, the system handles:
+The GoMeta Agent System is an **automated AI-driven development workflow** that takes user requests and
+delivers production-ready code through a coordinated pipeline of 17 specialized AI agents. From idea to deployed
+feature, the system handles:
 
 - ✅ Requirements analysis and task definition
 - ✅ Architecture design and technical planning
@@ -34,9 +56,10 @@ The GoMeta Agent System is an **automated AI-driven development workflow** that 
 - ✅ Comprehensive documentation
 - ✅ Stakeholder notifications
 
-### Why Use This System?
+### Why Use This System
 
 **Benefits:**
+
 - 🚀 **40-50% faster development** compared to manual workflows
 - ✅ **Consistent quality** through automated quality gates
 - 📊 **Full traceability** from request to deployment
@@ -45,6 +68,7 @@ The GoMeta Agent System is an **automated AI-driven development workflow** that 
 - 🔔 **Proactive notifications** keeping stakeholders informed
 
 **Use Cases:**
+
 - New feature development
 - Bug fixes and improvements
 - Refactoring and optimization
@@ -60,23 +84,27 @@ The GoMeta Agent System is an **automated AI-driven development workflow** that 
 **5-Minute Setup:**
 
 1. **Ensure Prerequisites:**
+
    ```bash
    cd /Users/kousha/Sites/Local/GoMeta/GoMeta
    git status  # Should show clean working tree
    go version  # Should show 1.24.0+
-   ```
+
+```text
 
 2. **Read the Orchestration Guide:**
+
    ```bash
    # Open in your editor
    open /Users/kousha/Sites/Local/GoMeta/WORKFLOW_ORCHESTRATION.md
-   ```
+```text
 
 3. **Review Agent Files:**
+
    ```bash
    ls -la .claude/agents/
    # You should see 17 agent definition files
-   ```
+```text
 
 4. **Try a Sample Task:**
    - See [Complete Workflow Examples](#complete-workflow-examples) below
@@ -87,12 +115,14 @@ The GoMeta Agent System is an **automated AI-driven development workflow** that 
 Let's create a simple feature: **Add version command to CLI**
 
 **Step 1: Define Your Request (You)**
-```
+
+```text
 "I want to add a --version flag to the GoMeta CLI that prints the
 current version number (e.g., v0.1.0) when users run 'gometa --version'"
-```
+```text
 
 **Step 2: System Orchestrates (Automatic)**
+
 - Master Orchestrator receives request
 - Routes to Product Owner → Product Manager
 - Creates PM task with ID (e.g., PM-2025-10-29-002)
@@ -105,12 +135,14 @@ current version number (e.g., v0.1.0) when users run 'gometa --version'"
 - Notifications sent to stakeholders
 
 **Step 3: Monitor Progress (You)**
+
 - Check console output for real-time updates
 - Review reports in `reports/` directory
 - Receive notifications at key milestones
 - Listen to voice summaries (macOS `say` command)
 
 **Expected Timeline:**
+
 - Total: **2-3 hours** (mostly automated)
 - Your involvement: **5 minutes** (initial request only)
 
@@ -120,7 +152,7 @@ current version number (e.g., v0.1.0) when users run 'gometa --version'"
 
 ### The 17 Agents
 
-```
+```text
 ┌─────────────────────────────────────────────────┐
 │          ORCHESTRATION & MANAGEMENT             │
 ├─────────────────────────────────────────────────┤
@@ -172,16 +204,17 @@ current version number (e.g., v0.1.0) when users run 'gometa --version'"
 ├─────────────────────────────────────────────────┤
 │ 17. Project Handover Specialist - Final docs   │
 └─────────────────────────────────────────────────┘
-```
+```text
 
 ### The 10-Phase Workflow
 
-```
+```text
 Request → 0️⃣ Prep → 1️⃣ Product → 2️⃣ Architecture → 3️⃣ Development →
 4️⃣ Review → 5️⃣ CI/CD → 6️⃣ Pipeline → 7️⃣ Merge → 8️⃣ Docs → 9️⃣ Complete
-```
+```text
 
 Each phase has:
+
 - **Primary Agent:** Responsible for execution
 - **Duration Target:** Expected completion time
 - **Quality Gates:** Criteria to proceed to next phase
@@ -194,16 +227,18 @@ Each phase has:
 ### The Art of Writing Good Task Requests
 
 **❌ Bad Request (Too Vague):**
-```
+
+```text
 "Make the parser better"
-```
+```text
 
 **✅ Good Request (Clear & Specific):**
-```
+
+```text
 "Add dependency resolution to the parser module. When parsing model
 files, detect @depends directives and build a dependency graph. Detect
 circular dependencies and report errors with clear messages."
-```
+```text
 
 ### Anatomy of a Good Task Request
 
@@ -214,7 +249,8 @@ circular dependencies and report errors with clear messages."
 **5. Success Criteria:** How will you know it's done?
 
 **Template:**
-```
+
+```text
 I want to [ACTION] that [OUTCOME].
 
 Why: [BUSINESS JUSTIFICATION]
@@ -227,12 +263,13 @@ Requirements:
 - [REQUIREMENT 3]
 
 Success looks like: [ACCEPTANCE CRITERIA]
-```
+```text
 
 ### Example: Full Task Definition
 
 **Request:**
-```
+
+```text
 I want to add module dependency resolution to the GoMeta parser that
 automatically orders modules based on their dependencies.
 
@@ -256,9 +293,10 @@ Success looks like:
 - Existing projects without @depends directives still work
 - Test coverage ≥80% for new code
 - Documentation explains how to use @depends
-```
+```text
 
 **What Happens Next:**
+
 1. Product Manager creates detailed task (PM-YYYY-MM-DD-NNN)
 2. Architect designs solution and creates subtasks
 3. Developer implements with tests
@@ -277,10 +315,11 @@ Success looks like:
 **Task:** Add --version flag to CLI
 
 **User Request:**
-```
+
+```text
 Add a --version flag to the GoMeta CLI that prints "GoMeta v0.1.0"
 when users run 'gometa --version'
-```
+```text
 
 **Workflow Timeline:**
 
@@ -309,7 +348,8 @@ when users run 'gometa --version'
 **Task:** Add dependency resolution to parser
 
 **User Request:**
-```
+
+```text
 Add module dependency resolution to the parser. When parsing model
 files, detect @depends directives, build a dependency graph, and
 perform topological sorting. Detect circular dependencies and report
@@ -326,7 +366,7 @@ Requirements:
 - Clear error messages
 - Backward compatible
 - Test coverage ≥80%
-```
+```text
 
 **Workflow Timeline:**
 
@@ -356,9 +396,10 @@ Requirements:
 **Task:** Add authentication middleware
 
 **User Request:**
-```
+
+```text
 Add JWT authentication middleware to protect API endpoints
-```
+```text
 
 **Workflow with Failure:**
 
@@ -385,6 +426,7 @@ Add JWT authentication middleware to protect API endpoints
 **Iterations:** 2 (1 failure, 1 success)
 
 **Key Points:**
+
 - ✅ Failure was **automatically detected**
 - ✅ Root cause **automatically analyzed**
 - ✅ Fix instructions **automatically generated**
@@ -401,35 +443,41 @@ Add JWT authentication middleware to protect API endpoints
 #### Issue 1: Agent Seems Stuck (>30 minutes no progress)
 
 **Symptoms:**
+
 - Agent hasn't responded in 30-45 minutes
 - No updates in console
 
 **Solution:**
+
 1. Master Orchestrator will automatically detect stuck agents
 2. Will research the issue and provide hints
 3. May route to different agent if needed
 
 **Manual Override:**
-```
+
+```text
 "Check status of current task. Is the agent stuck?"
-```
+```text
 
 ---
 
 #### Issue 2: Code Review Rejection (Score <6.0)
 
 **Symptoms:**
+
 - Review score below 6.0
 - Multiple issues identified
 - Returned to developer
 
 **Solution:**
+
 1. **Automatic:** Reviewer creates specific fix tasks
 2. **Developer:** Implements fixes based on detailed feedback
 3. **Re-submit:** Goes through review again
 4. **Usually resolves:** Most issues fixed in 1-2 iterations
 
 **What You Can Do:**
+
 - Review the feedback in `docs/tasks/phase-X/REV-YYYY-MM-DD-NNN.md`
 - Check if requirements were clear
 - Provide additional context if needed
@@ -439,19 +487,23 @@ Add JWT authentication middleware to protect API endpoints
 #### Issue 3: Pipeline Keeps Failing
 
 **Symptoms:**
+
 - Pipeline fails multiple times (>3 attempts)
 - Same error repeating
 
 **Solution:**
+
 1. **Check Failure Report:** `reports/notifications/YYYY-MM-DD-HH-MM-pipeline-fail.md`
 2. **Review Error Details:** Look for patterns
 3. **Escalate if Needed:**
-   ```
+
+```text
    "The pipeline for PO-XXX has failed 4 times. Please escalate to
    architecture team for design review."
-   ```
+```text
 
 **Common Causes:**
+
 - Architectural issue (wrong approach)
 - Missing dependencies
 - Test environment problem
@@ -462,10 +514,12 @@ Add JWT authentication middleware to protect API endpoints
 #### Issue 4: Auto-Merge Not Happening
 
 **Symptoms:**
+
 - All checks pass ✅
 - But PR not merging automatically
 
 **Check These Conditions:**
+
 - ✅ All CI checks green?
 - ✅ Code review approved (score ≥8.0)?
 - ✅ No merge conflicts?
@@ -474,29 +528,33 @@ Add JWT authentication middleware to protect API endpoints
 - ✅ No "DO NOT MERGE" label?
 
 **Solution:**
-```
+
+```text
 "Check auto-merge conditions for PR #XXX. Why wasn't it merged?"
-```
+```text
 
 ---
 
 ### Getting Help
 
 **For Technical Issues:**
+
 1. Check this guide first
 2. Review `WORKFLOW_ORCHESTRATION.md`
 3. Check agent performance report: `AGENT_PERFORMANCE_OPTIMIZATION.md`
 4. Ask Master Orchestrator for status report
 
 **For Process Questions:**
+
 1. See examples in this guide
 2. Review completed tasks in `docs/tasks/`
 3. Check `CHANGELOG.md` for similar changes
 
 **For System Issues:**
-```
+
+```text
 "Generate a diagnostic report for the current workflow state"
-```
+```text
 
 ---
 
@@ -505,6 +563,7 @@ Add JWT authentication middleware to protect API endpoints
 ### For Product Owners
 
 **✅ DO:**
+
 - Define clear business value for each task
 - Prioritize tasks appropriately (P0/P1/P2/P3)
 - Provide context and background
@@ -512,6 +571,7 @@ Add JWT authentication middleware to protect API endpoints
 - Review phase progress regularly
 
 **❌ DON'T:**
+
 - Create vague tasks like "make it better"
 - Skip priority assignment
 - Change requirements mid-implementation
@@ -522,6 +582,7 @@ Add JWT authentication middleware to protect API endpoints
 ### For Developers
 
 **✅ DO:**
+
 - Read PM task and architecture review carefully
 - Follow Go idioms and project standards
 - Write comprehensive tests (≥80% coverage)
@@ -529,6 +590,7 @@ Add JWT authentication middleware to protect API endpoints
 - Format code before committing
 
 **❌ DON'T:**
+
 - Skip reading architecture decisions
 - Ignore test coverage requirements
 - Commit directly to main (use workflow)
@@ -539,6 +601,7 @@ Add JWT authentication middleware to protect API endpoints
 ### For Everyone
 
 **✅ DO:**
+
 - Trust the automation (it's designed to work)
 - Monitor notifications and reports
 - Provide feedback when things don't work
@@ -546,6 +609,7 @@ Add JWT authentication middleware to protect API endpoints
 - Celebrate successes (check voice summaries)
 
 **❌ DON'T:**
+
 - Manually intervene in happy path
 - Bypass quality gates
 - Skip reading reports
@@ -555,9 +619,10 @@ Add JWT authentication middleware to protect API endpoints
 
 ## FAQ
 
-### Q1: How long does a typical task take?
+### Q1: How long does a typical task take
 
 **A:** Depends on complexity:
+
 - **Small (S):** 1-2 hours
 - **Medium (M):** 3-6 hours
 - **Large (L):** 1-2 days
@@ -567,9 +632,10 @@ Most of this is automated. Your involvement: **2-10 minutes** for the initial re
 
 ---
 
-### Q2: What if I need to make a quick fix?
+### Q2: What if I need to make a quick fix
 
 **A:** For emergency hotfixes:
+
 1. Still use the workflow (it's fast!)
 2. Mark as **P0 (Critical)** priority
 3. Use **hotfix/** branch naming
@@ -580,34 +646,39 @@ Even "quick" manual fixes take time. Let the system handle it.
 
 ---
 
-### Q3: Can I review code manually?
+### Q3: Can I review code manually
 
 **A:** Yes, but not necessary:
+
 - ✅ Senior Code Reviewer agent is thorough (uses weighted scoring)
 - ✅ Catches bugs, regressions, and quality issues
 - ✅ Applies consistent standards
 
 **Optional Human Review:**
+
 - Critical security features
 - Major architectural changes
 - User-facing breaking changes
 
 To request human review:
-```
+
+```text
 "Add manual-review label to PR #XXX. Human approval required."
-```
+```text
 
 ---
 
-### Q4: What if the architect makes a bad decision?
+### Q4: What if the architect makes a bad decision
 
 **A:** Provide feedback:
-```
+
+```text
 "Review architecture decision ARCH-2025-10-29-XXX. I think we should
 use approach B instead of approach A because [REASON]."
-```
+```text
 
 The system will:
+
 1. Re-evaluate with your input
 2. Update architecture document
 3. Adjust subtasks if needed
@@ -615,106 +686,121 @@ The system will:
 
 ---
 
-### Q5: How do I know what's happening right now?
+### Q5: How do I know what's happening right now
 
 **A:** Multiple ways to monitor:
 
 1. **Real-time Console Output:**
-   ```
+
+```json
    [INFO] Phase 3: Development in progress...
    [SUCCESS] Tests passing (87% coverage)
-   ```
+```text
 
 2. **Check Reports Directory:**
+
    ```bash
    ls -lt reports/notifications/
    # Shows recent notifications
-   ```
+```text
 
 3. **Ask for Status:**
-   ```
+
+```text
    "What's the status of task PO-XXX?"
-   ```
+```text
 
 4. **Check Dashboard:**
-   ```
+
+```text
    "Generate current project dashboard"
-   ```
+```text
 
 ---
 
-### Q6: Can I run multiple tasks in parallel?
+### Q6: Can I run multiple tasks in parallel
 
 **A:** Yes! The system supports parallel execution:
 
 **Scenario 1:** Independent subtasks
-```
+
+```text
 If architect creates 3 independent subtasks, they can run in parallel
 Reduces total time by 40-50%
-```
+```text
 
 **Scenario 2:** Separate features
-```
+
+```text
 You can start multiple features simultaneously
 Each goes through its own workflow
 Master Orchestrator coordinates all
-```
+```text
 
 **Limitation:**
+
 - Max 3 parallel tasks recommended
 - Depends on agent capacity
 - Monitor system performance
 
 ---
 
-### Q7: What happens to my data?
+### Q7: What happens to my data
 
 **A:** All workflow data is stored locally:
 
 **Task Documentation:**
+
 - `docs/tasks/<phase>/<task-id>.md`
 
 **Reports:**
+
 - `reports/daily/YYYY-MM-DD.md`
 - `reports/notifications/YYYY-MM-DD-HH-MM-*.md`
 
 **Code:**
+
 - Git repository (`.git/`)
 
 **Metrics:**
+
 - JSON files in `reports/metrics/`
 
 **Nothing leaves your machine.** All agent processing is local or via your Claude Code subscription.
 
 ---
 
-### Q8: How do I optimize performance?
+### Q8: How do I optimize performance
 
 **A:** See `AGENT_PERFORMANCE_OPTIMIZATION.md` for detailed strategies:
 
 **Quick Wins:**
+
 - ✅ Software Architect already switched to Sonnet (3x faster)
 - ✅ Use clear, specific task requests (reduces back-and-forth)
 - ✅ Provide complete requirements upfront
 - ✅ Enable parallel execution for independent subtasks
 
 **Advanced:**
+
 - ✅ Implement caching for repeat operations
 - ✅ Use templates for common task types
 - ✅ Monitor metrics and identify bottlenecks
 
 ---
 
-### Q9: Can I customize the workflow?
+### Q9: Can I customize the workflow
 
 **A:** Yes, agents are configurable:
 
 **Agent Files:**
+
 ```bash
 .claude/agents/<agent-name>.md
-```
+```text
 
 **What You Can Customize:**
+
 - Model selection (haiku/sonnet/opus)
 - Prompt instructions
 - Quality thresholds
@@ -722,6 +808,7 @@ Master Orchestrator coordinates all
 - Notification preferences
 
 **Example: Change review threshold**
+
 ```markdown
 # In .claude/agents/senior-code-reviewer.md
 
@@ -729,34 +816,38 @@ Master Orchestrator coordinates all
 
 - Score ≥ 8.0: APPROVED  # Default
 - Score ≥ 9.0: APPROVED  # Stricter
-```
+```text
 
 **Recommendation:** Start with defaults, customize after testing.
 
 ---
 
-### Q10: What if something breaks?
+### Q10: What if something breaks
 
 **A:** The system has multiple safety nets:
 
 **1. Quality Gates:**
+
 - Code review catches bugs before merge
 - Pipeline tests catch regressions
 - Auto-merge only when ALL checks pass
 
 **2. Failure Recovery:**
+
 - Automatic failure detection and routing
 - Fix instructions provided to agents
 - Retry logic with exponential backoff
 
 **3. Rollback:**
+
 ```bash
 # Manual rollback if needed
 git revert <commit-sha>
 git push origin main
-```
+```text
 
 **4. Support:**
+
 - Check troubleshooting section above
 - Review failure reports in `reports/notifications/`
 - Ask Master Orchestrator for diagnostics
@@ -765,7 +856,8 @@ git push origin main
 
 ## Conclusion
 
-The GoMeta Agent Workflow System provides **end-to-end automation** from idea to production-ready code. By following this guide, you can:
+The GoMeta Agent Workflow System provides **end-to-end automation** from idea to production-ready code. By
+following this guide, you can:
 
 ✅ **Define clear tasks** that agents can execute efficiently
 ✅ **Monitor progress** through console, reports, and notifications
@@ -781,6 +873,7 @@ The GoMeta Agent Workflow System provides **end-to-end automation** from idea to
 4. ✅ **Scale up** (larger, more complex tasks)
 
 **Remember:** The system is designed to **work autonomously** in the happy path. Your job is to:
+
 - Provide clear requirements
 - Monitor key milestones
 - Intervene only when necessary

@@ -7,21 +7,26 @@ Each module in GoMeta is responsible for a specific stage of the build lifecycle
 ## 🧩 Core Modules
 
 ### 1. `parser`
+
 Reads Go model files and extracts:
+
 - Struct definitions
 - Field types and tags
 - Directive comments (`@model`, `@table`, etc.)
 - Custom actions and routes
 
 Outputs:
+
 - JSON metadata file in `/generated/meta/models.json`
 
 ---
 
 ### 2. `generator`
+
 Transforms metadata into code using templates.
 
 Responsibilities:
+
 - CRUD route generation
 - Validation structs
 - Request/response files
@@ -31,9 +36,11 @@ Responsibilities:
 ---
 
 ### 3. `template`
+
 Provides a dynamic engine for rendering and injecting templates.
 
 Features:
+
 - Conditional template injection (based on rules)
 - Supports Go templates (`text/template`)
 - Extendable via plugin YAML files
@@ -41,9 +48,11 @@ Features:
 ---
 
 ### 4. `policy`
+
 Handles authorization rules at generation time.
 
 Examples:
+
 - Adds middleware for policies
 - Generates `CanCreate`, `CanEdit`, etc.
 - Integrates with `goauth` for token verification
@@ -51,7 +60,9 @@ Examples:
 ---
 
 ### 5. `admin`
+
 Generates admin UI metadata:
+
 - Fields, labels, visibility
 - Custom actions (based on `@action`)
 - Relationship rendering (dropdowns, references)
@@ -59,9 +70,11 @@ Generates admin UI metadata:
 ---
 
 ### 6. `builder`
+
 Compiles the generated code into a runnable binary.
 
 Responsibilities:
+
 - Dependency management
 - Auto imports
 - Final packaging
@@ -69,7 +82,9 @@ Responsibilities:
 ---
 
 ### 7. `cli`
+
 Registers CLI commands:
+
 - `generate`, `build`, `run`
 - `create model`, `create action`, `create plugin`
 - Extensible by plugins
@@ -92,6 +107,7 @@ Each module reads/writes a shared `Context` map.
 ## 🔌 Extending Modules
 
 Each module can expose hooks:
+
 ```go
 type ModuleHook struct {
     Before func(ctx *Context) error

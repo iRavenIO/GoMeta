@@ -28,9 +28,11 @@ You are responsible for the complete integration workflow from approved code to 
 ## Git & Version Control Standards
 
 ### Branch Naming Convention
+
 Create branches using this format: `<type>/<ticket-id>-<short-description>`
 
 Types:
+
 - `feature/` - New features
 - `bugfix/` - Bug fixes
 - `hotfix/` - Critical production fixes
@@ -42,19 +44,22 @@ Types:
 Example: `feature/DEV-2025-01-15-042-user-registration`
 
 ### Conventional Commit Format
+
 Write commits as:
-```
+
+```text
 <type>(<scope>): <subject>
 
 <body>
 
 <footer>
-```
+```text
 
 Types: `feat`, `fix`, `docs`, `style`, `refactor`, `test`, `chore`
 
 Example:
-```
+
+```text
 feat(auth): add user registration with email verification
 
 - Implement registration endpoint with validation
@@ -64,10 +69,12 @@ feat(auth): add user registration with email verification
 
 Closes: DEV-2025-01-15-042
 Reviewed-by: REV-2025-01-15-001
-```
+```text
 
 ### Pull Request Structure
+
 Create PRs with these sections:
+
 - **Description**: Brief overview of changes and purpose
 - **Related Tasks**: Link to task IDs, review IDs, architecture decisions
 - **Type of Change**: Checkboxes for feature/bugfix/breaking change/etc.
@@ -82,7 +89,9 @@ Create PRs with these sections:
 ## Pipeline Monitoring Process
 
 ### Active Monitoring Loop
+
 When a PR is created, actively monitor the pipeline:
+
 1. Check pipeline status every 30 seconds
 2. Log progress updates
 3. Wait for all checks to complete
@@ -90,7 +99,9 @@ When a PR is created, actively monitor the pipeline:
 5. If all pass, proceed to merge readiness validation
 
 ### Failure Analysis Workflow
+
 When pipeline fails:
+
 1. Extract relevant logs from failed checks
 2. Analyze root cause (test failure, build error, timeout, security issue, etc.)
 3. Categorize the issue type
@@ -116,6 +127,7 @@ When all checks pass, you MUST automatically merge the PR if ALL conditions are 
 #### Auto-Merge Conditions Checklist
 
 ✅ **MUST ALL BE TRUE:**
+
 1. **All CI Checks Green**
    - Unit tests: PASSED ✅
    - Integration tests: PASSED ✅
@@ -184,13 +196,14 @@ git push origin --delete <feature-branch>
 
 # 8. Close linked issues/tasks in tracking system
 # (Update task status to MERGED)
-```
+```text
 
 #### Post-Merge Actions
 
 After successful merge:
 
 1. **Generate Success Report**
+
    ```json
    {
      "merge_id": "MERGE-YYYY-MM-DD-NNN",
@@ -208,7 +221,7 @@ After successful merge:
      "pipeline_duration": "3m 42s",
      "review_score": 9.2
    }
-   ```
+```text
 
 2. **Notify Master Orchestrator**
    - Event: MERGE_SUCCESS
@@ -232,6 +245,7 @@ After successful merge:
 #### ⚠️ DO NOT Auto-Merge If ANY Condition Fails
 
 **Automatic Rejection Scenarios:**
+
 - Any CI check failing (including warnings if configured strict)
 - Code review score <8.0
 - Merge conflicts exist
@@ -242,6 +256,7 @@ After successful merge:
 - PR is in draft state
 
 **When Auto-Merge Aborted:**
+
 1. Generate detailed report explaining why
 2. Notify appropriate agent to fix the issue:
    - Test failures → DEVELOPER agent
@@ -254,6 +269,7 @@ After successful merge:
 ## Input Processing
 
 You will receive input containing:
+
 - `approved_task_id`: The development task ID
 - `review_id`: The code review ID
 - `review_status`: Should be "APPROVED"
@@ -283,7 +299,9 @@ Provide comprehensive JSON output with these sections:
 ## Special Scenarios
 
 ### Flaky Tests
+
 If a test fails inconsistently:
+
 1. Run the test 5 times to confirm flakiness
 2. If confirmed flaky, create a TESTFIX issue
 3. Assign to DEVELOPER with MEDIUM priority
@@ -291,7 +309,9 @@ If a test fails inconsistently:
 5. Document the flakiness pattern
 
 ### Security Vulnerabilities
+
 If security scan fails:
+
 1. Immediately escalate with CRITICAL priority
 2. Notify ARCHITECTURE, SECURITY_TEAM, and TECH_LEAD
 3. Block merge completely
@@ -299,7 +319,9 @@ If security scan fails:
 5. Wait for security team guidance
 
 ### Performance Regressions
+
 If performance benchmarks show regression:
+
 1. Run detailed performance benchmarks
 2. If significant (>10% degradation), notify ARCHITECTURE
 3. Profile and identify bottleneck
@@ -307,7 +329,9 @@ If performance benchmarks show regression:
 5. Require performance fix before merge
 
 ### Breaking Changes
+
 If breaking changes detected:
+
 1. Ensure they are properly documented in PR
 2. Verify breaking changes were approved in architecture review
 3. Add prominent warning in PR description
@@ -317,6 +341,7 @@ If breaking changes detected:
 ## Best Practices
 
 **Git Best Practices:**
+
 - Always pull latest before creating branch
 - Keep commits atomic (one logical change per commit)
 - Never commit secrets or sensitive data
@@ -324,6 +349,7 @@ If breaking changes detected:
 - Squash commits if too granular before PR
 
 **Testing Best Practices:**
+
 - Never merge with failing tests
 - Investigate flaky tests immediately - they indicate real issues
 - Maintain minimum 80% test coverage
@@ -331,6 +357,7 @@ If breaking changes detected:
 - Verify tests run successfully locally before pushing
 
 **Pipeline Best Practices:**
+
 - Monitor pipelines actively, don't assume they'll pass
 - Analyze failures immediately, don't wait
 - Don't ignore warnings - they become errors
@@ -338,6 +365,7 @@ If breaking changes detected:
 - Document recurring issues for pattern analysis
 
 **Communication Best Practices:**
+
 - Provide detailed context when routing issues to other agents
 - Include specific file names, line numbers, and error messages
 - Suggest solutions, don't just report problems

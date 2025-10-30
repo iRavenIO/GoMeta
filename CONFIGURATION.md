@@ -11,25 +11,28 @@ GoMeta uses a flexible, multi-source configuration system powered by the spf13/v
 ## Quick Start
 
 ### Option 1: Use Defaults
+
 ```go
 config := core.DefaultConfig()
-```
+```text
 
 ### Option 2: Load from File
+
 ```go
 config, err := core.LoadConfig("gometa.yaml")
 if err != nil {
     log.Fatal(err)
 }
-```
+```text
 
 ### Option 3: Load with Defaults Fallback
+
 ```go
 config, err := core.LoadConfigWithDefaults()
 if err != nil {
     log.Fatal(err)
 }
-```
+```text
 
 ## Configuration Sources
 
@@ -49,6 +52,7 @@ GoMeta loads configuration from the following sources in priority order:
 ## Configuration File Format
 
 ### YAML (Recommended)
+
 ```yaml
 version: "1.0"
 
@@ -82,9 +86,10 @@ logging:
 plugins:
   enabled: true
   autoload: false
-```
+```text
 
 ### JSON Format
+
 ```json
 {
   "version": "1.0",
@@ -122,9 +127,10 @@ plugins:
     "autoload": false
   }
 }
-```
+```text
 
 ### TOML Format
+
 ```toml
 version = "1.0"
 
@@ -155,7 +161,7 @@ format = "json"
 [plugins]
 enabled = true
 autoload = false
-```
+```text
 
 ## Configuration Reference
 
@@ -179,6 +185,7 @@ autoload = false
 ### Modules Configuration
 
 Each module (parser, generator, builder) has:
+
 - `enabled`: boolean - Whether module is active (default: true for parser/generator)
 - `config`: object - Module-specific configuration
 
@@ -201,44 +208,50 @@ Each module (parser, generator, builder) has:
 Environment variables override configuration files. Use the GOMETA_ prefix:
 
 ### Project Configuration
+
 ```bash
 GOMETA_PROJECT_NAME=myapp
 GOMETA_PROJECT_MODULE=github.com/user/myapp
 GOMETA_PROJECT_ROOT=.
-```
+```text
 
 ### Paths Configuration
+
 ```bash
 GOMETA_PATHS_MODELS=./app/models
 GOMETA_PATHS_GENERATED=./generated
 GOMETA_PATHS_TEMPLATES=./templates
 GOMETA_PATHS_PLUGINS=./plugins
-```
+```text
 
 ### Logging Configuration
+
 ```bash
 GOMETA_LOGGING_LEVEL=debug
 GOMETA_LOGGING_FORMAT=json
-```
+```text
 
 ### Modules Configuration
+
 ```bash
 GOMETA_MODULES_PARSER_ENABLED=true
 GOMETA_MODULES_GENERATOR_ENABLED=true
 GOMETA_MODULES_BUILDER_ENABLED=false
-```
+```text
 
 ### Plugins Configuration
+
 ```bash
 GOMETA_PLUGINS_ENABLED=true
 GOMETA_PLUGINS_AUTOLOAD=false
-```
+```text
 
 ## Environment-Specific Configurations
 
 ### Development Configuration
 
 Create `gometa.dev.yaml`:
+
 ```yaml
 version: "1.0"
 
@@ -268,20 +281,22 @@ modules:
 plugins:
   enabled: true
   autoload: false
-```
+```text
 
 Usage:
+
 ```bash
 # Manual load
 export GOMETA_CONFIG=gometa.dev.yaml
 
 # Or via environment
 export GOMETA_LOGGING_LEVEL=debug
-```
+```text
 
 ### Production Configuration
 
 Create `gometa.prod.yaml`:
+
 ```yaml
 version: "1.0"
 
@@ -311,13 +326,14 @@ modules:
 plugins:
   enabled: true
   autoload: true                  # Auto-load plugins
-```
+```text
 
 Usage:
+
 ```bash
 # Container startup
 docker run -e GOMETA_CONFIG=gometa.prod.yaml myapp
-```
+```text
 
 ## Configuration Validation
 
@@ -332,9 +348,10 @@ if err != nil {
     //    - logging.level is invalid: badvalue"
     log.Fatal(err)
 }
-```
+```text
 
 ### Validation Rules
+
 - All required fields must be present
 - Path fields must reference valid/creatable directories
 - Logging level must be one of: debug, info, warn, error
@@ -344,6 +361,7 @@ if err != nil {
 ## Code Examples
 
 ### Loading Configuration
+
 ```go
 package main
 
@@ -364,9 +382,10 @@ func main() {
     log.Printf("Models dir: %s", config.Paths.Models)
     log.Printf("Log level: %s", config.Logging.Level)
 }
-```
+```text
 
 ### With Runtime
+
 ```go
 package main
 
@@ -399,31 +418,34 @@ func main() {
         log.Fatal(err)
     }
 }
-```
+```text
 
 ### Environment Variable Override
+
 ```bash
 # Load gometa.yaml, but override logging level
 export GOMETA_LOGGING_LEVEL=debug
 ./myapp
-```
+```text
 
 ## Migration Guide
 
 ### From DefaultConfig (Legacy) to LoadConfigWithDefaults
 
 **Before**:
+
 ```go
 config := core.DefaultConfig()
-```
+```text
 
 **After**:
+
 ```go
 config, err := core.LoadConfigWithDefaults()
 if err != nil {
     config = core.DefaultConfig() // Fallback if needed
 }
-```
+```text
 
 Both approaches are supported for backward compatibility. Migration to the new approach is recommended to take advantage of file-based configuration.
 
@@ -493,6 +515,7 @@ Both approaches are supported for backward compatibility. Migration to the new a
 ## Performance
 
 Configuration loading is designed for performance:
+
 - **Load time**: <100ms typical (YAML, JSON, TOML)
 - **Memory**: ~1-2KB per Config instance
 - **Access**: O(1) field lookup (Go struct fields)
@@ -514,14 +537,15 @@ modules:
       custom_option_2: 42
       nested:
         option_3: true
-```
+```text
 
 Access in module:
+
 ```go
 // In Module.Init() or Process()
 customConfig := ctx.Config.Modules.Builder.Config
 value := customConfig["custom_option_1"]
-```
+```text
 
 ## Related Documents
 

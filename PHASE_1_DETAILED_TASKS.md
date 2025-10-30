@@ -25,6 +25,7 @@
 **Description**: Implement atomic transaction support for context updates
 
 **Acceptance Criteria**:
+
 - [ ] `Transaction` struct implemented
 - [ ] Context has `BeginTransaction()` method
 - [ ] `Commit()` and `Rollback()` methods work correctly
@@ -57,13 +58,15 @@ type TransactionState struct {
 // - (t *Transaction) Commit() error
 // - (t *Transaction) Rollback() error
 // - (c *Context) GetTransaction(id string) (*Transaction, bool)
-```
+```text
 
 **Files to Create**:
+
 - `core/transaction.go`
 - `core/transaction_test.go`
 
 **Files to Modify**:
+
 - `core/context.go` (add transaction methods)
 - `core/context_test.go` (add transaction tests)
 
@@ -79,6 +82,7 @@ type TransactionState struct {
 **Description**: Implement event publication and subscription mechanism for inter-module communication
 
 **Acceptance Criteria**:
+
 - [ ] `EventBus` struct implemented
 - [ ] `Subscribe()` and `Publish()` methods work
 - [ ] Multiple subscribers per event supported
@@ -114,13 +118,15 @@ type EventBus struct {
 // - (b *EventBus) Publish(event *Event) error
 // - (b *EventBus) PublishAsync(event *Event) error
 // - (b *EventBus) SubscriberCount(eventType string) int
-```
+```text
 
 **Files to Create**:
+
 - `core/events.go`
 - `core/events_test.go`
 
 **Files to Modify**:
+
 - `core/context.go` (add EventBus field and methods)
 
 **Estimated Time**: 2 days
@@ -135,6 +141,7 @@ type EventBus struct {
 **Description**: Track context state changes with version history and rollback capability
 
 **Acceptance Criteria**:
+
 - [ ] Versioning system tracks all Set() operations
 - [ ] Rollback to previous version supported
 - [ ] Version metadata (timestamp, author) captured
@@ -168,9 +175,10 @@ type VersionHistory struct {
 // - (c *Context) RollbackTo(versionID int64) error
 // - (c *Context) CurrentVersion(key string) int64
 // - (c *Context) SetVersioning(enabled bool)
-```
+```text
 
 **Files to Create**:
+
 - `core/versioning.go`
 - `core/versioning_test.go`
 
@@ -188,6 +196,7 @@ type VersionHistory struct {
 **Description**: Implement directed acyclic graph (DAG) for module dependency resolution
 
 **Acceptance Criteria**:
+
 - [ ] Modules can declare dependencies
 - [ ] DAG built correctly
 - [ ] Circular dependency detection
@@ -218,13 +227,15 @@ type DependencyGraph struct {
 // - (dg *DependencyGraph) HasCircularDependency() bool
 // - (dg *DependencyGraph) GetDependencies(moduleName string) []string
 // - (dg *DependencyGraph) Validate() error
-```
+```text
 
 **Files to Create**:
+
 - `core/dependencies.go`
 - `core/dependencies_test.go`
 
 **Files to Modify**:
+
 - `core/module.go` (add Dependencies() method to interface)
 - `core/registry.go` (integrate dependency resolution)
 
@@ -240,6 +251,7 @@ type DependencyGraph struct {
 **Description**: Track module lifecycle state (idle, loading, active, error, shutdown)
 
 **Acceptance Criteria**:
+
 - [ ] Module state enum defined
 - [ ] State transitions validated
 - [ ] State change events published
@@ -276,13 +288,15 @@ type ModuleStatus struct {
 // - (r *Registry) GetModuleStatus(name string) (*ModuleStatus, bool)
 // - (r *Registry) GetAllModuleStatuses() []*ModuleStatus
 // - (r *Registry) SetModuleState(name string, state ModuleState, err error)
-```
+```text
 
 **Files to Create**:
+
 - `core/module_state.go`
 - `core/module_state_test.go`
 
 **Files to Modify**:
+
 - `core/registry.go` (add state management)
 - `core/runtime.go` (update state during lifecycle)
 
@@ -300,6 +314,7 @@ type ModuleStatus struct {
 **Description**: Integrate spf13/viper for multi-format configuration support
 
 **Acceptance Criteria**:
+
 - [ ] YAML, JSON, TOML support added
 - [ ] Configuration file loading works
 - [ ] Environment variable overrides work
@@ -326,14 +341,16 @@ type ModuleStatus struct {
 // - ReloadConfig() error
 // - WatchConfigFile(callback func()) error
 // - Validate() error
-```
+```text
 
 **Files to Create**:
+
 - `core/config_loader.go`
 - `core/config_loader_test.go`
 - `gometa.example.yaml` (example config file)
 
 **Files to Modify**:
+
 - `core/config.go`
 - `go.mod` (add spf13/viper dependency)
 
@@ -349,6 +366,7 @@ type ModuleStatus struct {
 **Description**: Implement configuration validation with helpful error messages
 
 **Acceptance Criteria**:
+
 - [ ] Validation rules for all config fields
 - [ ] Type checking
 - [ ] Value range validation
@@ -378,9 +396,10 @@ type ConfigValidator struct {
 // - (cv *ConfigValidator) AddRule(rule ValidationRule)
 // - (cv *ConfigValidator) Validate(config *Config) []error
 // - (cv *ConfigValidator) ValidateField(field string, value interface{}) error
-```
+```text
 
 **Files to Create**:
+
 - `core/config_validation.go`
 - `core/config_validation_test.go`
 
@@ -397,6 +416,7 @@ type ConfigValidator struct {
 **Description**: Define comprehensive error types for the framework
 
 **Acceptance Criteria**:
+
 - [ ] Error interface hierarchy created
 - [ ] Specific error types for each subsystem
 - [ ] Error codes defined and documented
@@ -435,9 +455,10 @@ type GoMetaError struct {
 // - NewGoMetaError(code ErrorCode, message string, cause error) *GoMetaError
 // - IsGoMetaError(err error, code ErrorCode) bool
 // - IsTransient(err error) bool
-```
+```text
 
 **Files to Create**:
+
 - `core/errors.go`
 - `core/errors_test.go`
 
@@ -452,6 +473,7 @@ type GoMetaError struct {
 **Description**: Support collecting and reporting multiple errors from modules
 
 **Acceptance Criteria**:
+
 - [ ] MultiError struct implemented
 - [ ] Add errors with context
 - [ ] Format multiple errors nicely
@@ -478,9 +500,10 @@ type MultiError struct {
 // - (me *MultiError) Error() string
 // - (me *MultiError) Count() int
 // - (me *MultiError) Filter(predicate func(error) bool) []error
-```
+```text
 
 **Files to Modify**:
+
 - `core/errors.go`
 - `core/errors_test.go`
 - `core/runtime.go` (collect errors from modules)
@@ -496,6 +519,7 @@ type MultiError struct {
 **Description**: Implement error recovery and retry mechanisms
 
 **Acceptance Criteria**:
+
 - [ ] Retry policy struct defined
 - [ ] Exponential backoff support
 - [ ] Circuit breaker pattern (optional)
@@ -524,9 +548,10 @@ type BackoffStrategy interface {
 // - (rp *RetryPolicy) Execute(fn func() error) error
 // - ExponentialBackoff(initialDelay time.Duration, maxDelay time.Duration) BackoffStrategy
 // - NewRetryPolicy(maxRetries int) *RetryPolicy
-```
+```text
 
 **Files to Create**:
+
 - `core/recovery.go`
 - `core/recovery_test.go`
 
@@ -543,6 +568,7 @@ type BackoffStrategy interface {
 **Description**: Integrate structured logging using log/slog (Go 1.21+)
 
 **Acceptance Criteria**:
+
 - [ ] slog integration complete
 - [ ] Multiple log levels supported
 - [ ] Structured fields added to logs
@@ -579,13 +605,15 @@ type LogConfig struct {
 // - (l *Logger) Warn(msg string, fields ...slog.Attr)
 // - (l *Logger) Error(msg string, fields ...slog.Attr)
 // - (l *Logger) WithFields(fields map[string]interface{}) *Logger
-```
+```text
 
 **Files to Create**:
+
 - `core/logger.go`
 - `core/logger_test.go`
 
 **Files to Modify**:
+
 - `core/context.go` (replace log.Logger with new Logger)
 - `core/runtime.go` (update logger usage)
 
@@ -600,6 +628,7 @@ type LogConfig struct {
 **Description**: Add context information to all log messages
 
 **Acceptance Criteria**:
+
 - [ ] Request/trace ID propagation
 - [ ] Module name in logs
 - [ ] Phase information in logs
@@ -625,9 +654,10 @@ type LogConfig struct {
 // Methods:
 // - (c *Context) WithLogContext(ctx *LogContext)
 // - (c *Context) LogWithContext(level string, msg string, fields ...)
-```
+```text
 
 **Files to Modify**:
+
 - `core/context.go`
 - `core/logger.go`
 
@@ -644,6 +674,7 @@ type LogConfig struct {
 **Description**: Set up testing infrastructure and utilities
 
 **Acceptance Criteria**:
+
 - [ ] testify assertions configured
 - [ ] Test fixtures created
 - [ ] Table-driven test pattern established
@@ -663,9 +694,10 @@ type LogConfig struct {
 // - NewTestRuntime() *Runtime
 // - AssertNoRaceCondition(t *testing.T, fn func())
 // - BenchmarkContext(b *testing.B, fn func(*Context))
-```
+```text
 
 **Files to Create**:
+
 - `test/helpers.go`
 - `test/fixtures.go`
 - `.github/workflows/ci.yml` (GitHub Actions config)
@@ -683,6 +715,7 @@ type LogConfig struct {
 **Description**: Add comprehensive godoc comments to all core files
 
 **Acceptance Criteria**:
+
 - [ ] All public types documented
 - [ ] All public functions documented
 - [ ] Code examples provided where helpful
@@ -692,6 +725,7 @@ type LogConfig struct {
 - [ ] godoc validates without warnings
 
 **Files to Update**:
+
 - `core/runtime.go`
 - `core/context.go` (with new features)
 - `core/registry.go`
@@ -710,6 +744,7 @@ type LogConfig struct {
 **Description**: Update CLAUDE.md with new Phase 1 patterns and APIs
 
 **Acceptance Criteria**:
+
 - [ ] All new subsystems documented
 - [ ] Usage examples provided
 - [ ] Design patterns explained
@@ -718,6 +753,7 @@ type LogConfig struct {
 - [ ] Development flow clarified
 
 **Files to Modify**:
+
 - `/Users/kousha/Sites/Local/GoMeta/CLAUDE.md`
 
 **Estimated Time**: 1.5 days
@@ -730,7 +766,7 @@ type LogConfig struct {
 
 ### Week 1 (Oct 29 - Nov 1)
 
-```
+```text
 Monday (Oct 29)
 - Kickoff meeting
 - Team assignments
@@ -751,11 +787,11 @@ Thursday-Friday (Nov 1-2)
 Weekend
 - Code review on completed tasks
 - Prepare for Week 2
-```
+```text
 
 ### Week 2 (Nov 5 - Nov 9)
 
-```
+```text
 Monday (Nov 5)
 - Task 1.2 complete
 - Task 1.3 complete
@@ -782,11 +818,11 @@ Late Friday
 - Tests all passing
 - Coverage check
 - Phase 1 completion prep
-```
+```text
 
 ### EOW Friday Nov 9
 
-```
+```yaml
 - Phase 1 completion review
 - All tests passing
 - 80%+ coverage achieved
@@ -794,11 +830,11 @@ Late Friday
 - Documentation complete
 - Retrospective meeting
 - Phase 2 kickoff planning
-```
+```text
 
 ### Critical Path Dependencies
 
-```
+```text
 Test Framework (T.1)
     ↓
 Core Enhancements (1.1, 1.2, 1.3, 2.1, 2.2, 4.1-4.3, 5.1)
@@ -810,7 +846,7 @@ All with Tests Written
 Documentation (D.1, D.2)
     ↓
 Phase 1 Complete
-```
+```text
 
 ---
 
@@ -845,6 +881,7 @@ Phase 1 Complete
 ## RESOURCES & TOOLS
 
 ### Development Tools
+
 - GoLand or VS Code with Go extension
 - Git for version control
 - GitHub for PR reviews
@@ -852,12 +889,14 @@ Phase 1 Complete
 - golangci-lint for code quality
 
 ### Testing Tools
+
 - testify (assertions)
 - testing package (golang native)
 - Golden files for expected outputs
 - Benchmarking with testing.B
 
 ### Documentation Tools
+
 - godoc for API docs
 - Markdown for guides
 - GitHub Pages for hosting
@@ -867,18 +906,22 @@ Phase 1 Complete
 ## RISK MITIGATION
 
 ### Risk 1: Context Enhancement Complexity
+
 **Mitigation**: Start simple, add features incrementally
 **Contingency**: Focus on core functionality first, nice-to-haves later
 
 ### Risk 2: Dependency Resolution Correctness
+
 **Mitigation**: Thorough testing of DAG algorithm
 **Contingency**: Use well-tested topological sort algorithm
 
 ### Risk 3: Schedule Slippage
+
 **Mitigation**: Daily standup, weekly checkpoints
 **Contingency**: Scope reduction - move Task 2.2 to Phase 2 if needed
 
 ### Risk 4: Test Coverage Gaps
+
 **Mitigation**: Write tests alongside code
 **Contingency**: Use coverage tools to identify gaps early
 

@@ -42,7 +42,7 @@ Create comprehensive test suite for all core components with 80%+ code coverage,
 
 ## Test Organization
 
-```
+```text
 GoMeta/core/
 ├── context.go
 ├── context_test.go         # Unit tests
@@ -56,7 +56,7 @@ GoMeta/core/
 ├── config_test.go         # Unit tests + validation
 ├── integration_test.go    # Integration tests
 └── benchmark_test.go      # Performance tests
-```
+```text
 
 ---
 
@@ -65,44 +65,49 @@ GoMeta/core/
 ### 1. Unit Tests
 
 **Context Tests** (`context_test.go`)
+
 ```go
 func TestContextSetGet(t *testing.T)
 func TestContextMustGet(t *testing.T)
 func TestContextMustGetPanics(t *testing.T)
 func TestContextConcurrent(t *testing.T)
 func TestContextThreadSafety(t *testing.T)
-```
+```text
 
 **Registry Tests** (`registry_test.go`)
+
 ```go
 func TestRegistryRegister(t *testing.T)
 func TestRegistryGet(t *testing.T)
 func TestRegistryGetAll(t *testing.T)
 func TestRegistryOrderPreservation(t *testing.T)
 func TestRegistryDuplicates(t *testing.T)
-```
+```text
 
 **Runtime Tests** (`runtime_test.go`)
+
 ```go
 func TestRuntimeInit(t *testing.T)
 func TestRuntimeRun(t *testing.T)
 func TestRuntimeShutdown(t *testing.T)
 func TestRuntimeModuleFailure(t *testing.T)
 func TestRuntimeLifecycle(t *testing.T)
-```
+```text
 
 **DAG Tests** (`dag_test.go`)
+
 ```go
 func TestTopologicalSort(t *testing.T)
 func TestDetectCycle(t *testing.T)
 func TestComplexDependencies(t *testing.T)
 func TestParallelGroups(t *testing.T)
 func TestMissingDependencies(t *testing.T)
-```
+```text
 
 ### 2. Integration Tests
 
 **Pipeline Integration** (`integration_test.go`)
+
 ```go
 func TestModulePipeline(t *testing.T) {
     // Test complete module pipeline
@@ -129,16 +134,18 @@ func TestEventPropagation(t *testing.T) {
 func TestErrorHandling(t *testing.T) {
     // Test error propagation
 }
-```
+```text
 
 ### 3. Race Detection Tests
 
 Run all tests with race detector:
+
 ```bash
 go test -race ./core/...
-```
+```text
 
 Specific concurrency tests:
+
 ```go
 func TestContextConcurrency(t *testing.T) {
     ctx := NewContext(logger, config)
@@ -155,11 +162,12 @@ func TestContextConcurrency(t *testing.T) {
     }
     wg.Wait()
 }
-```
+```text
 
 ### 4. Benchmark Tests
 
 **Performance Benchmarks** (`benchmark_test.go`)
+
 ```go
 func BenchmarkContextSet(b *testing.B) {
     ctx := NewContext(logger, config)
@@ -194,7 +202,7 @@ func BenchmarkModulePipeline(b *testing.B) {
         runtime.Run()
     }
 }
-```
+```text
 
 ---
 
@@ -263,24 +271,27 @@ func (tl *TestLogger) Contains(needle string) bool {
     }
     return false
 }
-```
+```text
 
 ---
 
 ## Implementation Steps
 
 ### Day 1: Unit Tests Foundation
+
 1. ✅ Create test files for all core components
 2. ✅ Write basic unit tests (happy path)
 3. ✅ Add test helpers and mocks
 
 ### Day 2: Edge Cases & Integration
+
 1. ✅ Add edge case tests
 2. ✅ Add error condition tests
 3. ✅ Write integration tests
 4. ✅ Add concurrency tests
 
 ### Day 3: Coverage & Benchmarks
+
 1. ✅ Run coverage analysis
 2. ✅ Fill coverage gaps
 3. ✅ Write benchmark tests
@@ -314,19 +325,21 @@ go test -run TestContextSetGet ./core/
 
 # Verbose output
 go test -v ./core/...
-```
+```text
 
 ---
 
 ## Coverage Requirements
 
 **Minimum Thresholds:**
+
 - Overall core package: 80%
 - Critical paths (context, registry, runtime): 90%
 - DAG and algorithms: 90%
 - Configuration: 80%
 
 **Untested Code Allowed:**
+
 - Debug/diagnostic code
 - Unreachable error paths
 - Trivial getters/setters
@@ -352,9 +365,11 @@ go test -v ./core/...
 ## Dependencies
 
 ### Depends On
+
 - All Phase 1 tasks (testing validates their implementation)
 
 ### Blocks
+
 - Phase 2 development (need solid foundation)
 
 ---
@@ -399,7 +414,7 @@ func TestLogLevelParsing(t *testing.T) {
         })
     }
 }
-```
+```text
 
 ---
 
@@ -435,7 +450,7 @@ jobs:
         run: |
           cd GoMeta
           go test -bench=. ./core/...
-```
+```text
 
 ---
 

@@ -9,19 +9,23 @@
 ---
 
 ## Overview
+
 Implementation of Generator Module Core for GoMeta code generation system.
 
 ## Goals
+
 - Complete implementation of Generator Module Core
 - Comprehensive testing
 - Documentation
 
 ## Requirements
+
 - Implement core functionality
 - Write unit and integration tests
 - Document usage and API
 
 ## Acceptance Criteria
+
 - [ ] Implementation complete
 - [ ] Tests with 80%+ coverage
 - [ ] Documentation complete

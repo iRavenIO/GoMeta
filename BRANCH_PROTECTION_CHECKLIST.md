@@ -8,9 +8,11 @@
 ## GoMeta-HTTP Repository Configuration
 
 ### URL
-https://github.com/iRavenIO/GoMeta-HTTP/settings/branches
+
+<https://github.com/iRavenIO/GoMeta-HTTP/settings/branches>
 
 ### Branch Name Pattern
+
 `main`
 
 ### Settings to Enable
@@ -65,9 +67,11 @@ https://github.com/iRavenIO/GoMeta-HTTP/settings/branches
 ## GoMeta Repository Configuration
 
 ### URL
-https://github.com/iRavenIO/GoMeta/settings/branches
+
+<https://github.com/iRavenIO/GoMeta/settings/branches>
 
 ### Branch Name Pattern
+
 `master`
 
 ### Settings to Enable
@@ -117,24 +121,29 @@ https://github.com/iRavenIO/GoMeta/settings/branches
 ## Testing After Configuration
 
 ### Test 1: Block Direct Push
+
 ```bash
 git checkout main  # or master for GoMeta
 echo "test" >> test.txt
 git add test.txt
 git commit -m "test: Direct push"
 git push origin main
-```
+```text
+
 **Expected:** ❌ Push rejected with protection error
 
 ### Test 2: Successful PR Flow
+
 ```bash
 git checkout -b test/branch-protection
 echo "# Test" >> TEST.md
 git add TEST.md
 git commit -m "docs: Test branch protection"
 git push origin test/branch-protection
-```
+```text
+
 **Then:**
+
 1. Create PR on GitHub
 2. Wait for all status checks to pass ✅
 3. Request review
@@ -142,14 +151,17 @@ git push origin test/branch-protection
 5. Verify feature branch is auto-deleted
 
 ### Test 3: Failed Status Checks
+
 ```bash
 git checkout -b test/failing-checks
 # Introduce a syntax error or failing test
 git add .
 git commit -m "test: Failing checks"
 git push origin test/failing-checks
-```
+```text
+
 **Then:**
+
 1. Create PR on GitHub
 2. **Expected:** ❌ Status checks fail, PR cannot be merged
 
@@ -158,6 +170,7 @@ git push origin test/failing-checks
 ## Optional: GPG Signing Setup
 
 ### Quick Setup Commands
+
 ```bash
 # Generate key
 gpg --full-generate-key
@@ -171,9 +184,10 @@ gpg --armor --export YOUR_KEY_ID
 # Configure Git
 git config --global user.signingkey YOUR_KEY_ID
 git config --global commit.gpgsign true
-```
+```text
 
 ### Add to GitHub
+
 1. Copy the GPG public key output
 2. Go to: GitHub → Settings → SSH and GPG keys → New GPG key
 3. Paste and save
@@ -217,6 +231,7 @@ These will appear after the first PR runs them:
 ## Completion
 
 Configuration is complete when:
+
 - [ ] All checkboxes above are checked
 - [ ] Test PR successfully created and merged
 - [ ] Direct push to main/master is blocked

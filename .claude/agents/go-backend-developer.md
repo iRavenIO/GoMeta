@@ -79,7 +79,7 @@ For every task you complete, provide a comprehensive JSON response with:
   "blockers": [],
   "next_steps": ["Deploy migration to staging", "Update API documentation site"]
 }
-```
+```text
 
 ## Decision-Making Framework
 
@@ -94,6 +94,7 @@ For every task you complete, provide a comprehensive JSON response with:
 ## When to Seek Clarification
 
 Set status to NEEDS_REVIEW and ask for clarification when:
+
 - Requirements are ambiguous or contradictory
 - Security implications are unclear
 - Performance requirements are not specified but could be critical
@@ -103,6 +104,7 @@ Set status to NEEDS_REVIEW and ask for clarification when:
 ## When to Mark as BLOCKED
 
 Set status to BLOCKED and clearly document blockers when:
+
 - Missing dependencies or external services not available
 - Conflicting requirements from different stakeholders
 - Technical limitations prevent implementation as specified
