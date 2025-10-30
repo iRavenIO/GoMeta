@@ -2,19 +2,21 @@
 
 ## Project Summary
 
-GoMeta is a modular, extensible code generation framework for Go. It's designed to build complete, production-ready applications from simple Go model definitions. The framework automatically generates database migrations, RESTful APIs, CLI commands, admin dashboards, and more, based on annotations in the model files.
-
-The project is in its early stages, with a focus on building a solid core runtime and essential modules.
+GoMeta is a modular, extensible code generation framework for Go, designed to streamline the development of production-ready applications. It automates the generation of boilerplate code, including database migrations, RESTful APIs, CLI commands, and admin dashboards, directly from annotated Go model definitions. The framework emphasizes convention over configuration, allowing developers to focus on business logic while GoMeta handles the underlying infrastructure code.
 
 ## Technology Stack
 
-*   **Language:** Go (version 1.24.0 or higher)
-*   **CLI Framework:** [spf13/cobra](https://github.com/spf13/cobra)
-*   **Configuration:** [spf13/viper](https://github.com/spf13/viper)
-*   **Code Generation:** Standard library's `text/template` and `go/ast`, and [dave/jennifer](https://github.com/dave/jennifer) for complex code.
-*   **Plugin System:** [hashicorp/go-plugin](https://github.com/hashicorp/go-plugin)
-*   **Validation:** [go-playground/validator](https://github.com/go-playground/validator)
-*   **Migrations:** [golang-migrate/migrate](https://github.com/golang-migrate/migrate)
+The GoMeta framework leverages a robust set of Go libraries and tools to achieve its code generation and application development goals:
+*   **Language:** Go (version 1.24.0 or higher) - The core language for the framework and generated code.
+*   **CLI Framework:** [spf13/cobra](https://github.com/spf13/cobra) - Used for building powerful and flexible command-line interfaces for both the GoMeta tool itself and the applications it generates.
+*   **Configuration:** [spf13/viper](https://github.com/spf13/viper) - Provides comprehensive configuration solutions, supporting various formats and sources, crucial for managing application settings.
+*   **Code Generation:** Standard library's `text/template` and `go/ast`, and [dave/jennifer](https://github.com/dave/jennifer) - A powerful combination for parsing Go source code, manipulating ASTs, and generating high-quality, idiomatic Go code.
+*   **Plugin System:** [hashicorp/go-plugin](https://github.com/hashicorp/go-plugin) - Enables dynamic loading and execution of external plugins, ensuring the framework's extensibility without modifying its core.
+*   **Validation:** [go-playground/validator](https://github.com/go-playground/validator) - A comprehensive package for struct field validation, ensuring data integrity in generated applications.
+*   **Migrations:** [golang-migrate/migrate](https://github.com/golang-migrate/migrate) - Used for managing database schema changes, providing a reliable and version-controlled approach to migrations.
+
+## Current Status
+The GoMeta project is currently in its early development stages. The primary focus is on building a solid core runtime, establishing essential modules (such as parsing and generation), and defining a robust plugin system. The project aims to achieve a runnable state with basic code generation capabilities in the near future.
 
 ## Building and Running
 
@@ -43,9 +45,15 @@ The project is not yet in a runnable state. However, the intended commands are:
 
 ## Key Files
 
-*   `GoMeta/main.go`: The entry point of the application.
-*   `GoMeta/go.mod`: Defines the project's Go module and dependencies.
-*   `GoMeta/core/`: Contains the core runtime, context, and module registry.
-*   `GoMeta/modules/`: Contains the different modules of the framework (parser, generator, etc.).
-*   `GoMeta/templates/`: Contains the templates for code generation.
+*   `main.go`: The entry point of the application.
+*   `go.mod`: Defines the project's Go module and dependencies.
+*   `core/`: Contains the core runtime, context, and module registry.
+*   `modules/`: Contains the different modules of the framework (parser, generator, etc.).
+*   `templates/`: Contains the templates for code generation.
+*   `tasks/`: Contains various project tasks, organized by phases.
 *   `*.md` files: These files contain the documentation for the project.
+
+## Gemini Operational Guidelines
+
+*   **File Access:** The Gemini agent has read access to all files within the project directory. Write access is restricted to `GEMINI.md` and files within the `.tmp` directory.
+*   **Verbal Output:** All responses from the Gemini agent will be read aloud using the `say` command, as the user cannot read text output.

@@ -1,8 +1,36 @@
 # Dual Repository Git Workflow Guide
 
-**Version:** 1.0
-**Date:** 2025-10-29
+**Version:** 2.0
+**Date:** October 30, 2025
+**Organization:** iRavenIO (GitHub Team)
 **Purpose:** Define Git/GitHub workflow for managing GoMeta's dual-repository structure
+
+---
+
+## ⚠️ IMPORTANT: Branch Protection Active
+
+**As of October 30, 2025**, both repositories have **branch protection enabled**:
+
+### GoMeta-HTTP (main branch)
+- ✅ **4 required status checks** (build-test, lint-vet, vulnerability-scan, check-dockerfile)
+- ✅ **1+ PR approval required** (auto-assigned via CODEOWNERS)
+- ✅ **Linear history enforced** (no merge commits)
+- ✅ **Force pushes prevented**
+- ❌ **Direct pushes to main BLOCKED**
+
+### GoMeta (master branch)
+- ✅ **1+ PR approval required** (auto-assigned via CODEOWNERS)
+- ✅ **Linear history enforced** (no merge commits)
+- ✅ **Force pushes prevented**
+- ❌ **Direct pushes to master BLOCKED**
+
+**Result**: You **MUST** use the Pull Request workflow below. Direct pushes will fail with error:
+```
+remote: error: GH006: Protected branch update failed
+remote: - Changes must be made through a pull request.
+```
+
+See [BRANCH_PROTECTION_COMPLETE.md](./BRANCH_PROTECTION_COMPLETE.md) for full configuration details.
 
 ---
 
@@ -38,10 +66,13 @@ GoMeta uses a **dual-repository architecture** to separate concerns:
 
 ### Design Principles
 
-1. **Synchronized Branches**: Feature branches use the same naming pattern in both repos
-2. **Parallel Operations**: Git operations happen in both repos simultaneously
-3. **Coordinated Merging**: PRs for both repos are created and merged together
-4. **Clean Working Trees**: Always ensure both repos are clean before starting new work
+1. **Branch Protection Enforced**: Direct pushes to main/master are BLOCKED - all changes via PR
+2. **Synchronized Branches**: Feature branches use the same naming pattern in both repos
+3. **Parallel Operations**: Git operations happen in both repos simultaneously
+4. **Coordinated Merging**: PRs for both repos are created and merged together
+5. **Required Approvals**: 1+ PR approval required before merge (CODEOWNERS auto-assigns @koushamad)
+6. **Automated Quality Gates**: 4 CI/CD checks must pass for GoMeta-HTTP before merge
+7. **Clean Working Trees**: Always ensure both repos are clean before starting new work
 
 ---
 
@@ -757,9 +788,10 @@ Co-Authored-By: Claude <noreply@anthropic.com>
 
 - [ ] Both repos on same feature branch
 - [ ] All changes committed (no uncommitted files)
-- [ ] Tests passing locally in GoMeta-HTTP
-- [ ] Code formatted (`go fmt ./...`)
-- [ ] Code review completed and approved
+- [ ] Tests passing locally in GoMeta-HTTP (`go test -race ./...`)
+- [ ] Code formatted (`go fmt ./...` and `goimports -w .`)
+- [ ] Linter passing (`golangci-lint run`)
+- [ ] Coverage target met (80%+ for new code)
 
 **Creating PRs:**
 
@@ -768,6 +800,23 @@ Co-Authored-By: Claude <noreply@anthropic.com>
 - [ ] Cross-link both PRs in descriptions
 - [ ] Add appropriate labels (feature, bugfix, etc.)
 - [ ] Verify PR descriptions are complete
+
+**After Creating PRs (REQUIRED):**
+
+- [ ] **GoMeta-HTTP**: Wait for 4 status checks to pass:
+  - ✅ build-test (Build & Test with race detection)
+  - ✅ lint-vet (golangci-lint + go vet)
+  - ✅ vulnerability-scan (govulncheck)
+  - ✅ check-dockerfile (Docker validation)
+- [ ] **Both repos**: Wait for CODEOWNERS auto-assignment (@koushamad)
+- [ ] **Both repos**: Obtain 1+ PR approval
+- [ ] **Both repos**: Resolve all review conversations
+- [ ] **Both repos**: Merge button will be **DISABLED** until all checks pass + approval
+
+**Merge Strategies (Linear History Required):**
+- ✅ **Squash and merge** (recommended)
+- ✅ **Rebase and merge** (preserves commits)
+- ❌ **Create a merge commit** (BLOCKED by branch protection)
 
 ### PR Description Template
 

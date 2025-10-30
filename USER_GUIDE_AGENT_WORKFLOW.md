@@ -1,8 +1,27 @@
 # GoMeta Agent Workflow - User Guide
 
-**Version:** 1.0
-**Date:** 2025-10-29
+**Version:** 1.1 (With Branch Protection)
+**Date:** October 30, 2025
+**Organization:** iRavenIO (GitHub Team)
 **Audience:** Product Owners, Developers, Project Managers
+
+---
+
+## 🔒 Important: Branch Protection Active
+
+**As of October 30, 2025**, the agent workflow integrates with GitHub branch protection:
+
+- All code must be merged via **Pull Request** (direct pushes blocked)
+- **4 automated CI/CD checks** must pass (build-test, lint-vet, vulnerability-scan, check-dockerfile)
+- **1+ approval required** (CODEOWNERS auto-assigns @koushamad)
+- **Linear history enforced** (squash/rebase merge only)
+
+This means the agent workflow automatically:
+- Creates feature branches (not pushes to main/master)
+- Creates PRs with proper descriptions
+- Waits for CI/CD checks to pass
+- Requests code review via CODEOWNERS
+- Only merges when all requirements met
 
 ---
 
