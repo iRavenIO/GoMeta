@@ -34,12 +34,15 @@ See [BRANCH_PROTECTION_COMPLETE.md](./BRANCH_PROTECTION_COMPLETE.md) for details
 
 ## Overview
 
-This document defines the complete automated development lifecycle for the GoMeta project, from user request through production deployment. The workflow integrates **17 specialized AI agents** working in concert to deliver high-quality code with minimal human intervention.
+This document defines the complete automated development lifecycle for the GoMeta project, from user request
+through production deployment. The workflow integrates **17 specialized AI agents** working in concert to deliver
+high-quality code with minimal human intervention.
 
 ### Design Principles
 
 1. **Zero Manual Intervention (Happy Path)**: When all checks pass, code flows from request → production automatically
-2. **Intelligent Failure Handling**: Issues are automatically categorized and routed to the correct agent with fix instructions
+2. **Intelligent Failure Handling**: Issues are automatically categorized and routed to the correct agent
+   with fix instructions
 3. **Continuous Communication**: Stakeholders are notified at every significant event
 4. **Quality Gates**: Multiple checkpoints ensure only high-quality code reaches production
 5. **Full Traceability**: Every decision, change, and metric is documented and linked
@@ -65,7 +68,8 @@ GoMeta uses a **dual-repository structure**:
    - Branch: `main`
    - Contains: Go code, tests, implementation
 
-**Important:** All Git operations (branching, committing, PR creation, merging) must be performed on **BOTH repositories**. See [DUAL_REPO_GIT_WORKFLOW.md](DUAL_REPO_GIT_WORKFLOW.md) for complete Git workflow procedures.
+**Important:** All Git operations (branching, committing, PR creation, merging) must be performed on **BOTH
+repositories**. See [DUAL_REPO_GIT_WORKFLOW.md](DUAL_REPO_GIT_WORKFLOW.md) for complete Git workflow procedures.
 
 ---
 

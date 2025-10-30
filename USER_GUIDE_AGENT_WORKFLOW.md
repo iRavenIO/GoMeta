@@ -42,7 +42,9 @@ This means the agent workflow automatically:
 
 ### What is the GoMeta Agent System?
 
-The GoMeta Agent System is an **automated AI-driven development workflow** that takes user requests and delivers production-ready code through a coordinated pipeline of 17 specialized AI agents. From idea to deployed feature, the system handles:
+The GoMeta Agent System is an **automated AI-driven development workflow** that takes user requests and
+delivers production-ready code through a coordinated pipeline of 17 specialized AI agents. From idea to deployed
+feature, the system handles:
 
 - ✅ Requirements analysis and task definition
 - ✅ Architecture design and technical planning
@@ -784,7 +786,8 @@ git push origin main
 
 ## Conclusion
 
-The GoMeta Agent Workflow System provides **end-to-end automation** from idea to production-ready code. By following this guide, you can:
+The GoMeta Agent Workflow System provides **end-to-end automation** from idea to production-ready code. By
+following this guide, you can:
 
 ✅ **Define clear tasks** that agents can execute efficiently
 ✅ **Monitor progress** through console, reports, and notifications
