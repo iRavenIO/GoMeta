@@ -61,7 +61,7 @@ Example:
 
 ```go
 Name string `db:"name" myfw:"label=Full Name;searchable" validate:"required"`
-```
+```text
 
 ---
 
@@ -85,7 +85,6 @@ Example extension block:
 //   search:
 //     provider: opensearch
 //     fields: [Name, Email]
-```
+```text
 
 This tells the plugin system to activate the `search` plugin for this model.
-

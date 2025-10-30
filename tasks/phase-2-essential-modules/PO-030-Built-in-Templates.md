@@ -9,19 +9,23 @@
 ---
 
 ## Overview
+
 Implementation of Built-in Templates for GoMeta code generation system.
 
 ## Goals
+
 - Complete implementation of Built-in Templates
 - Comprehensive testing
 - Documentation
 
 ## Requirements
+
 - Implement core functionality
 - Write unit and integration tests
 - Document usage and API
 
 ## Acceptance Criteria
+
 - [ ] Implementation complete
 - [ ] Tests with 80%+ coverage
 - [ ] Documentation complete

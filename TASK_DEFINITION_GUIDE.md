@@ -19,9 +19,10 @@
 
 ## Overview
 
-### What Makes a Good Task Definition?
+### What Makes a Good Task Definition
 
 A good task definition is:
+
 - ✅ **Clear:** Anyone reading it understands what needs to be built
 - ✅ **Specific:** Contains concrete requirements and acceptance criteria
 - ✅ **Testable:** Success can be objectively verified
@@ -69,7 +70,7 @@ How I'll know it's done:
 
 ### Examples (if helpful)
 [Show what you mean with examples]
-```
+```text
 
 ---
 
@@ -163,14 +164,18 @@ How I'll know it's done:
 ### Examples & Mockups
 
 **Example Input:**
-```
+```text
+
 [Show example input data]
-```
+
+```text
 
 **Expected Output:**
-```
+```text
+
 [Show expected output]
-```
+
+```text
 
 **Visual Mockup (if applicable):**
 [Description or ASCII art of UI/CLI output]
@@ -182,7 +187,7 @@ How I'll know it's done:
 - [Link to design doc]
 - [Link to similar feature]
 - [Link to relevant documentation]
-```
+```text
 
 ---
 
@@ -223,7 +228,7 @@ How I'll know it's done:
 ### Constraints
 - Must be compatible with existing flag parsing
 - Should follow semver format (major.minor.patch)
-```
+```text
 
 **Expected Cycle Time:** 1-2 hours
 **Estimated Token Usage:** ~8,000 tokens
@@ -357,26 +362,29 @@ type User struct {
     ID   uint
     Name string
 }
-```
+```text
 
 **Example Input (models/role.go):**
+
 ```go
 // @model: Role
 type Role struct {
     ID   uint
     Name string
 }
-```
+```text
 
 **Expected Parsing Order:**
-```
+
+```text
 1. Role (no dependencies)
 2. Permission (no dependencies, assuming it exists)
 3. User (depends on Role and Permission)
-```
+```text
 
 **Error Example (Circular Dependency):**
-```
+
+```text
 Error: Circular dependency detected
   User → Role → Permission → User
 
@@ -386,19 +394,22 @@ Details:
   models/permission.go:2 → @depends: User
 
 Suggestion: Remove one of these dependencies to break the cycle.
-```
+```text
 
 ### Out of Scope
+
 - Conditional dependencies (if/when directives)
 - External dependencies (modules from other projects)
 - Dynamic dependencies (runtime-determined)
 - Dependency version management
 
 ### Resources & References
+
 - [Topological Sort Algorithm](https://en.wikipedia.org/wiki/Topological_sorting)
 - [Kahn's Algorithm](https://en.wikipedia.org/wiki/Topological_sorting#Kahn's_algorithm)
 - [Go AST Parser Documentation](https://pkg.go.dev/go/parser)
-```
+
+```text
 
 **Expected Cycle Time:** 4-6 hours
 **Estimated Token Usage:** ~14,000 tokens
@@ -582,7 +593,8 @@ real-time feedback via notifications.
 ### Architecture Notes
 
 **Proposed Architecture:**
-```
+```text
+
 ┌───────────────────────────────────────┐
 │       CLI Command (watch)             │
 └──────────────┬────────────────────────┘
@@ -616,7 +628,8 @@ real-time feedback via notifications.
 │     Notification System                │
 │     (Terminal output + system notify) │
 └───────────────────────────────────────┘
-```
+
+```text
 
 **Key Components:**
 1. **Watcher:** fsnotify-based file system event listener
@@ -651,9 +664,10 @@ Press Ctrl+C to stop
 
 ^C
 Shutting down gracefully...
-```
+```text
 
 **Configuration File (.gometawatch):**
+
 ```yaml
 # Watch configuration
 watch:
@@ -673,10 +687,12 @@ notifications:
   terminal: true
   system: true  # macOS notifications
   sound: false
-```
+```text
 
 ### Out of Scope
+
 **Phase 1 (This Task) Does NOT Include:**
+
 - Web-based dashboard (deferred to Phase 2)
 - IDE plugin integration (separate project)
 - Remote file watching (network mounts)
@@ -685,6 +701,7 @@ notifications:
 - Version control integration
 
 **Future Enhancements (Not This Task):**
+
 - Real-time collaboration (multiple devs watching same project)
 - Cloud-based generation service
 - AI-powered error suggestions
@@ -692,27 +709,32 @@ notifications:
 ### Implementation Phases
 
 **Phase 1: Core Watch Mode (This Task)**
+
 - File watcher integration
 - Basic debouncing
 - Terminal output
 - Error handling
 
 **Phase 2: Incremental Generation (Next Task)**
+
 - Dependency tracking
 - Smart regeneration
 - Performance optimization
 
 **Phase 3: Advanced Features (Future)**
+
 - Configuration file support
 - System notifications
 - Multi-directory watching
 
 ### Resources & References
+
 - [fsnotify Documentation](https://github.com/fsnotify/fsnotify)
 - [Debouncing Strategies](https://css-tricks.com/debouncing-throttling-explained-examples/)
 - [Cross-Platform Notifications](https://github.com/gen2brain/beeep)
 - [Terminal UI Libraries](https://github.com/charmbracelet/bubbletea)
-```
+
+```text
 
 **Expected Cycle Time:** 2-3 days
 **Estimated Token Usage:** ~25,000 tokens
@@ -746,7 +768,7 @@ Add --[flag] flag that [action]
 - [ ] Flag works as specified
 - [ ] Help text updated
 - [ ] Tests added
-```
+```text
 
 **Examples:** --version, --verbose, --config, --dry-run
 
@@ -757,6 +779,7 @@ Add --[flag] flag that [action]
 **Use Case:** Add parsing capability
 
 **Template:**
+
 ```markdown
 ## Add [Directive/Tag/Feature] Support to Parser
 
@@ -777,7 +800,7 @@ Parse [new syntax] from [source]
 - [ ] Validates inputs
 - [ ] Clear errors on invalid syntax
 - [ ] Test coverage ≥80%
-```
+```text
 
 **Examples:** @depends, @http, field tags
 
@@ -788,6 +811,7 @@ Parse [new syntax] from [source]
 **Use Case:** Generate new code artifact
 
 **Template:**
+
 ```markdown
 ## Generate [Artifact Type]
 
@@ -808,7 +832,7 @@ Generate [artifact] from parsed model metadata
 - [ ] Follows Go idioms
 - [ ] Handles edge cases
 - [ ] Regenerates idempotently
-```
+```text
 
 **Examples:** HTTP handlers, database migrations, CLI commands
 
@@ -819,6 +843,7 @@ Generate [artifact] from parsed model metadata
 **Use Case:** Fix a specific bug
 
 **Template:**
+
 ```markdown
 ## Fix: [Brief Bug Description]
 
@@ -837,7 +862,7 @@ Generate [artifact] from parsed model metadata
 - [ ] Bug no longer occurs
 - [ ] Regression test added
 - [ ] No other functionality broken
-```
+```text
 
 **Examples:** Fix crash on empty input, fix incorrect ordering
 
@@ -848,6 +873,7 @@ Generate [artifact] from parsed model metadata
 **Use Case:** Improve code structure without changing behavior
 
 **Template:**
+
 ```markdown
 ## Refactor: [Component Name]
 
@@ -868,7 +894,7 @@ Generate [artifact] from parsed model metadata
 - [ ] All existing tests still pass
 - [ ] No API changes
 - [ ] Code coverage maintained or improved
-```
+```text
 
 **Examples:** Extract interface, simplify algorithm, remove duplication
 
@@ -879,33 +905,38 @@ Generate [artifact] from parsed model metadata
 ### ❌ Anti-Pattern 1: Vague Requirements
 
 **Bad Example:**
-```
+
+```text
 "Make the parser better"
-```
+```text
 
 **Why It's Bad:**
+
 - No specific goal
 - No measurable success
 - Product Manager can't write acceptance criteria
 - Architect can't design a solution
 
 **Fix It:**
-```
+
+```text
 "Improve parser performance for large files (>10,000 lines) by
 implementing parallel parsing. Target: 50% reduction in parse time."
-```
+```text
 
 ---
 
 ### ❌ Anti-Pattern 2: Too Many Features in One Task
 
 **Bad Example:**
-```
+
+```text
 "Add watch mode, incremental generation, web dashboard, IDE plugins,
 and cloud sync all in one task"
-```
+```text
 
 **Why It's Bad:**
+
 - Too large (would take weeks)
 - Mixing unrelated features
 - Impossible to estimate
@@ -913,6 +944,7 @@ and cloud sync all in one task"
 
 **Fix It:**
 Break into phases:
+
 1. Task 1: Add watch mode (core functionality)
 2. Task 2: Add incremental generation
 3. Task 3: Add web dashboard
@@ -923,66 +955,75 @@ Break into phases:
 ### ❌ Anti-Pattern 3: No Business Value
 
 **Bad Example:**
-```
+
+```text
 "Rewrite the parser using a different algorithm"
-```
+```text
 
 **Why It's Bad:**
+
 - No clear user benefit
 - Risky (what if it breaks?)
 - Time-consuming without clear value
 
 **Fix It:**
-```
+
+```text
 "Rewrite parser using recursive descent algorithm to fix bug #45
 (incorrect precedence) and enable future features like lookahead"
-```
+```text
 
 ---
 
 ### ❌ Anti-Pattern 4: Missing Context
 
 **Bad Example:**
-```
+
+```text
 "Add @http directive support"
-```
+```text
 
 **Why It's Bad:**
+
 - What does @http do?
 - What syntax?
 - What gets generated?
 
 **Fix It:**
-```
+
+```text
 "Add @http directive support to generate RESTful API endpoints.
 
 Example: @http: base=/api/users method=GET,POST
 Generates: HTTP handlers with routing, validation, and error handling.
 
 Why: Users manually write boilerplate HTTP handlers. This automates it."
-```
+```text
 
 ---
 
 ### ❌ Anti-Pattern 5: Implementation Details Instead of Requirements
 
 **Bad Example:**
-```
+
+```text
 "Use fsnotify library to watch files and call generation function
 when onChange event fires with debouncing using time.After channel"
-```
+```text
 
 **Why It's Bad:**
+
 - Prescribes implementation (architect's job)
 - Might not be the best approach
 - Limits creativity
 
 **Fix It:**
-```
+
+```text
 "Add watch mode that automatically regenerates code when model files
 change. Should handle rapid changes gracefully (debouncing) and
 provide real-time feedback."
-```
+```text
 
 ---
 
@@ -993,44 +1034,52 @@ provide real-time feedback."
 Use this checklist to verify your task is ready:
 
 **✅ Clarity**
+
 - [ ] Title is descriptive and action-oriented
 - [ ] "What I want" is clear and specific
 - [ ] No ambiguous terms like "better," "faster," "improve" without specifics
 
 **✅ Value**
+
 - [ ] "Why it matters" explains business value or user problem
 - [ ] Clear who benefits (users, developers, business)
 - [ ] Justifies the effort
 
 **✅ Specificity**
+
 - [ ] Requirements are concrete and measurable
 - [ ] Success criteria are testable (can objectively verify)
 - [ ] Examples provided where helpful
 - [ ] Edge cases considered
 
 **✅ Scope**
+
 - [ ] Right-sized (not too big, not too small)
 - [ ] S: <1 day, M: 1-3 days, L: 3-5 days, XL: >5 days
 - [ ] Out of scope explicitly stated
 - [ ] No feature creep (extra features added mid-description)
 
 **✅ Technical Context**
+
 - [ ] Relevant technical constraints mentioned
 - [ ] Dependencies identified
 - [ ] Questions for architect listed
 - [ ] Risks acknowledged
 
 **✅ Testability**
+
 - [ ] Can write tests to verify success
 - [ ] Test scenarios provided
 - [ ] Clear pass/fail criteria
 
 **✅ Documentation**
+
 - [ ] Includes examples where helpful
 - [ ] References to related work
 - [ ] Mockups or diagrams if visual
 
 **✅ Completeness**
+
 - [ ] Nothing crucial left unstated
 - [ ] Assumptions explicit, not implicit
 - [ ] Follows appropriate template for complexity
@@ -1051,26 +1100,31 @@ Use this checklist to verify your task is ready:
 ## Final Tips
 
 **1. Start Simple**
+
 - Use Basic Template first
 - Add details only if needed
 - Don't over-engineer the request
 
 **2. Provide Examples**
+
 - Show, don't just tell
 - Use code examples for technical features
 - Include error examples
 
 **3. Think Like a Tester**
+
 - How would you test this?
 - What could go wrong?
 - What are the edge cases?
 
 **4. Be Realistic**
+
 - Don't pack too much into one task
 - Better to have 3 medium tasks than 1 impossible task
 - Break down if you're unsure of size
 
 **5. Iterate**
+
 - It's okay if Product Manager asks for clarification
 - It's okay if Architect needs more details
 - Use their feedback to improve future requests

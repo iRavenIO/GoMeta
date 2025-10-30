@@ -50,7 +50,7 @@ type Runtime struct {
 // - Run() error
 // - Shutdown() error
 // - Context() *Context
-```
+```text
 
 ## Testing
 
@@ -58,12 +58,14 @@ type Runtime struct {
 **Test Coverage**: N/A (no tests yet)
 
 **What Works**:
+
 - Module registration
 - Sequential execution
 - Error handling
 - Context sharing
 
 **What Needs Testing**:
+
 - Multiple modules
 - Error scenarios
 - Edge cases
@@ -85,14 +87,17 @@ type Runtime struct {
 ## Dependencies
 
 **Depends On**:
+
 - None (first implementation)
 
 **Blocks**:
+
 - All other modules (need runtime to execute)
 
 ## Notes
 
 This is a foundational component that was implemented early in the project. It provides the basic framework but will need enhancements in future tasks:
+
 - Pipeline stages (PO-011)
 - Better error recovery
 - Metrics collection

@@ -25,6 +25,7 @@
 The EventBus provides a publish/subscribe mechanism for inter-module communication in GoMeta. It enables modules to communicate asynchronously without direct dependencies, serving as the foundation for the plugin architecture.
 
 **Key Characteristics:**
+
 - **Asynchronous Delivery:** Events are dispatched to handlers using goroutines (non-blocking)
 - **Thread-Safe:** Full support for concurrent publishing and subscription with zero race conditions
 - **Panic Isolated:** Handler panics are recovered automatically without affecting other handlers
@@ -46,7 +47,7 @@ type Event struct {
     Source    string      // Module or component that published the event
     Data      interface{} // Arbitrary payload data (depends on event type)
 }
-```
+```text
 
 **Fields:**
 
@@ -67,7 +68,7 @@ event := Event{
     Source:    "parser",
     Data:      []Model{...}, // Type-specific payload
 }
-```
+```text
 
 ---
 
@@ -77,9 +78,10 @@ Function type for handling events.
 
 ```go
 type EventHandler func(Event)
-```
+```text
 
 **Characteristics:**
+
 - Handlers execute in separate goroutines (non-blocking)
 - Handlers run in subscription order (deterministic execution)
 - Multiple handlers can be registered for the same event
@@ -94,7 +96,7 @@ handler := func(event core.Event) {
         log.Printf("Received %d models from %s", len(models), event.Source)
     }
 }
-```
+```text
 
 ---
 
@@ -109,7 +111,7 @@ type EventBusMetrics struct {
     ErrorCount   atomic.Int64 // Total handler panics
     TimeoutCount atomic.Int64 // Total handler timeouts
 }
-```
+```text
 
 **Fields:**
 
@@ -127,7 +129,7 @@ type EventBusMetrics struct {
 published, delivered, errors, timeouts := ctx.EventBus.GetMetrics()
 fmt.Printf("Events: %d published, %d delivered, %d errors, %d timeouts\n",
     published, delivered, errors, timeouts)
-```
+```text
 
 ---
 
@@ -143,9 +145,10 @@ type EventBus struct {
     timeout     time.Duration             // Handler execution timeout
     metrics     *EventBusMetrics          // Atomic metrics counters
 }
-```
+```text
 
 **Guarantees:**
+
 - Thread-safe concurrent access (RWMutex with read locks for Publish)
 - Handler ordering preservation (FIFO)
 - No handler loss or duplication
@@ -162,15 +165,18 @@ Creates a new EventBus instance.
 
 ```go
 func NewEventBus(logger *slog.Logger) *EventBus
-```
+```text
 
 **Parameters:**
+
 - `logger` (*slog.Logger): Logger instance for event system messages
 
 **Returns:**
+
 - *EventBus: New event bus with default 5-second timeout
 
 **Defaults:**
+
 - Timeout: 5 seconds
 - Subscribers map: empty
 
@@ -179,7 +185,7 @@ func NewEventBus(logger *slog.Logger) *EventBus
 ```go
 logger := slog.New(slog.NewTextHandler(os.Stderr, nil))
 eventBus := core.NewEventBus(logger)
-```
+```text
 
 ---
 
@@ -189,13 +195,15 @@ Registers a handler for specific events.
 
 ```go
 func (eb *EventBus) Subscribe(eventName string, handler EventHandler)
-```
+```text
 
 **Parameters:**
+
 - `eventName` (string): Event identifier to subscribe to. Can use predefined constants (e.g., `core.EventAfterParse`) or custom strings.
 - `handler` (EventHandler): Function to invoke when events are published
 
 **Behavior:**
+
 - Multiple handlers can be registered for the same event
 - Handlers execute in subscription order (FIFO)
 - Thread-safe: uses write lock during registration
@@ -219,7 +227,7 @@ ctx.EventBus.Subscribe(core.EventModuleError, func(event core.Event) {
         fmt.Printf("Module %s encountered error: %v\n", event.Source, err)
     }
 })
-```
+```text
 
 ---
 
@@ -229,14 +237,16 @@ Dispatches an event to all registered handlers asynchronously.
 
 ```go
 func (eb *EventBus) Publish(eventName string, source string, data interface{})
-```
+```text
 
 **Parameters:**
+
 - `eventName` (string): Event identifier
 - `source` (string): Name of publishing module or component
 - `data` (interface{}): Event payload (can be nil)
 
 **Behavior:**
+
 - Non-blocking: returns immediately
 - Each handler runs in separate goroutine
 - Handlers execute asynchronously
@@ -247,6 +257,7 @@ func (eb *EventBus) Publish(eventName string, source string, data interface{})
 **Returns:** None (fire-and-forget)
 
 **Warning Conditions:**
+
 - Empty event name logs warning (defensive programming)
 - Empty source logs warning (defensive programming)
 
@@ -266,7 +277,7 @@ ctx.EventBus.Publish(core.EventBeforeGenerate, "generator", config)
 
 // Publish event without payload
 ctx.EventBus.Publish(core.EventModuleComplete, "builder", nil)
-```
+```text
 
 ---
 
@@ -276,18 +287,21 @@ Configures the handler execution timeout.
 
 ```go
 func (eb *EventBus) SetTimeout(d time.Duration)
-```
+```text
 
 **Parameters:**
+
 - `d` (time.Duration): New timeout duration
 
 **Behavior:**
+
 - Applies to all future handler invocations
 - Does not affect handlers already executing
 - Thread-safe: uses write lock
 - Default: 5 seconds (set in NewEventBus)
 
 **Common Values:**
+
 - `1 * time.Second` - Strict timeout for fast operations
 - `5 * time.Second` - Default, suitable for most handlers
 - `30 * time.Second` - Extended timeout for I/O operations
@@ -301,7 +315,7 @@ ctx.EventBus.SetTimeout(10 * time.Second)
 
 // Make timeout strict for fast handlers
 ctx.EventBus.SetTimeout(100 * time.Millisecond)
-```
+```text
 
 ---
 
@@ -311,15 +325,17 @@ Returns a snapshot of current event bus statistics.
 
 ```go
 func (eb *EventBus) GetMetrics() (published, delivered, errors, timeouts int64)
-```
+```text
 
 **Returns:**
+
 - `published` (int64): Total events published via Publish()
 - `delivered` (int64): Total handler invocations completed
 - `errors` (int64): Total handler panics caught
 - `timeouts` (int64): Total handler timeouts detected
 
 **Characteristics:**
+
 - Atomic read operations (zero allocations)
 - Near-instant access (~2.5 nanoseconds)
 - Safe to call from any goroutine
@@ -339,7 +355,7 @@ fmt.Printf("  Timeouts:  %d\n", timeouts)
 if errors > 0 {
     fmt.Printf("Warning: %d handler panics detected\n", errors)
 }
-```
+```text
 
 ---
 
@@ -349,15 +365,17 @@ Removes all event handlers and resets metrics (testing only).
 
 ```go
 func (eb *EventBus) Clear()
-```
+```text
 
 **Behavior:**
+
 - Removes all registered handlers for all events
 - Resets all metrics counters to zero
 - Thread-safe: uses write lock
 - Not recommended for production use
 
 **Use Cases:**
+
 - Test cleanup between test cases
 - Resetting state in test fixtures
 
@@ -377,7 +395,7 @@ ctx.EventBus.Subscribe("test.event", handler2)
 // ...
 
 // Cleanup happens automatically via defer
-```
+```text
 
 ---
 
@@ -399,7 +417,7 @@ const (
     EventModuleError    = "module.error"
     EventModuleComplete = "module.complete"
 )
-```
+```text
 
 ### Before Events
 
@@ -419,7 +437,7 @@ ctx.EventBus.Subscribe(core.EventBeforeParse, func(event core.Event) {
     modelDir := config["model_dir"].(string)
     fmt.Printf("Starting parse of models in %s\n", modelDir)
 })
-```
+```text
 
 ### After Events
 
@@ -442,7 +460,7 @@ ctx.EventBus.Subscribe(core.EventAfterParse, func(event core.Event) {
         fmt.Printf("Parsing complete: %d models\n", count)
     }
 })
-```
+```text
 
 ### Status Events
 
@@ -471,7 +489,7 @@ ctx.EventBus.Subscribe(core.EventModuleComplete, func(event core.Event) {
     duration := data["duration"].(time.Duration)
     fmt.Printf("Module %s completed in %v\n", event.Source, duration)
 })
-```
+```text
 
 ---
 
@@ -482,6 +500,7 @@ The EventBus provides multiple error handling mechanisms.
 ### Panic Recovery
 
 **Automatic Recovery:**
+
 - All handler panics are caught via `defer/recover`
 - Panic is logged with event name and panic value
 - Error count is incremented
@@ -508,17 +527,18 @@ ctx.EventBus.Publish("test.event", "test", nil)
 time.Sleep(10 * time.Millisecond)
 // Both handlers executed despite panic in first one
 assert.True(executed) // Second handler still ran
-```
+```text
 
 **Log Output:**
 
-```
+```text
 ERROR event handler panic event=test.event panic=intentional panic
-```
+```text
 
 ### Timeout Detection
 
 **Automatic Timeout:**
+
 - Handlers that execute longer than configured timeout are logged
 - Default timeout: 5 seconds
 - Configurable via `SetTimeout()`
@@ -544,17 +564,18 @@ time.Sleep(200 * time.Millisecond)
 // Check metrics
 _, _, _, timeouts := ctx.EventBus.GetMetrics()
 assert.Equal(int64(1), timeouts) // Timeout was detected
-```
+```text
 
 **Log Output:**
 
-```
+```text
 WARN event handler timeout event=slow.event timeout=100ms
-```
+```text
 
 ### Nil Handler Protection
 
 **Defensive Check:**
+
 - Nil handlers are rejected with a warning log
 - Not registered in subscriber list
 - Application continues running
@@ -567,11 +588,12 @@ ctx.EventBus.Subscribe("test.event", nilHandler) // Logged as warning
 
 // In log:
 // WARN attempted to subscribe nil handler event=test.event
-```
+```text
 
 ### Invalid Event Names/Sources
 
 **Defensive Logging:**
+
 - Empty event names trigger warning log
 - Empty sources trigger warning log
 - Event is still published (defensive programming)
@@ -591,7 +613,7 @@ ctx.EventBus.Publish("event", "", nil) // Logs warning
 
 // In log:
 // WARN publishing event with empty source event=event
-```
+```text
 
 ---
 
@@ -618,12 +640,14 @@ Performance benchmarks measured on typical hardware (8-core processor).
 ### Scaling Characteristics
 
 Performance scales linearly with subscriber count:
+
 - 0 subscribers: 78.42 ns/op
 - 1 subscriber: 6463 ns/op
 - 5 subscribers: 31,315 ns/op
 - 10 subscribers: 62,486 ns/op
 
 **Memory Usage:**
+
 - EventBus base: ~1 KB
 - Per event type: ~256 bytes
 - Per handler: ~24 bytes
@@ -659,10 +683,11 @@ The EventBus is fully thread-safe with zero race conditions.
 ### Race Condition Testing
 
 Verified with Go's race detector:
+
 ```bash
 go test -race ./core/...
 # Result: 0 race conditions detected across all tests
-```
+```text
 
 ### Concurrent Access Patterns
 
@@ -691,7 +716,7 @@ go func() {
 go func() {
     ctx.EventBus.Publish("event", "source", data)
 }()
-```
+```text
 
 ---
 
@@ -727,7 +752,7 @@ func main() {
     // Give handlers time to execute (async delivery)
     time.Sleep(10 * time.Millisecond)
 }
-```
+```text
 
 ### Module Integration Pattern
 
@@ -775,7 +800,7 @@ func (m *ParserModule) parseModels() ([]Model, error) {
     // Implementation...
     return nil, nil
 }
-```
+```text
 
 ### Plugin Hook Pattern
 
@@ -815,7 +840,7 @@ func (p *ValidationPlugin) validate(model core.Model) error {
     // Validation logic...
     return nil
 }
-```
+```text
 
 ### Error Handling Example
 
@@ -847,7 +872,7 @@ func main() {
 
     // Run modules...
 }
-```
+```text
 
 ### Metrics Monitoring Example
 
@@ -878,7 +903,7 @@ func monitorEventBus(ctx *core.Context, interval time.Duration) {
         }
     }
 }
-```
+```text
 
 ### Timeout Configuration Example
 
@@ -902,7 +927,7 @@ func main() {
     // Revert to default
     ctx.EventBus.SetTimeout(5 * time.Second)
 }
-```
+```text
 
 ---
 
@@ -929,7 +954,7 @@ func NewContext(config *Config, logger *slog.Logger) *Context {
         EventBus: NewEventBus(logger),  // Automatic initialization
     }
 }
-```
+```text
 
 **Access Pattern:**
 
@@ -947,7 +972,7 @@ func (m *Module) Process(ctx *core.Context) error {
 
     return nil
 }
-```
+```text
 
 ---
 

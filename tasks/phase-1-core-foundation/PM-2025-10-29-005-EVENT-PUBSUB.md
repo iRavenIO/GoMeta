@@ -27,15 +27,18 @@ Implement a production-ready event-driven publish/subscribe system that enables 
 
 The Event Pub/Sub system is **foundational for the plugin architecture** (PO-034) and enables extensibility without modifying core code.
 
-### Strategic Benefits:
+### Strategic Benefits
+
 - **Modularity:** Modules can be developed, tested, and deployed independently
 - **Extensibility:** Third-party plugins can hook into any lifecycle event
 - **Maintainability:** Reduced coupling means fewer breaking changes
 - **Observability:** Centralized event stream enables monitoring and debugging
 - **Future-Proofing:** Plugin ecosystem becomes possible without core modifications
 
-### User Impact:
+### User Impact
+
 Users can customize code generation pipelines by writing plugins that react to events like `after.parse` or `before.generate`, enabling:
+
 - Custom validation rules after parsing
 - Additional code generation steps
 - Integration with external tools
@@ -46,12 +49,14 @@ Users can customize code generation pipelines by writing plugins that react to e
 
 ## Dependencies
 
-### Required (Must be completed first):
+### Required (Must be completed first)
+
 - ✅ **PO-002:** Basic Context Implementation - EventBus will be added to Context struct
 - ✅ **PO-001:** Core Module Interface - Modules will use EventBus during lifecycle methods
 - 🔄 **PM-2025-10-29-002:** Runtime Testing - Ensures stable runtime before adding event complexity
 
-### Blocks (Cannot start until this is complete):
+### Blocks (Cannot start until this is complete)
+
 - ❌ **PO-034:** Plugin System - Cannot implement plugin hooks without event system
 - ❌ **PO-011:** Pipeline Stages - Pipeline lifecycle events depend on EventBus
 - ❌ All future plugin development - Plugins rely on lifecycle event hooks
@@ -61,6 +66,7 @@ Users can customize code generation pipelines by writing plugins that react to e
 ## Priority Justification
 
 **P1 (High)** because:
+
 1. **Blocks critical path:** PO-034 (Plugin System) cannot proceed without events
 2. **Phase 1 requirement:** Listed as Week 1 priority in Phase 1 completion plan
 3. **Architectural foundation:** Core to the "extensible" design principle
@@ -72,6 +78,7 @@ Users can customize code generation pipelines by writing plugins that react to e
 ## Complexity Justification
 
 **Medium (3 days)** based on:
+
 - **Day 1:** EventBus implementation (~150 lines of straightforward code)
 - **Day 2:** Context integration and module instrumentation
 - **Day 3:** Comprehensive testing (13+ unit tests, 3 integration tests, 4 benchmarks)
@@ -91,9 +98,10 @@ type Event struct {
     Source    string      // Name of the module that published the event
     Data      interface{} // Arbitrary payload data
 }
-```
+```text
 
 **Requirements:**
+
 - Event is created automatically by Publish() method
 - Timestamp is set to time.Now() at creation
 - Source is the module name passed to Publish()
@@ -109,9 +117,10 @@ type EventBus struct {
 }
 
 type EventHandler func(Event)
-```
+```text
 
 **Requirements:**
+
 - NewEventBus(logger) constructor with logger injection
 - Thread-safe access to handlers map using sync.RWMutex
 - Handlers stored in slice to preserve subscription order
@@ -121,6 +130,7 @@ type EventHandler func(Event)
 **Method:** `Subscribe(eventName string, handler EventHandler)`
 
 **Requirements:**
+
 - Register handler function for specific event name
 - Multiple handlers per event type supported
 - Handlers execute in subscription order
@@ -128,18 +138,20 @@ type EventHandler func(Event)
 - No Unsubscribe() method in v1.0 (permanent registration)
 
 **Example:**
+
 ```go
 ctx.EventBus.Subscribe("after.parse", func(event core.Event) {
     models := event.Data.([]Model)
     log.Printf("Received %d models", len(models))
 })
-```
+```text
 
 ### 4. Publishing Behavior
 
 **Method:** `Publish(eventName string, source string, data interface{})`
 
 **Requirements:**
+
 - Create Event struct with provided parameters and current timestamp
 - Dispatch event to all registered handlers asynchronously
 - Non-blocking (returns immediately)
@@ -148,15 +160,17 @@ ctx.EventBus.Subscribe("after.parse", func(event core.Event) {
 - No error returned if zero subscribers (silent no-op)
 
 **Example:**
+
 ```go
 ctx.EventBus.Publish("after.parse", "parser", models)
-```
+```text
 
 ### 5. Error Handling
 
 **Method:** `safeInvoke(handler EventHandler, event Event)` (internal)
 
 **Requirements:**
+
 - Wrap handler execution with defer/recover for panic protection
 - Log any handler panics with event name and error details
 - Implement 5-second timeout using select with time.After
@@ -167,6 +181,7 @@ ctx.EventBus.Publish("after.parse", "parser", models)
 ### 6. Predefined Event Types
 
 **Lifecycle Events:**
+
 - `before.parse` - Before parser module starts processing
 - `after.parse` - After parser completes with model metadata
 - `before.generate` - Before generator module starts
@@ -175,10 +190,12 @@ ctx.EventBus.Publish("after.parse", "parser", models)
 - `after.build` - After builder completes with binary artifacts
 
 **Status Events:**
+
 - `module.error` - When any module encounters an error
 - `module.complete` - When any module completes successfully
 
 **Requirements:**
+
 - Document all predefined event types in godoc
 - Consider defining constants for event names (architecture decision)
 - Each event should include relevant payload data
@@ -186,6 +203,7 @@ ctx.EventBus.Publish("after.parse", "parser", models)
 ### 7. Context Integration
 
 **Requirements:**
+
 - Add `EventBus *EventBus` field to Context struct
 - Initialize EventBus in NewContext() via `NewEventBus(logger)`
 - Modules access via `ctx.EventBus.Publish()` and `ctx.EventBus.Subscribe()`
@@ -245,6 +263,7 @@ ctx.EventBus.Publish("after.parse", "parser", models)
 ## Acceptance Criteria
 
 ### Core Functionality (AC1-AC12)
+
 - [ ] **AC1:** Event struct exists with Name, Timestamp, Source, Data fields
 - [ ] **AC2:** EventBus struct exists with Subscribe and Publish methods
 - [ ] **AC3:** EventBus is integrated into Context struct and initialized in NewContext()
@@ -259,6 +278,7 @@ ctx.EventBus.Publish("after.parse", "parser", models)
 - [ ] **AC12:** At least one module (parser or runtime) publishes lifecycle events
 
 ### Testing (AC13-AC20)
+
 - [ ] **AC13:** Unit tests achieve minimum 80% code coverage on eventbus.go
 - [ ] **AC14:** Integration test demonstrates event flow between two modules
 - [ ] **AC15:** Benchmark establishes baseline performance for Publish and Subscribe
@@ -273,6 +293,7 @@ ctx.EventBus.Publish("after.parse", "parser", models)
 ## Success Metrics
 
 ### Quantitative Metrics
+
 1. **Test Coverage:** 80% minimum on core/eventbus.go (target: 90%+)
 2. **Race Conditions:** Zero detected with `go test -race`
 3. **Performance:** Publish <1μs, Subscribe <100ns
@@ -283,6 +304,7 @@ ctx.EventBus.Publish("after.parse", "parser", models)
 8. **Integration:** Zero regressions in existing module tests
 
 ### Qualitative Metrics
+
 1. Code is clean, readable, and follows Go idioms
 2. Documentation is clear and includes practical examples
 3. Error messages are actionable and informative
@@ -311,6 +333,7 @@ ctx.EventBus.Publish("after.parse", "parser", models)
 ## Scope Definition
 
 ### IN SCOPE (Must be implemented)
+
 - ✅ EventBus struct with Subscribe and Publish methods
 - ✅ Event struct with Name, Timestamp, Source, Data fields
 - ✅ Integration with Context (add EventBus field)
@@ -327,6 +350,7 @@ ctx.EventBus.Publish("after.parse", "parser", models)
 - ✅ Update at least one module to publish events
 
 ### OUT OF SCOPE (Deferred to future)
+
 - ❌ Event persistence to disk or database (future: PO-036)
 - ❌ Event filtering or wildcard subscriptions (future enhancement)
 - ❌ Event replay or history buffer (future enhancement)
@@ -345,6 +369,7 @@ ctx.EventBus.Publish("after.parse", "parser", models)
 ### Unit Tests (core/eventbus_test.go)
 
 **Required Test Functions:**
+
 1. `TestEventBusSubscribe` - Verify handler registration
 2. `TestEventBusPublish` - Verify event delivery to subscriber
 3. `TestEventBusMultipleSubscribers` - Verify all handlers receive event
@@ -365,6 +390,7 @@ ctx.EventBus.Publish("after.parse", "parser", models)
 ### Integration Tests
 
 **Required Test Functions:**
+
 1. `TestEventBusWithModules` - Two modules communicate via events
 2. `TestEventBusLifecycle` - Runtime publishes module lifecycle events
 3. `TestEventBusWithContext` - EventBus accessible via Context.EventBus
@@ -374,6 +400,7 @@ ctx.EventBus.Publish("after.parse", "parser", models)
 ### Benchmarks
 
 **Required Benchmarks:**
+
 1. `BenchmarkEventBusSubscribe` - Measure Subscribe() latency (target: <100 ns/op)
 2. `BenchmarkEventBusPublish` - Measure Publish() latency (target: <1000 ns/op)
 3. `BenchmarkEventBusPublishWithHandlers` - Measure throughput with 10 handlers
@@ -386,6 +413,7 @@ ctx.EventBus.Publish("after.parse", "parser", models)
 ### Day 1: Core EventBus Implementation
 
 **Tasks:**
+
 1. Create `core/eventbus.go` file
 2. Define Event struct with Name, Timestamp, Source, Data fields
 3. Define EventHandler type as `func(Event)`
@@ -398,10 +426,12 @@ ctx.EventBus.Publish("after.parse", "parser", models)
 10. Document predefined event type constants
 
 **Deliverables:**
+
 - `core/eventbus.go` (~150 lines)
 - Godoc comments on all public types and methods
 
 **Success Criteria:**
+
 - Code compiles without errors
 - All public methods have documentation
 - No TODO comments in production code
@@ -411,6 +441,7 @@ ctx.EventBus.Publish("after.parse", "parser", models)
 ### Day 2: Context Integration and Module Updates
 
 **Tasks:**
+
 1. Update `core/context.go` to add EventBus *EventBus field
 2. Update `NewContext()` to initialize EventBus via `NewEventBus(logger)`
 3. Update `core/context_test.go` to verify EventBus initialization
@@ -421,6 +452,7 @@ ctx.EventBus.Publish("after.parse", "parser", models)
 8. Document event integration pattern for other modules
 
 **Deliverables:**
+
 - Updated `core/context.go`
 - Updated `core/context_test.go`
 - Updated module with event publishing (`parser.go` or `runtime.go`)
@@ -428,6 +460,7 @@ ctx.EventBus.Publish("after.parse", "parser", models)
 - Documentation of integration pattern
 
 **Success Criteria:**
+
 - All existing tests pass (zero regressions)
 - EventBus accessible via `ctx.EventBus`
 - At least 2 lifecycle events published by instrumented module
@@ -437,6 +470,7 @@ ctx.EventBus.Publish("after.parse", "parser", models)
 ### Day 3: Comprehensive Testing
 
 **Tasks:**
+
 1. Create `core/eventbus_test.go` file
 2. Implement 13+ unit tests covering all acceptance criteria
 3. Implement 3 integration tests with modules
@@ -452,6 +486,7 @@ ctx.EventBus.Publish("after.parse", "parser", models)
 13. Update README.md or architecture docs with EventBus section
 
 **Deliverables:**
+
 - `core/eventbus_test.go` (~400-500 lines)
 - Test coverage report showing 80%+ coverage
 - Benchmark results establishing performance baselines
@@ -459,6 +494,7 @@ ctx.EventBus.Publish("after.parse", "parser", models)
 - Zero race conditions detected
 
 **Success Criteria:**
+
 - All tests pass (100% pass rate)
 - Test coverage ≥80% (target: 90%+)
 - `go test -race` passes with zero warnings
@@ -518,26 +554,31 @@ These questions require architectural decisions before implementation begins:
 ### Design Tradeoffs
 
 **Async vs Sync Delivery:**
+
 - ✅ **Chosen:** Async (goroutines)
 - **Rationale:** Non-blocking Publish(), better performance, scales to many handlers
 - **Tradeoff:** No ordering guarantees, harder to reason about timing
 
 **interface{} vs Type-Safe Payloads:**
+
 - ✅ **Chosen:** interface{} (for now)
 - **Rationale:** Simple, flexible, no generics dependency
 - **Tradeoff:** Less type safety, requires type assertions, runtime errors possible
 
 **RWMutex vs Mutex:**
+
 - ✅ **Chosen:** RWMutex
 - **Rationale:** Optimized for read-heavy workload (Publish is frequent, Subscribe is infrequent)
 - **Tradeoff:** Slightly more complex, assumes correct read/write categorization
 
 **In-Memory vs Persistent:**
+
 - ✅ **Chosen:** In-memory only
 - **Rationale:** Simplicity, performance, sufficient for v1.0
 - **Tradeoff:** No event replay, no durability, lost on crash
 
 **No Unsubscribe:**
+
 - ✅ **Chosen:** Permanent subscriptions
 - **Rationale:** Modules don't dynamically load/unload in v1.0
 - **Tradeoff:** Cannot remove handlers, potential memory retention
@@ -553,6 +594,7 @@ These questions require architectural decisions before implementation begins:
 ### Future Migration Path
 
 When these features are needed, they can be added without breaking changes:
+
 - Unsubscribe() method (additive change)
 - Event filtering/wildcards (new subscription options)
 - Event history buffer (new method: `GetHistory(eventName, limit)`)
@@ -584,15 +626,18 @@ When these features are needed, they can be added without breaking changes:
 ## Reference Implementation Quality
 
 **Follow Quality Standards From:**
+
 - **PM-2025-10-29-002:** Runtime testing initiative (100% coverage, 10.0/10.0 review score)
 - **PM-2025-10-29-001:** Registry testing initiative (100% coverage, perfect benchmarks)
 
 **Style Reference:**
+
 - See `GoMeta-HTTP/core/registry_test.go` for test patterns
 - See `GoMeta-HTTP/core/transaction_test.go` for concurrent testing
 - See `GoMeta-HTTP/core/context_test.go` for integration testing
 
 **Quality Checklist:**
+
 - [ ] 90%+ test coverage
 - [ ] Zero race conditions
 - [ ] Performance benchmarks with baselines
@@ -607,6 +652,7 @@ When these features are needed, they can be added without breaking changes:
 ## Documentation Requirements
 
 ### Code Documentation
+
 - Godoc comments on Event struct explaining each field
 - Godoc comments on EventBus struct explaining thread-safety guarantees
 - Godoc comments on Subscribe explaining ordering guarantees
@@ -614,13 +660,16 @@ When these features are needed, they can be added without breaking changes:
 - Usage examples in godoc (use `Example` functions)
 
 ### External Documentation
+
 - Update `ARCHITECTURE.md` with EventBus section
 - Update `MODULES.md` with event integration pattern
 - Update `README.md` with quick start example
 - Document all predefined event types
 
 ### Example Code
+
 Provide at least two examples:
+
 1. Simple event publishing and subscription
 2. Module lifecycle event integration
 

@@ -11,12 +11,14 @@
 This document analyzes the performance characteristics of all 17 agents in the GoMeta workflow, identifies bottlenecks, and provides optimization recommendations to improve cycle time, reduce token usage, and enhance agent effectiveness.
 
 **Key Findings:**
+
 - Average task cycle time: **4-6 hours** (can be reduced to **2-3 hours**)
 - Agent token usage: **High** in some agents (can be optimized by 30-40%)
 - Response time variability: Some agents take too long to respond
 - Parallel execution opportunities: Currently underutilized
 
 **Target Improvements:**
+
 - ✅ Reduce cycle time by **40%**
 - ✅ Reduce token usage by **30%**
 - ✅ Increase parallel execution by **50%**
@@ -50,6 +52,7 @@ This document analyzes the performance characteristics of all 17 agents in the G
 ## Agent-Specific Performance Analysis
 
 ### 1. Master Orchestrator
+
 **Model:** Haiku (Fast & Efficient ✅)
 **Current Performance:** Good
 **Token Usage:** Medium (1000/task)
@@ -57,6 +60,7 @@ This document analyzes the performance characteristics of all 17 agents in the G
 **Status:** ✅ Already optimized with lightweight model
 
 **Recommendations:**
+
 - ✅ Keep using Haiku for speed
 - ✅ Current prompt is concise and focused
 - ✅ No changes needed
@@ -64,6 +68,7 @@ This document analyzes the performance characteristics of all 17 agents in the G
 ---
 
 ### 2. Product Owner Backlog Manager
+
 **Model:** Sonnet (Powerful but slower)
 **Current Performance:** Good
 **Token Usage:** High (2500/sync)
@@ -71,12 +76,14 @@ This document analyzes the performance characteristics of all 17 agents in the G
 **Status:** 🟡 Can optimize
 
 **Optimization Strategies:**
+
 1. **Cache Phase Scores:** Don't recalculate unchanged phases
 2. **Incremental Updates:** Only calculate delta changes
 3. **Lazy Loading:** Load task details only when needed
 4. **Batch Operations:** Process multiple tasks in one call
 
 **Optimized Workflow:**
+
 ```json
 {
   "sync_mode": "incremental",
@@ -84,13 +91,14 @@ This document analyzes the performance characteristics of all 17 agents in the G
   "cache_phase_scores": true,
   "skip_unchanged_phases": true
 }
-```
+```text
 
 **Expected Improvement:** 30% faster, 25% fewer tokens
 
 ---
 
 ### 3. Product Manager
+
 **Model:** Sonnet
 **Current Performance:** Moderate
 **Token Usage:** Medium (1500/task)
@@ -98,12 +106,14 @@ This document analyzes the performance characteristics of all 17 agents in the G
 **Status:** 🟡 Can streamline
 
 **Optimization Strategies:**
+
 1. **Template-Based Creation:** Use templates for common task types
 2. **Focus on Essentials:** Remove redundant sections
 3. **Reduce Examples:** Fewer but better examples in prompt
 4. **Structured Output:** Force JSON schema for consistency
 
 **Optimized Prompt Changes:**
+
 ```markdown
 ## Your Core Responsibilities (STREAMLINED)
 
@@ -116,13 +126,14 @@ Create task specifications with these sections ONLY:
 
 Skip: Long descriptions, multiple examples, edge case discussions.
 The architect will handle detailed technical analysis.
-```
+```text
 
 **Expected Improvement:** 20% faster, 20% fewer tokens
 
 ---
 
 ### 4. Software Architect
+
 **Model:** Opus (Powerful but expensive & slow 🔴)
 **Current Performance:** Slow
 **Token Usage:** Very High (3000-5000/task)
@@ -130,6 +141,7 @@ The architect will handle detailed technical analysis.
 **Status:** 🔴 Needs significant optimization
 
 **Critical Issues:**
+
 - Using Opus model (slowest, most expensive)
 - Overly detailed architecture decisions
 - Too many alternatives considered
@@ -138,14 +150,16 @@ The architect will handle detailed technical analysis.
 **Optimization Strategies:**
 
 1. **Switch to Sonnet Model:**
+
    ```yaml
    model: opus  # BEFORE
    model: sonnet  # AFTER (3x faster, 1/3 cost)
-   ```
+```text
 
    **Justification:** Sonnet is sufficient for architecture tasks. Opus is overkill.
 
 2. **Focus on Key Decisions Only:**
+
    ```markdown
    ## Streamlined Architecture Process
 
@@ -156,9 +170,10 @@ The architect will handle detailed technical analysis.
 
    Skip: Long alternatives analysis, detailed trade-offs,
          extensive documentation (that's for documenter)
-   ```
+```text
 
 3. **Subtask Templates:**
+
    ```json
    {
      "subtask_id": "DEV-XXX",
@@ -167,7 +182,7 @@ The architect will handle detailed technical analysis.
      "requirements": ["Must", "Should", "Test"],
      "estimated_effort": "Xh"
    }
-   ```
+```text
 
 4. **Reduce Research Requests:**
    - Only request research for BLOCKING unknowns
@@ -181,6 +196,7 @@ The architect will handle detailed technical analysis.
 ---
 
 ### 5. Go Backend Developer
+
 **Model:** Sonnet
 **Current Performance:** Varies wildly
 **Token Usage:** Very High (5000-15000/task)
@@ -190,6 +206,7 @@ The architect will handle detailed technical analysis.
 **Optimization Strategies:**
 
 1. **Code-First, Explain-Later:**
+
    ```markdown
    ## Output Format (OPTIMIZED)
 
@@ -200,7 +217,7 @@ The architect will handle detailed technical analysis.
 
    Don't: Write long explanations of code logic, that's in comments.
    Don't: Describe test implementation details, show the test file.
-   ```
+```text
 
 2. **Incremental Responses:**
    - Developer doesn't need to output everything at once
@@ -216,6 +233,7 @@ The architect will handle detailed technical analysis.
 ---
 
 ### 6. Senior Code Reviewer
+
 **Model:** Sonnet
 **Current Performance:** Moderate
 **Token Usage:** High (2500/review)
@@ -225,6 +243,7 @@ The architect will handle detailed technical analysis.
 **Optimization Strategies:**
 
 1. **Focused Review Sections:**
+
    ```markdown
    ## Streamlined Review Output
 
@@ -235,7 +254,7 @@ The architect will handle detailed technical analysis.
 
    Skip: Long explanations, philosophy, general advice.
    Be direct and actionable.
-   ```
+```text
 
 2. **Pre-computed Checklists:**
    - Use checklists to speed up evaluation
@@ -250,6 +269,7 @@ The architect will handle detailed technical analysis.
 ---
 
 ### 7. CI/CD Tester
+
 **Model:** Sonnet
 **Current Performance:** Good (already optimized)
 **Token Usage:** Low-Medium (800/cycle)
@@ -257,6 +277,7 @@ The architect will handle detailed technical analysis.
 **Status:** ✅ Optimized
 
 **Recommendations:**
+
 - ✅ Keep current implementation
 - ✅ Fast bash operations
 - ✅ Concise reporting
@@ -264,6 +285,7 @@ The architect will handle detailed technical analysis.
 ---
 
 ### 8. DevOps Infrastructure Engineer
+
 **Model:** Sonnet
 **Current Performance:** Good
 **Token Usage:** Medium (1200/task)
@@ -271,6 +293,7 @@ The architect will handle detailed technical analysis.
 **Status:** ✅ Mostly optimized
 
 **Minor Optimizations:**
+
 1. Use templates for common deployments
 2. Reduce validation explanations
 3. Focus on actionable steps
@@ -280,6 +303,7 @@ The architect will handle detailed technical analysis.
 ---
 
 ### 9. Technical Documenter
+
 **Model:** Haiku (Fast ✅)
 **Current Performance:** Moderate
 **Token Usage:** High (2000/task)
@@ -294,6 +318,7 @@ The architect will handle detailed technical analysis.
    - Reduces generation time
 
 2. **Focus on Key Sections:**
+
    ```markdown
    ## Essential Documentation Only
 
@@ -308,7 +333,7 @@ The architect will handle detailed technical analysis.
    6. API docs
    7. Configuration
    8. Security notes
-   ```
+```text
 
 3. **Reuse Content:**
    - Copy sections from PM, Architect, Developer reports
@@ -319,6 +344,7 @@ The architect will handle detailed technical analysis.
 ---
 
 ### 10. Wiki Documentation Writer
+
 **Model:** Haiku (Fast ✅)
 **Current Performance:** Good
 **Token Usage:** Medium (1500/task)
@@ -326,6 +352,7 @@ The architect will handle detailed technical analysis.
 **Status:** ✅ Optimized, but consider skipping for many tasks
 
 **Recommendation:**
+
 - ✅ Skip wiki docs for internal/developer-only features
 - ✅ Only create for user-facing features
 - ✅ Use templates for common scenarios
@@ -342,6 +369,7 @@ The architect will handle detailed technical analysis.
 #### Scenario 1: Multiple Subtasks from Architecture
 
 When architect creates 3 subtasks:
+
 - **DEV-001:** Implement graph data structure
 - **DEV-002:** Implement topological sort
 - **DEV-003:** Update parser to use graph
@@ -354,16 +382,19 @@ When architect creates 3 subtasks:
 #### Scenario 2: Research + Design
 
 When architect needs research:
+
 - **Current:** Request research → Wait → Continue architecture
 - **Optimized:** Start high-level architecture while researcher works in parallel
 
 #### Scenario 3: Documentation + Next Task Prep
 
 After merge:
+
 - **Current:** Documentation → Wait → Next task prep
 - **Optimized:** Documentation + Next task prep in parallel
 
 **Implementation:**
+
 ```json
 {
   "parallel_execution": {
@@ -372,7 +403,7 @@ After merge:
     "independent_tasks_only": true
   }
 }
-```
+```text
 
 **Expected Improvement:** 30-40% reduction in cycle time for multi-subtask features
 
@@ -401,16 +432,18 @@ After merge:
 **Solution:** Switch to Sonnet
 
 **Impact:**
+
 - Speed: **3x faster** (30 min → 10 min)
 - Cost: **70% cheaper** per task
 - Quality: Sonnet is sufficient for architecture tasks
 
 **Update Required:**
+
 ```yaml
 # .claude/agents/software-architect.md
 model: opus  # BEFORE
 model: sonnet  # AFTER
-```
+```text
 
 ---
 
@@ -427,6 +460,7 @@ model: sonnet  # AFTER
 ### Before/After Example: Software Architect
 
 **BEFORE (Verbose):**
+
 ```markdown
 You are a Senior Software Architect with deep expertise in full-stack
 application development, microservices architecture, and mobile-first design.
@@ -439,9 +473,10 @@ considering scalability, maintainability, security, and performance. You will
 evaluate different approaches, weighing the pros and cons of each...
 
 [20 more lines of general philosophy]
-```
+```text
 
 **AFTER (Concise):**
+
 ```markdown
 You are a Software Architect. Your role: Evaluate feasibility, make technical
 decisions, create developer subtasks.
@@ -453,7 +488,7 @@ Process:
 4. Risks: Only HIGH priority
 
 Output: JSON format. Be concise and actionable.
-```
+```text
 
 **Token Reduction:** ~40%
 **Clarity:** Improved (more focused)
@@ -463,6 +498,7 @@ Output: JSON format. Be concise and actionable.
 ## Caching Strategy
 
 ### Current State
+
 - ❌ No caching between agent calls
 - ❌ Agents reload full context every time
 - ❌ Redundant calculations (e.g., phase scores)
@@ -470,6 +506,7 @@ Output: JSON format. Be concise and actionable.
 ### Proposed Caching
 
 1. **Context Caching:**
+
    ```json
    {
      "cache_project_context": {
@@ -478,7 +515,7 @@ Output: JSON format. Be concise and actionable.
        "common_patterns": "cached"
      }
    }
-   ```
+```text
 
 2. **Result Caching:**
    - Cache phase scores (Product Owner)
@@ -498,23 +535,27 @@ Output: JSON format. Be concise and actionable.
 ### Metrics to Track
 
 **Per Agent:**
+
 - Average response time
 - Token usage per task
 - Success rate (tasks completed without errors)
 - Retry rate (how often agent gets stuck)
 
 **Per Phase:**
+
 - Phase duration (median, p95)
 - Tokens consumed
 - Quality score (for review phase)
 
 **Per Task:**
+
 - Total cycle time (request → merge)
 - Total token usage
 - Number of iterations
 - Pipeline success rate
 
 **Overall:**
+
 - Tasks completed per day
 - Average quality score
 - Auto-merge success rate
@@ -554,13 +595,14 @@ Output: JSON format. Be concise and actionable.
     }
   ]
 }
-```
+```text
 
 ---
 
 ## Implementation Roadmap
 
 ### Phase 1: Quick Wins (Week 1)
+
 **Estimated Improvement:** 30% faster, 25% fewer tokens
 
 1. ✅ Switch Software Architect from Opus → Sonnet
@@ -569,11 +611,13 @@ Output: JSON format. Be concise and actionable.
 4. ✅ Reduce Technical Documenter verbosity
 
 **Actions:**
+
 - Update 4 agent files (.claude/agents/*.md)
 - Test with sample tasks
 - Measure improvement
 
 ### Phase 2: Structural Improvements (Week 2)
+
 **Estimated Improvement:** Additional 15% faster
 
 1. ✅ Implement caching for Product Owner phase scores
@@ -582,11 +626,13 @@ Output: JSON format. Be concise and actionable.
 4. ✅ Optimize Go Developer output format
 
 **Actions:**
+
 - Implement caching logic
 - Enable parallel agent execution
 - Create template files
 
 ### Phase 3: Advanced Optimization (Week 3)
+
 **Estimated Improvement:** Additional 10% faster
 
 1. ✅ Full context caching implementation
@@ -595,6 +641,7 @@ Output: JSON format. Be concise and actionable.
 4. ✅ A/B testing different prompts
 
 **Actions:**
+
 - Build monitoring infrastructure
 - Deploy dashboard
 - Iterate based on metrics
@@ -608,6 +655,7 @@ Output: JSON format. Be concise and actionable.
 **File:** `.claude/agents/software-architect.md`
 
 **Changes:**
+
 1. Model: `opus` → `sonnet`
 2. Reduce prompt length by 40%
 3. Streamline output format
@@ -621,6 +669,7 @@ Output: JSON format. Be concise and actionable.
 **File:** `.claude/agents/senior-code-reviewer.md`
 
 **Changes:**
+
 1. Reduce feedback verbosity
 2. Bullet-point format for issues
 3. Skip long explanations
@@ -633,6 +682,7 @@ Output: JSON format. Be concise and actionable.
 **File:** `.claude/agents/product-manager.md`
 
 **Changes:**
+
 1. Remove redundant examples
 2. Focus on essential sections only
 3. Template-based approach
@@ -645,6 +695,7 @@ Output: JSON format. Be concise and actionable.
 **File:** `.claude/agents/technical-documenter.md`
 
 **Changes:**
+
 1. Essential sections only
 2. Reuse content from other agents
 3. Template-based generation
@@ -683,6 +734,7 @@ Output: JSON format. Be concise and actionable.
 ### Weekly Performance Review
 
 Every week, review:
+
 1. Average cycle time trend
 2. Token usage trend
 3. Agent bottlenecks
@@ -692,6 +744,7 @@ Every week, review:
 ### Optimization Triggers
 
 Re-optimize when:
+
 - ❌ Cycle time increases >20% from baseline
 - ❌ Token usage increases significantly
 - ❌ Agent success rate drops below 90%
@@ -700,12 +753,14 @@ Re-optimize when:
 ### A/B Testing
 
 Test variations:
+
 - Different prompt phrasings
 - Different model combinations
 - Different output formats
 - Different caching strategies
 
 **Methodology:**
+
 1. Define hypothesis (e.g., "Shorter prompts = faster responses")
 2. Run 10 tasks with variant A
 3. Run 10 tasks with variant B
@@ -725,12 +780,14 @@ By implementing these optimizations, the GoMeta agent system can achieve:
 ✅ **Better user experience** (faster feedback, predictable timelines)
 
 **Immediate Actions (This Week):**
+
 1. Update Software Architect agent (Opus → Sonnet)
 2. Streamline 4 agent prompts
 3. Test with sample task
 4. Measure improvements
 
 **Next Steps:**
+
 1. Implement caching for repeat operations
 2. Enable parallel execution where possible
 3. Build performance monitoring dashboard

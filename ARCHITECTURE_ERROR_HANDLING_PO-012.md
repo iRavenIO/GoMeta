@@ -16,14 +16,14 @@ This document outlines the comprehensive error handling architecture for the GoM
 
 ## Architecture Overview
 
-```
+```text
 gometa/errors/
 ├── errors.go          # Core error definitions and constructors
 ├── types.go           # Error type constants and categorization
 ├── context.go         # Context-enriched error creation
 ├── recovery.go        # Recovery patterns and utilities
 └── errors_test.go     # Comprehensive test suite
-```
+```text
 
 ## Error Type Hierarchy
 
@@ -31,7 +31,7 @@ gometa/errors/
 
 All custom error types implement the standard `error` interface. The framework defines the following categories:
 
-```
+```text
 +-- ErrInvalidConfig      (Configuration errors)
 +-- ErrModuleNotFound     (Module resolution errors)
 +-- ErrModuleLoadFailed   (Module initialization errors)
@@ -42,7 +42,7 @@ All custom error types implement the standard `error` interface. The framework d
 +-- ErrFileSystem         (File I/O errors)
 +-- ErrUnauthorized       (Authorization errors)
 +-- ErrDependencyFailed   (Dependency resolution errors)
-```
+```text
 
 ### Error Type Definition Pattern
 
@@ -67,7 +67,7 @@ func (e *ErrorType) Is(target error) bool {
     _, ok := target.(*ErrorType)
     return ok
 }
-```
+```text
 
 ### Error Type Constants
 
@@ -83,7 +83,7 @@ const (
     ErrCodeInternal         ErrorCode = "ERR_INTERNAL"
     // ... more error codes
 )
-```
+```text
 
 ## Error Creation Patterns
 
@@ -101,7 +101,7 @@ err := errors.NewInvalidConfigWithContext(originalErr, map[string]interface{}{
     "file": "/etc/gometa/db.yaml",
     "line": 42,
 })
-```
+```text
 
 ### Context-Enriched Errors
 
@@ -124,21 +124,24 @@ func parseConfig(filePath string) error {
 
     return nil
 }
-```
+```text
 
 ## Error Wrapping Strategy
 
 ### Level 1: Low-level errors (within modules)
+
 - Wrap OS errors and library errors using `fmt.Errorf("%w", err)`
 - Use `ErrInternal` or `ErrFileSystem` as the wrapper type
 - Include minimal context (file name, operation type)
 
 ### Level 2: Module boundary errors
+
 - Convert low-level errors to GoMeta-specific error types
 - Add module-specific context (module name, dependency name)
 - Preserve the error chain for debugging
 
 ### Level 3: High-level errors (API boundary)
+
 - Further enrich context (request ID, user context)
 - Determine whether to propagate or handle gracefully
 - Log with full context for observability
@@ -155,7 +158,7 @@ func Process(ctx *Context) error {
     }
     return nil
 }
-```
+```text
 
 ### Pattern 2: Error Type Checking
 
@@ -171,7 +174,7 @@ func main() {
         }
     }
 }
-```
+```text
 
 ### Pattern 3: Graceful Recovery
 
@@ -191,7 +194,7 @@ func loadOptionalPlugin(name string) Plugin {
     }
     return plugin
 }
-```
+```text
 
 ### Pattern 4: Context-Aware Logging
 
@@ -206,7 +209,7 @@ func handler(logger *slog.Logger, err error) {
         logger.Error("operation failed", slog.String("error", err.Error()))
     }
 }
-```
+```text
 
 ## Implementation Details
 
@@ -220,7 +223,7 @@ type Error struct {
     cause   error                  // Wrapped error (if any)
     context map[string]interface{} // Contextual information
 }
-```
+```text
 
 ### Helper Functions
 
@@ -248,6 +251,7 @@ type Error struct {
 ### With Core Modules
 
 All core modules will be updated to:
+
 1. Import `gometa/errors`
 2. Use structured error types instead of plain errors
 3. Wrap low-level errors with context
@@ -265,7 +269,7 @@ logger.Error("module load failed",
     slog.String("error_message", err.Error()),
     slog.Any("error_context", errors.Context(err)),
 )
-```
+```text
 
 ### With Recovery Patterns (PO-013)
 
@@ -281,7 +285,7 @@ if errors.Is(err, ErrInvalidConfig) {
     // Cannot recover, must fail fast
     return nil
 }
-```
+```text
 
 ## Testing Strategy
 
@@ -310,6 +314,7 @@ if errors.Is(err, ErrInvalidConfig) {
 ### Minimum Test Coverage
 
 Target: 90%+ code coverage for `gometa/errors` package
+
 - All error constructors and wrappers
 - All helper functions
 - Error interface implementations

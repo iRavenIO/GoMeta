@@ -38,20 +38,22 @@ Replace basic log.Logger with structured logging using Go's log/slog package for
    - JSON: Machine-parsable structured logs
 
 3. **Contextual Fields**
+
    ```go
    logger.Info("parsing file",
        slog.String("file", filename),
        slog.Int("line", lineNum),
        slog.String("module", "parser"))
-   ```
+```text
 
 4. **Configuration**
+
    ```yaml
    logging:
      level: "info"
      format: "json"
      output: "stdout"  # or file path
-   ```
+```text
 
 ---
 
@@ -103,7 +105,7 @@ func parseLogLevel(level string) slog.Level {
         return slog.LevelInfo
     }
 }
-```
+```text
 
 ### Context Integration
 
@@ -124,7 +126,7 @@ func NewContext(logger *slog.Logger, config *Config) *Context {
         Config: config,
     }
 }
-```
+```text
 
 ### Usage Examples
 
@@ -143,27 +145,30 @@ ctx.Logger.Error("parse failed",
 ctx.Logger.Debug("found struct",
     slog.String("name", structName),
     slog.Int("fields", fieldCount))
-```
+```text
 
 ### Log Output Examples
 
 **Text Format:**
-```
+
+```text
 time=2025-10-29T10:15:30.123Z level=INFO msg="starting parse" directory=./app files=5
 time=2025-10-29T10:15:31.456Z level=ERROR msg="parse failed" file=user.go error="syntax error"
-```
+```text
 
 **JSON Format:**
+
 ```json
 {"time":"2025-10-29T10:15:30.123Z","level":"INFO","msg":"starting parse","directory":"./app","files":5}
 {"time":"2025-10-29T10:15:31.456Z","level":"ERROR","msg":"parse failed","file":"user.go","error":"syntax error"}
-```
+```text
 
 ---
 
 ## Implementation Steps
 
 ### Day 1: Core Implementation
+
 1. ✅ Create `core/logger.go` with NewLogger function
 2. ✅ Update Context to use *slog.Logger
 3. ✅ Update all existing logging calls
@@ -171,6 +176,7 @@ time=2025-10-29T10:15:31.456Z level=ERROR msg="parse failed" file=user.go error=
 5. ✅ Add format selection (text vs JSON)
 
 ### Day 1 (continued): Testing & Documentation
+
 6. ✅ Write unit tests for logger initialization
 7. ✅ Test different log levels and formats
 8. ✅ Update documentation
@@ -215,7 +221,7 @@ func TestLoggerOutput(t *testing.T) {
     // Capture log output and verify format
     // (Implementation details...)
 }
-```
+```text
 
 ---
 
@@ -231,7 +237,7 @@ ctx.Logger.Printf("template %s", value)
 // NEW
 ctx.Logger.Info("message")
 ctx.Logger.Info("template", slog.String("key", value))
-```
+```text
 
 ---
 
@@ -253,10 +259,12 @@ ctx.Logger.Info("template", slog.String("key", value))
 ## Dependencies
 
 ### Depends On
+
 - PO-002: Basic Context Implementation
 - PO-009: Configuration System
 
 ### Blocks
+
 - Better debugging and observability
 
 ---
@@ -272,12 +280,13 @@ ctx.Logger.Info("template", slog.String("key", value))
 
 1. **Zero Allocation**: Use slog's optimized logging
 2. **Level Checks**: Check log level before expensive operations
+
    ```go
    if ctx.Logger.Enabled(ctx.Context, slog.LevelDebug) {
        // Only compute expensive debug info if debug is enabled
        ctx.Logger.Debug("expensive", slog.Any("data", expensiveOperation()))
    }
-   ```
+```text
 
 ---
 

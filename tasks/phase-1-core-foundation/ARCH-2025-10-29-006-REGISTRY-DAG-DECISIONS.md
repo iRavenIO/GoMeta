@@ -25,6 +25,7 @@ The system will detect circular dependencies, missing dependencies, and self-ref
 **Decision:** Kahn's Algorithm (BFS-based)
 
 **Rationale:**
+
 - **Clearer Implementation:** Queue-based approach is more intuitive than recursive DFS
 - **Natural Level Detection:** Produces level-order traversal useful for parallel execution
 - **Easier Cycle Detection:** Cycle exists if result count < node count (simple check)
@@ -32,6 +33,7 @@ The system will detect circular dependencies, missing dependencies, and self-ref
 - **Industry Standard:** Widely used in build systems (Make, Bazel, Gradle)
 
 **Implementation Details:**
+
 ```go
 func (g *DependencyGraph) TopologicalSort() ([]string, error) {
     // Step 1: Calculate in-degrees
@@ -81,9 +83,10 @@ func (g *DependencyGraph) TopologicalSort() ([]string, error) {
 
     return result, nil
 }
-```
+```text
 
 **Trade-offs:**
+
 - (+) O(V + E) time complexity
 - (+) Produces levels for parallel execution
 - (+) Simple cycle detection
@@ -99,12 +102,14 @@ func (g *DependencyGraph) TopologicalSort() ([]string, error) {
 **Decision:** Adjacency List with dual representation
 
 **Rationale:**
+
 - **Memory Efficiency:** O(V + E) vs O(V²) for matrix - critical for scalability
 - **Sparse Graphs:** Module dependencies are typically sparse (few edges per node)
 - **Fast Operations:** O(1) node lookup with map, O(D) dependency iteration
 - **Dual Maps:** Forward edges (A→B) and reverse edges (B→A) for efficient traversal
 
 **Implementation Details:**
+
 ```go
 type DependencyGraph struct {
     mu       sync.RWMutex
@@ -126,9 +131,10 @@ type topologicalSortResult struct {
     levels   [][]string
     computed time.Time
 }
-```
+```text
 
 **Trade-offs:**
+
 - (+) Memory efficient for typical use cases
 - (+) Fast dependency and dependent lookups
 - (+) Cache-friendly for repeated sorts
@@ -144,12 +150,14 @@ type topologicalSortResult struct {
 **Decision:** Extend existing Register() with validation, add new GetExecutionOrder()
 
 **Rationale:**
+
 - **Backward Compatible:** Existing Register() API unchanged (only internal enhancement)
 - **Single Registration Point:** All validation happens in one place
 - **Fail-Fast:** Detect missing dependencies immediately at registration
 - **Clean Separation:** Registration vs execution order resolution are distinct operations
 
 **Implementation Details:**
+
 ```go
 // Extended Registry structure
 type Registry struct {
@@ -210,9 +218,10 @@ func (r *Registry) GetExecutionOrder() ([]Module, error) {
 
     return modules, nil
 }
-```
+```text
 
 **Trade-offs:**
+
 - (+) No breaking changes to existing API
 - (+) Single source of truth for modules
 - (+) Atomic registration with validation
@@ -228,12 +237,14 @@ func (r *Registry) GetExecutionOrder() ([]Module, error) {
 **Decision:** Hybrid approach - eager validation, lazy sorting with caching
 
 **Rationale:**
+
 - **Eager Validation:** Catch errors early during Register() for better developer experience
 - **Lazy Sorting:** Only compute topological sort when GetExecutionOrder() is called
 - **Caching:** Cache sort result, invalidate on new registrations
 - **Performance:** Avoid unnecessary sorts if modules are still being registered
 
 **Implementation Details:**
+
 ```go
 func (g *DependencyGraph) TopologicalSort() ([]string, error) {
     g.mu.RLock()
@@ -274,9 +285,10 @@ func (g *DependencyGraph) TopologicalSort() ([]string, error) {
 func (g *DependencyGraph) InvalidateCache() {
     g.cached = nil
 }
-```
+```text
 
 **Trade-offs:**
+
 - (+) Fast registration (no sort overhead)
 - (+) Errors caught early
 - (+) Efficient with caching
@@ -292,12 +304,14 @@ func (g *DependencyGraph) InvalidateCache() {
 **Decision:** Support with cache invalidation, no special handling needed
 
 **Rationale:**
+
 - **Natural Behavior:** Dynamic registration "just works" with current design
 - **Cache Invalidation:** Each Register() invalidates cached sort
 - **No Special API:** Same Register() method works before and after Init
 - **Plugin Ready:** Foundation for future plugin system
 
 **Implementation Details:**
+
 ```go
 // Dynamic registration example
 func (r *Runtime) LoadPlugin(pluginPath string) error {
@@ -316,9 +330,10 @@ func (r *Runtime) LoadPlugin(pluginPath string) error {
     // Next GetExecutionOrder() will include new module
     return nil
 }
-```
+```text
 
 **Trade-offs:**
+
 - (+) Unified registration model
 - (+) No special cases in code
 - (+) Plugin system ready
@@ -334,12 +349,14 @@ func (r *Runtime) LoadPlugin(pluginPath string) error {
 **Decision:** Module interface method - `DependsOn() []string`
 
 **Rationale:**
+
 - **Encapsulation:** Dependencies are module's internal knowledge
 - **Static Analysis:** Can analyze dependencies without instantiation
 - **Type Safety:** Interface ensures all modules implement it
 - **Self-Documenting:** Dependencies visible in module code
 
 **Implementation Details:**
+
 ```go
 // Extended Module interface
 type Module interface {
@@ -365,9 +382,10 @@ func (m *GeneratorModule) Name() string {
 func (m *GeneratorModule) DependsOn() []string {
     return []string{"parser", "template"}
 }
-```
+```text
 
 **Trade-offs:**
+
 - (+) Clear, self-contained modules
 - (+) Interface enforcement
 - (+) Easy to test
@@ -383,21 +401,24 @@ func (m *GeneratorModule) DependsOn() []string {
 **Decision:** All dependencies are required in v1.0, optional dependencies deferred
 
 **Rationale:**
+
 - **Simplicity:** Single dependency model is easier to understand
 - **Predictability:** System behavior is deterministic
 - **Error Prevention:** No runtime surprises from missing optional deps
 - **Future Extension:** Can add `DependsOnOptional()` without breaking changes
 
 **Future Migration Path:**
+
 ```go
 // Future enhancement (v2.0)
 type OptionalModule interface {
     Module
     DependsOnOptional() []string  // Optional dependencies
 }
-```
+```text
 
 **Trade-offs:**
+
 - (+) Simpler implementation
 - (+) Predictable behavior
 - (+) Clear error messages
@@ -413,12 +434,14 @@ type OptionalModule interface {
 **Decision:** No versioning in v1.0, module names only
 
 **Rationale:**
+
 - **YAGNI:** Current use cases don't require versioning
 - **Complexity:** Version resolution adds significant complexity
 - **Single Binary:** GoMeta produces single binary, not package ecosystem
 - **Future Ready:** Can add version constraints later if needed
 
 **Trade-offs:**
+
 - (+) Much simpler implementation
 - (+) No version conflict resolution
 - (+) Clear module identity
@@ -434,12 +457,14 @@ type OptionalModule interface {
 **Decision:** Flat namespace with naming conventions
 
 **Rationale:**
+
 - **Simplicity:** Single flat namespace is easiest to understand
 - **Convention:** Use prefixes for grouping (e.g., "parser.go", "parser.json")
 - **No Ambiguity:** Every module has globally unique name
 - **Migration Path:** Can add namespaces later with backward compatibility
 
 **Naming Convention:**
+
 ```go
 // Recommended naming pattern
 "parser"           // Core modules
@@ -447,9 +472,10 @@ type OptionalModule interface {
 "parser.json"      // Specialized variants
 "plugin.auth"      // Plugin modules
 "custom.validator" // User modules
-```
+```text
 
 **Trade-offs:**
+
 - (+) Simple implementation
 - (+) No namespace resolution
 - (+) Clear module identity
@@ -465,12 +491,14 @@ type OptionalModule interface {
 **Decision:** No conditional dependencies in v1.0
 
 **Rationale:**
+
 - **Determinism:** Dependencies are static and predictable
 - **Testability:** Easier to test with fixed dependencies
 - **Complexity:** Conditional logic significantly complicates resolution
 - **Workaround:** Modules can check config and no-op if not needed
 
 **Workaround Pattern:**
+
 ```go
 func (m *OptionalModule) Process(ctx *Context) error {
     if !ctx.Config.EnableFeatureX {
@@ -481,9 +509,10 @@ func (m *OptionalModule) Process(ctx *Context) error {
     // Normal processing
     return m.doWork(ctx)
 }
-```
+```text
 
 **Trade-offs:**
+
 - (+) Predictable dependency graph
 - (+) Simpler implementation
 - (+) Easier debugging
@@ -499,12 +528,14 @@ func (m *OptionalModule) Process(ctx *Context) error {
 **Decision:** Detailed errors with actionable messages
 
 **Rationale:**
+
 - **Developer Experience:** Clear errors reduce debugging time
 - **Actionable:** Include what went wrong and how to fix it
 - **Context:** Include relevant module names and dependency chains
 - **Structured:** Use error types for programmatic handling
 
 **Error Types and Messages:**
+
 ```go
 // Circular dependency error
 type CircularDependencyError struct {
@@ -538,9 +569,10 @@ func (e SelfReferenceError) Error() string {
         "Remove '%s' from its DependsOn() return value",
         e.Module, e.Module)
 }
-```
+```text
 
 **Trade-offs:**
+
 - (+) Excellent developer experience
 - (+) Reduces support burden
 - (+) Self-documenting errors
@@ -556,12 +588,14 @@ func (e SelfReferenceError) Error() string {
 **Decision:** Both - different validations at different times
 
 **Rationale:**
+
 - **Registration Time:** Missing dependencies, self-references (fail fast)
 - **Resolution Time:** Circular dependencies (requires full graph)
 - **Clear Separation:** Each validation happens at logical time
 - **Performance:** Avoid expensive checks during registration
 
 **Validation Strategy:**
+
 ```go
 // During Register() - O(D) where D = dependencies
 - Check for self-reference
@@ -572,9 +606,10 @@ func (e SelfReferenceError) Error() string {
 - Perform topological sort
 - Detect circular dependencies
 - Return comprehensive error if found
-```
+```text
 
 **Trade-offs:**
+
 - (+) Fast registration
 - (+) Early error detection where possible
 - (+) Logical separation of concerns
@@ -590,12 +625,14 @@ func (e SelfReferenceError) Error() string {
 **Decision:** Yes, include actionable suggestions in error messages
 
 **Rationale:**
+
 - **Developer Productivity:** Suggestions reduce time to fix
 - **Learning Tool:** Helps developers understand system
 - **Common Patterns:** Can suggest solutions for typical mistakes
 - **Professional:** Shows attention to developer experience
 
 **Example Suggestions:**
+
 ```go
 // Missing dependency
 "Module 'generator' depends on missing module 'parser'.
@@ -616,9 +653,10 @@ func (e SelfReferenceError) Error() string {
    func (m *Parser) DependsOn() []string {
        return []string{} // Remove 'parser' from list
    }"
-```
+```text
 
 **Trade-offs:**
+
 - (+) Better developer experience
 - (+) Self-service problem resolution
 - (+) Reduces support questions
@@ -634,12 +672,14 @@ func (e SelfReferenceError) Error() string {
 **Decision:** Export to DOT format for GraphViz, debug logging
 
 **Rationale:**
+
 - **Standard Format:** DOT is industry standard for graph visualization
 - **External Tools:** Leverage existing visualization tools
 - **Optional Feature:** Only generate when requested
 - **Debugging Aid:** Essential for complex dependency issues
 
 **Implementation:**
+
 ```go
 // Export dependency graph to DOT format
 func (g *DependencyGraph) ExportDOT() string {
@@ -690,9 +730,10 @@ func (r *Registry) DebugDependencies() {
         fmt.Printf("\nExecution Order: %v\n", order)
     }
 }
-```
+```text
 
 **Trade-offs:**
+
 - (+) Powerful debugging capability
 - (+) Visual understanding of dependencies
 - (+) Standard format
@@ -708,12 +749,14 @@ func (r *Registry) DebugDependencies() {
 **Decision:** Full thread-safety with RWMutex, concurrent reads, serialized writes
 
 **Rationale:**
+
 - **Real-World Usage:** Concurrent registration happens with plugins
 - **Performance:** RWMutex allows concurrent GetExecutionOrder() calls
 - **Safety:** Prevent race conditions and data corruption
 - **Go Best Practice:** Always design for concurrency
 
 **Implementation Strategy:**
+
 ```go
 type Registry struct {
     mu      sync.RWMutex  // Read-heavy optimization
@@ -748,15 +791,17 @@ func (r *Registry) Register(module Module) error {
     // All validation and updates under lock
     // ...
 }
-```
+```text
 
 **Concurrency Guarantees:**
+
 - Multiple goroutines can call GetExecutionOrder() simultaneously
 - Multiple goroutines can call Get() and All() simultaneously
 - Register() calls are serialized (one at a time)
 - No data races with `go test -race`
 
 **Trade-offs:**
+
 - (+) Safe concurrent usage
 - (+) Optimized for read-heavy workload
 - (+) Future-proof design
@@ -867,7 +912,7 @@ func (g *DependencyGraph) RemoveNode(name string) {
     // Invalidate cache
     g.cached = nil
 }
-```
+```text
 
 ---
 
@@ -962,7 +1007,7 @@ func (g *DependencyGraph) TopologicalSort() ([]string, error) {
 
     return result, nil
 }
-```
+```text
 
 ### Cycle Detection
 
@@ -1027,7 +1072,7 @@ func (g *DependencyGraph) findCycleKahn(inDegree map[string]int) []string {
     // Fallback - return all cycle nodes
     return cycleNodes
 }
-```
+```text
 
 ### Level Computation for Parallel Execution
 
@@ -1135,7 +1180,7 @@ func (g *DependencyGraph) computeLevelsInternal() [][]string {
 
     return result
 }
-```
+```text
 
 ---
 
@@ -1200,7 +1245,7 @@ func BenchmarkTopologicalSort100(b *testing.B)
 func BenchmarkRegisterWithDeps(b *testing.B)
 func BenchmarkGetExecutionOrder(b *testing.B)
 func BenchmarkComputeLevels(b *testing.B)
-```
+```text
 
 ---
 
@@ -1267,20 +1312,23 @@ func BenchmarkComputeLevels(b *testing.B)
 ## Migration Strategy
 
 ### Phase 1: Add DependsOn() to Module Interface
+
 ```go
 // All existing modules updated:
 func (m *ExistingModule) DependsOn() []string {
     return []string{} // or core.NoDependencies()
 }
-```
+```text
 
 ### Phase 2: Implement DAG in Registry
+
 - Add DependencyGraph to Registry
 - Enhance Register() with validation
 - Add GetExecutionOrder() method
 - Maintain backward compatibility
 
 ### Phase 3: Update Runtime
+
 ```go
 // Change from:
 modules := r.registry.All()
@@ -1290,9 +1338,10 @@ modules, err := r.registry.GetExecutionOrder()
 if err != nil {
     return fmt.Errorf("dependency resolution failed: %w", err)
 }
-```
+```text
 
 ### Phase 4: Add Module Dependencies
+
 - Update Parser, Generator, Builder with real dependencies
 - Test full pipeline with dependencies
 - Document dependency patterns
@@ -1302,6 +1351,7 @@ if err != nil {
 ## Implementation Checklist
 
 ### Day 1: Foundation
+
 - [ ] Update Module interface with DependsOn()
 - [ ] Create core/dag.go with DependencyGraph
 - [ ] Implement GraphNode structure
@@ -1309,6 +1359,7 @@ if err != nil {
 - [ ] Update all test mocks
 
 ### Day 2: Core Algorithm
+
 - [ ] Implement Kahn's topological sort
 - [ ] Add cycle detection
 - [ ] Implement deterministic ordering
@@ -1316,6 +1367,7 @@ if err != nil {
 - [ ] Initial test suite
 
 ### Day 3: Registry Integration
+
 - [ ] Add graph field to Registry
 - [ ] Enhance Register() with validation
 - [ ] Implement GetExecutionOrder()
@@ -1323,6 +1375,7 @@ if err != nil {
 - [ ] Registry integration tests
 
 ### Day 4: Advanced Features
+
 - [ ] Implement ComputeLevels()
 - [ ] Add ExportDOT() for visualization
 - [ ] Implement caching mechanism
@@ -1330,6 +1383,7 @@ if err != nil {
 - [ ] Performance benchmarks
 
 ### Day 5: Runtime Integration
+
 - [ ] Update Runtime to use GetExecutionOrder()
 - [ ] Handle dependency errors
 - [ ] Integration tests with modules
@@ -1337,6 +1391,7 @@ if err != nil {
 - [ ] Verify backward compatibility
 
 ### Day 6: Hardening
+
 - [ ] Test all 18+ edge cases
 - [ ] Concurrent operation tests
 - [ ] Race condition testing
@@ -1344,6 +1399,7 @@ if err != nil {
 - [ ] Performance optimization
 
 ### Day 7: Documentation
+
 - [ ] Complete godoc comments
 - [ ] Usage examples
 - [ ] Update ARCHITECTURE.md

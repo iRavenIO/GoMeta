@@ -67,16 +67,19 @@
 ## ⚠️ Current Limitation
 
 **GitHub Free Tier Restriction:**
+
 - ❌ Branch protection NOT available for private repositories
 - ❌ Required status checks NOT available
 - ❌ CODEOWNERS enforcement NOT available
 
 **Error Encountered:**
-```
+
+```bash
 HTTP 403: Upgrade to GitHub Pro or make this repository public to enable this feature.
-```
+```text
 
 **Both Repositories Are Private:**
+
 - GoMeta-HTTP: Private ✅
 - GoMeta: Private ✅
 
@@ -85,11 +88,13 @@ HTTP 403: Upgrade to GitHub Pro or make this repository public to enable this fe
 ## 💰 GitHub Pro Subscription Required
 
 ### Cost
+
 - **Monthly:** $4 USD/month
 - **Annual:** $48 USD/year (saves $8/year)
   ⭐ **Recommended:** Annual subscription
 
 ### What You Get
+
 - ✅ Protected branches for private repos
 - ✅ Required status checks enforcement
 - ✅ CODEOWNERS enforcement
@@ -101,6 +106,7 @@ HTTP 403: Upgrade to GitHub Pro or make this repository public to enable this fe
 - ✅ Advanced security features
 
 ### ROI Analysis
+
 - **Cost per day:** $0.13
 - **Time saved from prevented bugs:** 2+ hours/week
 - **Value of prevented security incidents:** Priceless
@@ -115,9 +121,10 @@ HTTP 403: Upgrade to GitHub Pro or make this repository public to enable this fe
 ### Step 1: Upgrade to GitHub Pro (3 minutes)
 
 1. **Go to billing page:**
-   ```
+
+```text
    https://github.com/settings/billing
-   ```
+```text
 
 2. **Click "Upgrade" or "Change plan"**
 
@@ -130,19 +137,21 @@ HTTP 403: Upgrade to GitHub Pro or make this repository public to enable this fe
 5. **Enter payment information and confirm**
 
 6. **Verify upgrade:**
+
    ```bash
    gh api /user -q '.plan.name'
    # Should output: "pro"
-   ```
+```text
 
 ### Step 2: Run Automation Script (2 minutes)
 
 ```bash
 cd /Users/kousha/Sites/Local/GoMeta
 ./setup-branch-protection.sh
-```
+```text
 
 **What the script does:**
+
 - ✅ Verifies GitHub Pro subscription is active
 - ✅ Configures GoMeta-HTTP branch protection (main)
   - Requires 1+ PR approvals
@@ -170,26 +179,32 @@ cd /Users/kousha/Sites/Local/GoMeta
 ### Step 3: Verify Configuration (2 minutes)
 
 **Check GoMeta-HTTP:**
+
 ```bash
 gh api /repos/iRavenIO/GoMeta-HTTP/branches/main/protection | jq '.required_status_checks.contexts'
-```
+```text
+
 **Expected:** `["build-test", "lint-vet", "vulnerability-scan", "check-dockerfile"]`
 
 **Check GoMeta:**
+
 ```bash
 gh api /repos/iRavenIO/GoMeta/branches/master/protection | jq '.required_linear_history.enabled'
-```
+```text
+
 **Expected:** `true`
 
 **Check in browser:**
-1. GoMeta-HTTP: https://github.com/iRavenIO/GoMeta-HTTP/settings/branches
-2. GoMeta: https://github.com/iRavenIO/GoMeta/settings/branches
+
+1. GoMeta-HTTP: <https://github.com/iRavenIO/GoMeta-HTTP/settings/branches>
+2. GoMeta: <https://github.com/iRavenIO/GoMeta/settings/branches>
 
 Look for ✅ next to "main" or "master" indicating protection is active.
 
 ### Step 4: Test Branch Protection (5 minutes)
 
 **Test 1: Direct push should fail**
+
 ```bash
 cd /Users/kousha/Sites/Local/GoMeta/GoMeta-HTTP
 git checkout main
@@ -197,15 +212,17 @@ echo "test" >> TEST.txt
 git add TEST.txt
 git commit -m "test: Direct push"
 git push origin main
-```
+```text
 
 **Expected:** ❌ Error message:
-```
+
+```text
 remote: error: GH006: Protected branch update failed for refs/heads/main.
 remote: error: Changes must be made through a pull request.
-```
+```text
 
 **Test 2: Valid PR workflow**
+
 ```bash
 git checkout -b test/branch-protection
 echo "# Branch Protection Test" >> PROTECTION_TEST.md
@@ -219,9 +236,10 @@ gh pr create \
   --body "Testing that branch protection rules are working correctly" \
   --base main \
   --head test/branch-protection
-```
+```text
 
 **Expected:** ✅
+
 - PR created successfully
 - 4 status checks appear
 - "Review required" message
@@ -232,6 +250,7 @@ gh pr create \
 ## 📊 Configuration Summary
 
 ### GoMeta-HTTP (main branch)
+
 | Setting | Status |
 |---------|--------|
 | Require PR reviews | ✅ 1+ approvals |
@@ -245,12 +264,14 @@ gh pr create \
 | Enforce for admins | ✅ Yes |
 
 **Status Checks:**
+
 1. build-test (Build & Test with race detection, 80%+ coverage)
 2. lint-vet (go vet and golangci-lint)
 3. vulnerability-scan (govulncheck security)
 4. check-dockerfile (Docker validation)
 
 ### GoMeta (master branch)
+
 | Setting | Status |
 |---------|--------|
 | Require PR reviews | ✅ 1+ approvals |
@@ -270,11 +291,13 @@ gh pr create \
 ### GoMeta Repository
 
 **Commit c00e28f:**
+
 - GITHUB_PRO_UPGRADE_GUIDE.md (15KB)
 - setup-branch-protection.sh (6.4KB, executable)
 - .github/CODEOWNERS (28 lines)
 
 **Previous commits:**
+
 - 48ccd15: IMPLEMENTATION_SUMMARY.md
 - 636d94a: GITHUB_BRANCH_PROTECTION_GUIDE.md, BRANCH_PROTECTION_CHECKLIST.md
 
@@ -283,6 +306,7 @@ gh pr create \
 ### GoMeta-HTTP Repository
 
 **Commit 5205ca3:**
+
 - .github/CODEOWNERS (36 lines)
 
 **Repository Status:** Clean, up to date ✅
@@ -292,6 +316,7 @@ gh pr create \
 ## 🎯 Benefits After Implementation
 
 ### Security
+
 - ✅ Prevents accidental direct pushes to main/master
 - ✅ All changes reviewed before merge
 - ✅ Automated security scans (govulncheck, Trivy)
@@ -299,6 +324,7 @@ gh pr create \
 - ✅ Dependabot alerts for vulnerabilities
 
 ### Code Quality
+
 - ✅ All tests must pass (80%+ coverage target)
 - ✅ Linting enforced (golangci-lint)
 - ✅ Race condition detection (-race flag)
@@ -306,6 +332,7 @@ gh pr create \
 - ✅ CODEOWNERS ensures expert review
 
 ### Workflow
+
 - ✅ Linear git history (clean, easy to follow)
 - ✅ Auto-delete merged branches (cleanup)
 - ✅ Status checks visible in PR
@@ -363,12 +390,14 @@ Configuration is successful when:
 ### If Script Fails
 
 **Check GitHub Pro status:**
+
 ```bash
 gh api /user -q '.plan.name'
-```
+```text
+
 Should output: `pro`
 
-If not "pro", upgrade at: https://github.com/settings/billing
+If not "pro", upgrade at: <https://github.com/settings/billing>
 
 ### If Manual Configuration Needed
 
@@ -383,22 +412,24 @@ See: `GITHUB_BRANCH_PROTECTION_GUIDE.md` for web interface instructions
 
 ---
 
-## 🎉 Ready to Go!
+## 🎉 Ready to Go
 
 **Everything is prepared and ready for deployment.**
 
 **Your action required:**
+
 1. ⏳ **Upgrade to GitHub Pro** (3 minutes)
-   - Go to: https://github.com/settings/billing
+   - Go to: <https://github.com/settings/billing>
    - Select: GitHub Pro
    - Choose: Annual ($48/year recommended)
    - Complete payment
 
 2. ⏳ **Run the script** (2 minutes)
+
    ```bash
    cd /Users/kousha/Sites/Local/GoMeta
    ./setup-branch-protection.sh
-   ```
+```text
 
 3. ⏳ **Test and verify** (7 minutes)
    - Test direct push (should fail)
@@ -410,7 +441,7 @@ See: `GITHUB_BRANCH_PROTECTION_GUIDE.md` for web interface instructions
 
 ---
 
-**Quick Start Link:** https://github.com/settings/billing
+**Quick Start Link:** <https://github.com/settings/billing>
 
 After upgrading, just run: `./setup-branch-protection.sh`
 

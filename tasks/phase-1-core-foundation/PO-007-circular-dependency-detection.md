@@ -16,11 +16,12 @@ Enhance the dependency graph (PO-006) to detect and report circular dependencies
 ## Problem Statement
 
 Circular dependencies create deadlocks in module execution:
-```
+
+```text
 Module A depends on Module B
 Module B depends on Module C
 Module C depends on Module A  ← CIRCULAR!
-```
+```text
 
 This prevents determining a valid execution order and must be detected early with clear error messages showing the cycle path.
 
@@ -45,7 +46,8 @@ This prevents determining a valid execution order and must be detected early wit
    - Report first cycle found (not all cycles)
 
 2. **Clear Error Messages**
-   ```
+
+```text
    Error: Circular dependency detected
    Cycle: parser → generator → template → parser
 
@@ -55,7 +57,7 @@ This prevents determining a valid execution order and must be detected early wit
      - 'template' depends on 'parser' (creates cycle)
 
    To fix: Remove one of these dependencies.
-   ```
+```text
 
 3. **Early Detection**
    - Detect during `Registry.Register()` if possible
@@ -137,7 +139,7 @@ func formatCycle(cycle []string) string {
 
     return result + explanation
 }
-```
+```text
 
 ### Integration with Registry
 
@@ -202,19 +204,21 @@ func (r *Registry) GetExecutionOrder() ([]Module, error) {
 
     return modules, nil
 }
-```
+```text
 
 ---
 
 ## Implementation Steps
 
 ### Day 1: Algorithm Implementation
+
 1. ✅ Implement DFS-based cycle detection
 2. ✅ Implement cycle path tracking
 3. ✅ Implement cycle formatting with clear messages
 4. ✅ Add helper functions (findInSlice, etc.)
 
 ### Day 2: Testing & Error Messages
+
 1. ✅ Write comprehensive unit tests
 2. ✅ Test various cycle scenarios
 3. ✅ Refine error messages for clarity
@@ -270,7 +274,7 @@ func TestSelfDependency(t *testing.T) {
     assert.Error(t, err)
     assert.Contains(t, err.Error(), "A → A")
 }
-```
+```text
 
 ### Integration Tests
 
@@ -304,14 +308,15 @@ func TestGetExecutionOrderDetectsCycles(t *testing.T) {
     assert.Error(t, err)
     assert.Contains(t, err.Error(), "circular dependency")
 }
-```
+```text
 
 ---
 
 ## Example Error Messages
 
 ### Simple Cycle
-```
+
+```text
 Error: Circular dependency detected
 Cycle: parser → generator → parser
 
@@ -320,10 +325,11 @@ This means:
   - 'generator' depends on 'parser' (creates cycle)
 
 To fix: Remove one of these dependencies.
-```
+```text
 
 ### Complex Cycle
-```
+
+```text
 Error: Circular dependency detected
 Cycle: parser → generator → template → policy → parser
 
@@ -334,10 +340,11 @@ This means:
   - 'policy' depends on 'parser' (creates cycle)
 
 To fix: Remove one of these dependencies.
-```
+```text
 
 ### Self-Dependency
-```
+
+```text
 Error: Circular dependency detected
 Cycle: parser → parser
 
@@ -345,7 +352,7 @@ This means:
   - 'parser' depends on itself (self-cycle)
 
 To fix: Remove the self-dependency from 'parser'.
-```
+```text
 
 ---
 
@@ -368,9 +375,11 @@ To fix: Remove the self-dependency from 'parser'.
 ## Dependencies
 
 ### Depends On
+
 - PO-006: Advanced Registry with DAG ✅
 
 ### Blocks
+
 - Module implementation (prevents bad configurations)
 
 ---
@@ -389,11 +398,12 @@ To fix: Remove the self-dependency from 'parser'.
 3. **Long Cycle**: A → B → C → D → E → A
 4. **Multiple Cycles**: Graph has multiple disjoint cycles (report first found)
 5. **Diamond Dependencies**: Not a cycle, should succeed
-   ```
+
+```text
    A depends on B and C
    B depends on D
    C depends on D
-   ```
+```text
 
 ---
 

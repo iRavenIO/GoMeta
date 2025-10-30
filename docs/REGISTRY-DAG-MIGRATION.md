@@ -33,6 +33,7 @@ This guide walks through the migration process with examples.
 ### Before and After
 
 **Before (Manual Ordering):**
+
 ```go
 // Must register in correct order or execution fails
 registry.Register(parserModule)      // Must be first
@@ -41,9 +42,10 @@ registry.Register(builderModule)     // Must be third
 
 // Hope for the best
 modules := registry.All()  // Registration order - may not be correct
-```
+```text
 
 **After (Automatic Ordering):**
+
 ```go
 // Register in ANY order - DAG handles correct execution
 registry.Register(generatorModule)  // Can be first
@@ -52,7 +54,7 @@ registry.Register(builderModule)    // Can be third
 
 // Guaranteed correct order
 modules, err := registry.GetExecutionOrder()  // Dependency order - always correct
-```
+```text
 
 ---
 
@@ -67,6 +69,7 @@ Every module must implement the `DependsOn()` method.
 In your module implementation, add the `DependsOn()` method:
 
 **Before:**
+
 ```go
 type MyModule struct{}
 
@@ -75,9 +78,10 @@ func (m *MyModule) Init(ctx *core.Context) error   { return nil }
 func (m *MyModule) Process(ctx *core.Context) error { return nil }
 func (m *MyModule) Shutdown(ctx *core.Context) error { return nil }
 // Missing DependsOn() - compilation error after upgrade
-```
+```text
 
 **After:**
+
 ```go
 type MyModule struct{}
 
@@ -86,7 +90,7 @@ func (m *MyModule) DependsOn() []string             { return []string{} }
 func (m *MyModule) Init(ctx *core.Context) error   { return nil }
 func (m *MyModule) Process(ctx *core.Context) error { return nil }
 func (m *MyModule) Shutdown(ctx *core.Context) error { return nil }
-```
+```text
 
 #### Step 1.2: Declare Dependencies
 
@@ -106,9 +110,10 @@ func (m *GeneratorModule) DependsOn() []string {
 }
 
 // ... rest of implementation
-```
+```text
 
 **Checklist for Each Module:**
+
 - [ ] Module compiles with `DependsOn()` method
 - [ ] Returns empty slice for modules with no dependencies
 - [ ] Returns correct module names for dependencies
@@ -121,18 +126,20 @@ func (m *GeneratorModule) DependsOn() []string {
 For clarity, use the `NoDependencies()` helper:
 
 **Before:**
+
 ```go
 func (m *ParserModule) DependsOn() []string {
     return []string{}
 }
-```
+```text
 
 **After:**
+
 ```go
 func (m *ParserModule) DependsOn() []string {
     return core.NoDependencies()  // More explicit
 }
-```
+```text
 
 ---
 
@@ -143,6 +150,7 @@ Update Runtime to use dependency-ordered execution.
 #### Step 2.1: Update Init()
 
 **Before:**
+
 ```go
 func (r *Runtime) Init() error {
     // Execute modules in registration order
@@ -154,9 +162,10 @@ func (r *Runtime) Init() error {
     }
     return nil
 }
-```
+```text
 
 **After:**
+
 ```go
 func (r *Runtime) Init() error {
     // Execute modules in dependency order
@@ -171,11 +180,12 @@ func (r *Runtime) Init() error {
     }
     return nil
 }
-```
+```text
 
 #### Step 2.2: Update Run()
 
 **Before:**
+
 ```go
 func (r *Runtime) Run() error {
     modules := r.registry.All()
@@ -186,9 +196,10 @@ func (r *Runtime) Run() error {
     }
     return nil
 }
-```
+```text
 
 **After:**
+
 ```go
 func (r *Runtime) Run() error {
     modules, err := r.registry.GetExecutionOrder()
@@ -202,11 +213,12 @@ func (r *Runtime) Run() error {
     }
     return nil
 }
-```
+```text
 
 #### Step 2.3: Update Shutdown()
 
 **Before:**
+
 ```go
 func (r *Runtime) Shutdown() error {
     // Shutdown in registration order (often wrong!)
@@ -218,9 +230,10 @@ func (r *Runtime) Shutdown() error {
     }
     return nil
 }
-```
+```text
 
 **After:**
+
 ```go
 func (r *Runtime) Shutdown() error {
     // Shutdown in REVERSE dependency order
@@ -236,7 +249,7 @@ func (r *Runtime) Shutdown() error {
     }
     return nil
 }
-```
+```text
 
 ---
 
@@ -268,7 +281,7 @@ func TestExecutionOrder(t *testing.T) {
         }
     }
 }
-```
+```text
 
 #### Step 3.2: Verify Reverse Registration Order Works
 
@@ -296,7 +309,7 @@ func TestReverseRegistrationOrder(t *testing.T) {
         }
     }
 }
-```
+```text
 
 #### Step 3.3: Test Error Cases
 
@@ -333,7 +346,7 @@ func TestCircularDependency(t *testing.T) {
         t.Errorf("Wrong error message: %v", err)
     }
 }
-```
+```text
 
 ---
 
@@ -342,6 +355,7 @@ func TestCircularDependency(t *testing.T) {
 ### Example 1: Parser Module
 
 **Before:**
+
 ```go
 type Parser struct{}
 
@@ -350,9 +364,10 @@ func (p *Parser) Init(ctx *core.Context) error   { ... }
 func (p *Parser) Process(ctx *core.Context) error { ... }
 func (p *Parser) Shutdown(ctx *core.Context) error { ... }
 // Missing DependsOn()
-```
+```text
 
 **After:**
+
 ```go
 type Parser struct{}
 
@@ -367,11 +382,12 @@ func (p *Parser) DependsOn() []string {
 func (p *Parser) Init(ctx *core.Context) error { ... }
 func (p *Parser) Process(ctx *core.Context) error { ... }
 func (p *Parser) Shutdown(ctx *core.Context) error { ... }
-```
+```text
 
 ### Example 2: Generator Module (Depends on Parser)
 
 **Before:**
+
 ```go
 type Generator struct{}
 
@@ -385,9 +401,10 @@ func (g *Generator) Init(ctx *core.Context) error   {
 func (g *Generator) Process(ctx *core.Context) error { ... }
 func (g *Generator) Shutdown(ctx *core.Context) error { ... }
 // Missing DependsOn()
-```
+```text
 
 **After:**
+
 ```go
 type Generator struct{}
 
@@ -407,11 +424,12 @@ func (g *Generator) Init(ctx *core.Context) error {
 }
 func (g *Generator) Process(ctx *core.Context) error { ... }
 func (g *Generator) Shutdown(ctx *core.Context) error { ... }
-```
+```text
 
 ### Example 3: Plugin Module
 
 **Before:**
+
 ```go
 type ValidatorPlugin struct{}
 
@@ -420,9 +438,10 @@ func (v *ValidatorPlugin) Init(ctx *core.Context) error   { ... }
 func (v *ValidatorPlugin) Process(ctx *core.Context) error { ... }
 func (v *ValidatorPlugin) Shutdown(ctx *core.Context) error { ... }
 // Missing DependsOn()
-```
+```text
 
 **After:**
+
 ```go
 type ValidatorPlugin struct{}
 
@@ -437,7 +456,7 @@ func (v *ValidatorPlugin) DependsOn() []string {
 func (v *ValidatorPlugin) Init(ctx *core.Context) error { ... }
 func (v *ValidatorPlugin) Process(ctx *core.Context) error { ... }
 func (v *ValidatorPlugin) Shutdown(ctx *core.Context) error { ... }
-```
+```text
 
 ---
 
@@ -467,7 +486,7 @@ func main() {
         log.Fatal(err)
     }
 }
-```
+```text
 
 ### After Migration
 
@@ -498,7 +517,7 @@ func main() {
         log.Fatal(err)
     }
 }
-```
+```text
 
 ---
 
@@ -523,7 +542,7 @@ func TestGeneratorDependencies(t *testing.T) {
         t.Error("Generator should depend on parser")
     }
 }
-```
+```text
 
 ### Test Type 2: Integration Tests (Module Pipeline)
 
@@ -555,7 +574,7 @@ func TestModulePipeline(t *testing.T) {
         t.Error("Builder should run third")
     }
 }
-```
+```text
 
 ### Test Type 3: Execution Tests
 
@@ -594,7 +613,7 @@ func TestExecutionOrder(t *testing.T) {
         t.Errorf("Wrong execution order: %v", executed)
     }
 }
-```
+```text
 
 ---
 
@@ -603,10 +622,11 @@ func TestExecutionOrder(t *testing.T) {
 ### What Still Works
 
 1. **Existing Registry API:**
+
    ```go
    registry.Get(name)     // Still works
    registry.All()         // Still works (returns registration order)
-   ```
+```text
 
 2. **No Breaking Changes:**
    - Old code using `All()` continues to work
@@ -631,7 +651,7 @@ oldModules := registry.All()  // Returns in registration order
 
 // New approach also available
 newModules, _ := registry.GetExecutionOrder()  // Returns in dependency order
-```
+```text
 
 ---
 
@@ -642,12 +662,13 @@ newModules, _ := registry.GetExecutionOrder()  // Returns in dependency order
 **Cause:** Module missing `DependsOn()` method
 
 **Solution:**
+
 ```go
 // Add this method to your module
 func (m *MyModule) DependsOn() []string {
     return []string{}  // Or list actual dependencies
 }
-```
+```text
 
 ---
 
@@ -656,13 +677,14 @@ func (m *MyModule) DependsOn() []string {
 **Cause:** Dependency registered after dependent
 
 **Solution:**
+
 ```go
 // Register dependencies first
 registry.Register(&ParserModule{})      // First
 registry.Register(&GeneratorModule{})   // Then
 
 // Or use GetExecutionOrder() which handles any order
-```
+```text
 
 ---
 
@@ -671,17 +693,19 @@ registry.Register(&GeneratorModule{})   // Then
 **Cause:** Modules depend on each other (cycle)
 
 **Solution:**
+
 1. Identify modules in cycle
 2. Break dependency chain
 3. Refactor if needed
 
 Example:
+
 ```go
 // If A→B→A, remove one dependency
 func (b *ModuleB) DependsOn() []string {
     return []string{}  // Was ["a"], now empty
 }
-```
+```text
 
 ---
 
@@ -708,7 +732,7 @@ func TestModuleOrder(t *testing.T) {
         t.Error("Wrong order")
     }
 }
-```
+```text
 
 ---
 
@@ -758,17 +782,20 @@ func TestModuleOrder(t *testing.T) {
 ## Timeline
 
 ### Week 1: Preparation
+
 - [ ] Team review of DAG documentation
 - [ ] Identify modules and dependencies
 - [ ] Plan migration approach
 
 ### Week 2-3: Implementation
+
 - [ ] Add `DependsOn()` to all modules
 - [ ] Update Runtime
 - [ ] Update tests
 - [ ] Code review
 
 ### Week 4: Validation
+
 - [ ] Integration testing
 - [ ] Performance validation
 - [ ] Documentation update
@@ -794,4 +821,3 @@ For questions or issues during migration:
 4. **Error Messages:**
    - Error messages are designed to be helpful
    - Include exact module names and suggestions
-

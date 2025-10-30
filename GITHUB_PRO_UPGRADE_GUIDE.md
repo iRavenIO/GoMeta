@@ -1,4 +1,5 @@
 # GitHub Pro Upgrade Guide
+
 ## Enabling Branch Protection for Private Repositories
 
 **Date:** October 30, 2025
@@ -11,19 +12,22 @@
 ### Current Limitation
 
 Both GoMeta repositories are **private**:
+
 - ✅ GoMeta-HTTP (iRavenIO/GoMeta-HTTP) - Private
 - ✅ GoMeta (iRavenIO/GoMeta) - Private
 
 **GitHub Free Tier Limitation:**
+
 - ❌ Branch protection rules NOT available for private repositories
 - ❌ Required status checks NOT available
 - ❌ CODEOWNERS enforcement NOT available
 - ❌ Advanced security features limited
 
 **Error when attempting to configure:**
-```
+
+```bash
 HTTP 403: Upgrade to GitHub Pro or make this repository public to enable this feature.
-```
+```text
 
 ---
 
@@ -32,6 +36,7 @@ HTTP 403: Upgrade to GitHub Pro or make this repository public to enable this fe
 ### Branch Protection Features Unlocked
 
 ✅ **Full branch protection rules:**
+
 - Require pull request reviews before merging
 - Dismiss stale pull request approvals
 - Require status checks to pass before merging
@@ -44,6 +49,7 @@ HTTP 403: Upgrade to GitHub Pro or make this repository public to enable this fe
 - Prevent branch deletions
 
 ✅ **Additional Pro Features:**
+
 - Protected branches on private repos (unlimited)
 - Required reviewers enforcement
 - CODEOWNERS enforcement
@@ -57,10 +63,12 @@ HTTP 403: Upgrade to GitHub Pro or make this repository public to enable this fe
 ### Cost
 
 **GitHub Pro:** $4 USD per month per user
+
 - **Annual:** $48 USD/year (2 months free)
 - **Monthly:** $4 USD/month
 
 **What's included:**
+
 - Unlimited public and private repositories
 - Unlimited collaborators
 - 2GB GitHub Packages storage
@@ -81,12 +89,13 @@ HTTP 403: Upgrade to GitHub Pro or make this repository public to enable this fe
    - Click your profile picture (top-right)
    - Click "Settings"
    - Click "Billing and plans" in left sidebar
-   - Or direct link: https://github.com/settings/billing
+   - Or direct link: <https://github.com/settings/billing>
 
 2. **Current plan should show:**
-   ```
+
+```text
    Plan: Free
-   ```
+```text
 
 ### Step 2: Upgrade to Pro (3 minutes)
 
@@ -113,10 +122,11 @@ HTTP 403: Upgrade to GitHub Pro or make this repository public to enable this fe
 # Check your current plan
 gh api /user -q '.plan.name'
 # Should show: "pro"
-```
+```text
 
 Or check in browser:
-- Go to: https://github.com/settings/billing
+
+- Go to: <https://github.com/settings/billing>
 - Should show: "Plan: Pro"
 
 ---
@@ -149,9 +159,10 @@ gh api \
   -f allow_fork_syncing=true
 
 # Expected output: JSON response with protection rules
-```
+```text
 
 **What this configures:**
+
 - ✅ Require 1 PR approval before merge
 - ✅ Dismiss stale reviews when new commits pushed
 - ✅ Require 4 status checks: build-test, lint-vet, vulnerability-scan, check-dockerfile
@@ -183,9 +194,10 @@ gh api \
   -f allow_fork_syncing=true
 
 # Expected output: JSON response with protection rules
-```
+```text
 
 **What this configures:**
+
 - ✅ Require 1 PR approval before merge
 - ✅ Dismiss stale reviews when new commits pushed
 - ⚠️ No status checks (documentation repo, no CI/CD)
@@ -205,7 +217,7 @@ gh api /repos/iRavenIO/GoMeta-HTTP/branches/main/protection | jq '.required_stat
 # Check GoMeta branch protection
 gh api /repos/iRavenIO/GoMeta/branches/master/protection | jq '.required_linear_history.enabled'
 # Should show: true
-```
+```text
 
 ### 4. Enable Security Features
 
@@ -231,7 +243,7 @@ gh api \
 gh api --method PUT /repos/iRavenIO/GoMeta/vulnerability-alerts
 gh api --method PUT /repos/iRavenIO/GoMeta/automated-security-fixes
 gh api --method PUT /repos/iRavenIO/GoMeta/secret-scanning
-```
+```text
 
 ---
 
@@ -333,14 +345,14 @@ echo "1. Test with a sample PR to verify protection works"
 echo "2. Review security alerts in repository settings"
 echo "3. Configure CODEOWNERS if needed"
 echo ""
-```
+```text
 
 **Make it executable and run:**
 
 ```bash
 chmod +x setup-branch-protection.sh
 ./setup-branch-protection.sh
-```
+```text
 
 ---
 
@@ -355,13 +367,14 @@ echo "test" >> TEST.txt
 git add TEST.txt
 git commit -m "test: Direct push"
 git push origin main
-```
+```text
 
 **Expected Result:**
-```
+
+```text
 ❌ remote: error: GH006: Protected branch update failed for refs/heads/main.
 ❌ remote: error: Changes must be made through a pull request.
-```
+```text
 
 ### Test 2: Create Valid PR
 
@@ -378,9 +391,10 @@ gh pr create \
   --body "Testing that branch protection rules are working correctly" \
   --base main \
   --head test/branch-protection
-```
+```text
 
 **Expected Result:**
+
 - ✅ PR created successfully
 - ✅ 4 status checks appear (build-test, lint-vet, vulnerability-scan, check-dockerfile)
 - ✅ Checks must pass before merge enabled
@@ -389,6 +403,7 @@ gh pr create \
 ### Test 3: Verify Merge Requirements
 
 In the PR on GitHub:
+
 - ✅ "This branch has no conflicts with the base branch"
 - ✅ "Merging is blocked" (until review + checks pass)
 - ✅ "1 approving review is required"
@@ -400,11 +415,13 @@ In the PR on GitHub:
 ## Cost-Benefit Analysis
 
 ### Monthly Cost
+
 **$4/month** ($48/year if annual)
 
 ### Value Delivered
 
 **Security Benefits:**
+
 - Protected main/master branches
 - Mandatory code review (1+ approvals)
 - Automated quality gates (tests, linting, security)
@@ -413,6 +430,7 @@ In the PR on GitHub:
 - Dependabot security updates
 
 **Development Benefits:**
+
 - Enforced code quality (80%+ test coverage)
 - Linear git history (easy to track)
 - Auto-delete merged branches (cleanup)
@@ -421,6 +439,7 @@ In the PR on GitHub:
 - Draft pull requests
 
 **ROI Calculation:**
+
 - Cost per day: $0.13
 - Time saved per week from prevented bugs: ~2 hours
 - Value of prevented security incidents: Priceless
@@ -440,15 +459,17 @@ gh repo edit iRavenIO/GoMeta-HTTP --visibility public
 
 # Make GoMeta public
 gh repo edit iRavenIO/GoMeta --visibility public
-```
+```text
 
 **Pros:**
+
 - ✅ Free branch protection
 - ✅ Free all Pro features for public repos
 - ✅ Increased visibility
 - ✅ Community contributions
 
 **Cons:**
+
 - ❌ Code is publicly visible
 - ❌ Anyone can see development process
 - ❌ Potential security concerns (secrets in history)
@@ -461,19 +482,23 @@ gh repo edit iRavenIO/GoMeta --visibility public
 ## Summary
 
 ### Current Status
+
 - ❌ Branch protection NOT configured (requires GitHub Pro)
 - ✅ Documentation complete and ready
 - ✅ Configuration commands prepared
 - ✅ Testing procedures documented
 
 ### Action Required
+
 1. ✅ Upgrade to GitHub Pro ($4/month)
 2. ⏳ Run configuration script
 3. ⏳ Test with sample PR
 4. ⏳ Document completion
 
 ### After Upgrade
+
 **Estimated time:** 5 minutes
+
 1. Run `setup-branch-protection.sh`
 2. Verify configuration
 3. Test with PR
@@ -483,13 +508,13 @@ gh repo edit iRavenIO/GoMeta --visibility public
 
 ## Quick Links
 
-- **Upgrade Page:** https://github.com/settings/billing
-- **GoMeta-HTTP Settings:** https://github.com/iRavenIO/GoMeta-HTTP/settings
-- **GoMeta Settings:** https://github.com/iRavenIO/GoMeta/settings
-- **GitHub Pro Info:** https://docs.github.com/en/get-started/learning-about-github/githubs-plans
+- **Upgrade Page:** <https://github.com/settings/billing>
+- **GoMeta-HTTP Settings:** <https://github.com/iRavenIO/GoMeta-HTTP/settings>
+- **GoMeta Settings:** <https://github.com/iRavenIO/GoMeta/settings>
+- **GitHub Pro Info:** <https://docs.github.com/en/get-started/learning-about-github/githubs-plans>
 
 ---
 
-**Next Step:** Upgrade to GitHub Pro at https://github.com/settings/billing
+**Next Step:** Upgrade to GitHub Pro at <https://github.com/settings/billing>
 
 After upgrading, return to this guide and run the configuration commands or script.

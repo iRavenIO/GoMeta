@@ -38,12 +38,13 @@ Implement comprehensive validation for configuration values to catch errors earl
    - Template directory exists if using custom templates
 
 4. **Error Messages**
-   ```
+
+```text
    Configuration validation failed:
      - paths.models: directory './app' does not exist
      - logging.level: must be one of [debug, info, warn, error], got 'trace'
      - paths.generated: cannot be the same as paths.models
-   ```
+```text
 
 ---
 
@@ -103,7 +104,7 @@ func (c *Config) validateBusinessRules() error {
 
     return nil
 }
-```
+```text
 
 ### Enhanced Config Struct with Validation Tags
 
@@ -126,7 +127,7 @@ type ProjectConfig struct {
     Root string `mapstructure:"root" validate:"required,direxists"`
     Name string `mapstructure:"name" validate:"required,min=1,max=100,alphanum_dash"`
 }
-```
+```text
 
 ### Custom Validators
 
@@ -182,7 +183,7 @@ func formatValidationError(err error) error {
 
     return fmt.Errorf("configuration validation failed:\n  - %s", strings.Join(messages, "\n  - "))
 }
-```
+```text
 
 ---
 
@@ -234,7 +235,7 @@ func TestValidateSameGeneratedAndModelsDir(t *testing.T) {
     assert.Error(t, err)
     assert.Contains(t, err.Error(), "cannot be the same")
 }
-```
+```text
 
 ---
 
@@ -255,9 +256,11 @@ func TestValidateSameGeneratedAndModelsDir(t *testing.T) {
 ## Dependencies
 
 ### Depends On
+
 - PO-009: Configuration System with Viper
 
 ### Blocks
+
 - Safe application startup
 
 ---

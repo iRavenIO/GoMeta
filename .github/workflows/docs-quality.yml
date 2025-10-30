@@ -23,6 +23,9 @@ jobs:
             --offline
             --no-progress
             './**/*.md'
+            --exclude '.opencode/**'
+            --exclude '.tmp/**'
+            --exclude '.claude/**'
           fail: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -39,7 +42,7 @@ jobs:
         with:
           files: .
           config_file: '.markdownlint.json'
-          args: --fix --ignore node_modules --ignore .git
+          args: --fix --ignore node_modules --ignore .git --ignore .claude --ignore .tmp --ignore .opencode
 
       - name: Check for changes
         run: |
@@ -63,3 +66,5 @@ jobs:
           config: '.cspell.json'
           inline: true
           check_dot_files: false
+          # Skip auto-generated and dependencies directories
+          exclude: '{.claude/**,.tmp/**,.opencode/**,node_modules/**}'

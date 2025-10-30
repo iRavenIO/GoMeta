@@ -31,21 +31,25 @@ Comprehensive test suite for `core/runtime.go` (79 lines, currently 0% coverage)
 ## Critical Test Requirements
 
 ### 1. Module Lifecycle Order
+
 - ✅ Init: Forward order (parser → generator → builder)
 - ✅ Run: Forward order (parser → generator → builder)
 - ✅ Shutdown: REVERSE order (builder → generator → parser)
 
 ### 2. Error Handling
+
 - ✅ First error stops execution
 - ✅ Error format: "failed to <action> module <name>: <error>"
 - ✅ Error wrapping with %w (errors.Unwrap works)
 
 ### 3. Context Sharing
+
 - ✅ Same Context instance throughout lifecycle
 - ✅ Thread-safe Data access during module execution
 - ✅ Config and Logger propagated correctly
 
 ### 4. Edge Cases
+
 - ✅ Empty registry (no modules)
 - ✅ Single module
 - ✅ 100+ modules
@@ -56,7 +60,7 @@ Comprehensive test suite for `core/runtime.go` (79 lines, currently 0% coverage)
 
 ## Test Categories (28 Tests)
 
-```
+```text
 Constructor Tests (3)
 ├── TestNewRuntimeWithNilConfig
 ├── TestNewRuntimeWithDefaultConfig
@@ -102,7 +106,7 @@ Concurrency Tests (2)
 Edge Case Tests (2)
 ├── TestRuntimeSingleModule
 └── TestRuntimeLargeScale
-```
+```text
 
 ---
 
@@ -115,6 +119,7 @@ Edge Case Tests (2)
 5. `BenchmarkRuntimeFullLifecycle` - Complete Init/Run/Shutdown cycle
 
 **Performance Targets**:
+
 - Register: < 500ns/op
 - Init(100): < 5ms
 - Run(100): < 5ms
@@ -144,7 +149,7 @@ func newMockModuleWithErrors(name, initErr, procErr, shutErr) *mockModule
 type mockParser struct { *mockModule }
 type mockGenerator struct { *mockModule }
 type mockBuilder struct { *mockModule }
-```
+```text
 
 ---
 
@@ -162,7 +167,7 @@ func verifyShutdownOrder(t, modules, callOrder)
 
 // Capture and verify log messages
 func captureLogOutput(fn) string
-```
+```text
 
 ---
 
@@ -196,7 +201,7 @@ func TestRuntimeFullLifecycle(t *testing.T) {
     }
     // ... more assertions
 }
-```
+```text
 
 ---
 
@@ -243,7 +248,7 @@ go test ./core -run TestRuntimeInit
 
 # Full validation suite
 go test ./core -v -race -cover -bench=.
-```
+```text
 
 ---
 
@@ -291,11 +296,13 @@ go test ./core -v -race -cover -bench=.
 ## Impact
 
 **Before**:
+
 - P0 risk: HIGH
 - Core coverage: 75.7%
 - Phase 2: BLOCKED
 
 **After**:
+
 - P0 risk: ELIMINATED ✅
 - Core coverage: ~80-85% ✅
 - Phase 2: READY ✅

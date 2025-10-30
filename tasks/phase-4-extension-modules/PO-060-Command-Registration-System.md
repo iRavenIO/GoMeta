@@ -9,19 +9,23 @@
 ---
 
 ## Overview
+
 Implementation of Command Registration System for GoMeta extension modules system.
 
 ## Goals
+
 - Complete implementation of Command Registration System
 - Integration with core pipeline
 - Comprehensive testing
 
 ## Requirements
+
 - Implement core functionality
 - Integrate with existing modules
 - Write unit and integration tests
 
 ## Acceptance Criteria
+
 - [ ] Implementation complete
 - [ ] Tests with 80%+ coverage
 - [ ] Documentation complete

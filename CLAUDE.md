@@ -8,7 +8,7 @@ GoMeta is a modular, extensible code generation framework for Go that automatica
 
 ## Project Structure
 
-```
+```text
 /Users/kousha/Sites/Local/GoMeta/
 ├── GoMeta-HTTP/              # Main Go codebase
 │   ├── core/                 # Core runtime, registry, context, module interface
@@ -33,7 +33,7 @@ GoMeta is a modular, extensible code generation framework for Go that automatica
 │   └── main.go               # Application entry point
 ├── tasks/                    # Product owner task definitions
 └── *.md files                # Documentation in root directory
-```
+```text
 
 **Important**: The Go code lives in `GoMeta-HTTP/` subdirectory. Documentation files (*.md) are in the root directory.
 
@@ -42,65 +42,74 @@ GoMeta is a modular, extensible code generation framework for Go that automatica
 All commands should be run from the `GoMeta-HTTP/` directory:
 
 ### Build the binary
+
 ```bash
 cd GoMeta-HTTP
 go build -o bin/gometa .
-```
+```text
 
 ### Run the application
+
 ```bash
 cd GoMeta-HTTP
 ./bin/gometa
 # or
 go run main.go
-```
+```text
 
 ### Run all tests
+
 ```bash
 cd GoMeta-HTTP
 go test ./...
-```
+```text
 
 ### Run tests for specific package
+
 ```bash
 cd GoMeta-HTTP
 go test -v ./core/
 go test -v ./modules/parser/
-```
+```text
 
 ### Run a single test
+
 ```bash
 cd GoMeta-HTTP
 go test -v -run TestConfigValidation ./core/
 go test -v -run TestRegistryDAG ./core/
-```
+```text
 
 ### Run benchmarks
+
 ```bash
 cd GoMeta-HTTP
 go test -bench=. ./core/
 go test -bench=BenchmarkEventBus ./core/
-```
+```text
 
 ### Generate test coverage
+
 ```bash
 cd GoMeta-HTTP
 go test -coverprofile=coverage.out ./...
 go tool cover -html=coverage.out
-```
+```text
 
 ### Format code
+
 ```bash
 cd GoMeta-HTTP
 go fmt ./...
-```
+```text
 
 ### Add dependencies
+
 ```bash
 cd GoMeta-HTTP
 go get <package>
 go mod tidy
-```
+```text
 
 ## Architecture
 
@@ -124,34 +133,38 @@ type Module interface {
     Process(ctx *Context) error
     Shutdown(ctx *Context) error
 }
-```
+```text
 
 **Key difference from documented spec**: Modules now declare dependencies via `DependsOn()` instead of being manually ordered. The Registry automatically resolves execution order using a DAG (Directed Acyclic Graph).
 
 ### Context System
 
 The Context (`core/context.go:9`) provides:
+
 - **Thread-safe storage**: `Set()` and `Get()` with mutex protection
 - **EventBus integration**: Pub/sub communication between modules
 - **Transaction support**: Atomic context updates with rollback capability
 - **Logger**: Structured logging with `log/slog`
 
 Example usage:
+
 ```go
 ctx.Set("models", parsedModels)
 models, ok := ctx.Get("models")
 ctx.EventBus.Publish("parser.complete", models)
-```
+```text
 
 ### Registry and Dependency Resolution
 
 The Registry (`core/registry.go:8`) provides:
+
 - **DAG-based ordering**: Modules executed in topologically sorted order
 - **Circular dependency detection**: Prevents invalid module graphs
 - **Parallel execution groups**: Identifies modules that can run concurrently
 - **Self-reference validation**: Prevents modules from depending on themselves
 
 Key methods:
+
 - `Register(module Module)` - Register with dependency validation
 - `GetExecutionOrder()` - Returns modules in dependency-safe order
 - `GetParallelGroups()` - Groups modules by dependency level
@@ -160,12 +173,14 @@ Key methods:
 ### Event System
 
 The EventBus (`core/eventbus.go`) enables decoupled module communication:
+
 - **Asynchronous dispatch**: Events processed in separate goroutines
 - **Type-safe subscribers**: Generic subscription with type parameters
 - **Concurrent-safe**: Protected by sync.RWMutex
 - **Logging integration**: All events logged for debugging
 
 Example:
+
 ```go
 // Subscribe
 ctx.EventBus.Subscribe("parser.complete", func(data ModelData) {
@@ -174,17 +189,19 @@ ctx.EventBus.Subscribe("parser.complete", func(data ModelData) {
 
 // Publish
 ctx.EventBus.Publish("parser.complete", modelData)
-```
+```text
 
 ### Transaction System
 
 The Transaction system (`core/transaction.go`) provides ACID-like guarantees:
+
 - **Begin()**: Start transaction with isolated snapshot
 - **Commit()**: Apply changes atomically
 - **Rollback()**: Discard changes
 - **Auto-rollback**: Transactions rollback if not committed
 
 Example:
+
 ```go
 tx := ctx.BeginTransaction()
 tx.Set("key1", "value1")
@@ -194,7 +211,7 @@ if err := validate(tx.Data); err != nil {
     return err
 }
 tx.Commit()
-```
+```text
 
 ## Configuration System
 
@@ -205,6 +222,7 @@ GoMeta uses a comprehensive configuration system with two-phase validation:
 Configuration is loaded using Viper with support for YAML/JSON/TOML formats. Config files are named `gometa.{env}.yaml` where env is `dev`, `prod`, etc.
 
 Example `gometa.dev.yaml`:
+
 ```yaml
 project:
   name: "my-project"
@@ -225,7 +243,7 @@ logging:
 plugins:
   enabled: false
   autoload: false
-```
+```text
 
 ### Validation System
 
@@ -235,6 +253,7 @@ Configuration validation happens in two phases (`core/validators.go`):
 2. **Business rules**: Cross-field validation (e.g., generated dir ≠ models dir)
 
 Custom validators:
+
 - `direxists` - Directory must exist
 - `loglevel` - Must be debug/info/warn/error
 - `logformat` - Must be text/json
@@ -242,6 +261,7 @@ Custom validators:
 - `alphanum_dash` - Alphanumeric with dashes only
 
 Loading with validation:
+
 ```go
 config, err := core.LoadConfigWithDefaults()
 if err != nil {
@@ -249,11 +269,12 @@ if err != nil {
     fmt.Fprintf(os.Stderr, "Configuration error: %v\n", err)
     os.Exit(1)
 }
-```
+```text
 
 ## Current Implementation Status
 
 ### Implemented
+
 - ✅ Core runtime with module lifecycle management
 - ✅ Thread-safe context with transactions
 - ✅ DAG-based module registry
@@ -263,6 +284,7 @@ if err != nil {
 - ✅ Parser module (basic AST parsing)
 
 ### Planned (not yet implemented)
+
 - ⏳ Template engine module
 - ⏳ Generator module
 - ⏳ Builder module
@@ -282,6 +304,7 @@ if err != nil {
 4. Register in `main.go`
 
 Example:
+
 ```go
 package generator
 
@@ -329,13 +352,14 @@ func (g *Generator) Shutdown(ctx *core.Context) error {
     ctx.Logger.Info("Shutting down generator")
     return nil
 }
-```
+```text
 
 Register in `main.go`:
+
 ```go
 runtime.Register(parser.New())
 runtime.Register(generator.New())  // Automatically ordered after parser
-```
+```text
 
 ### Error Handling
 
@@ -352,6 +376,7 @@ runtime.Register(generator.New())  // Automatically ordered after parser
 - Use `core.NewContext()` for test contexts
 
 Example test:
+
 ```go
 func TestModuleProcess(t *testing.T) {
     cfg := core.DefaultConfig()
@@ -368,28 +393,31 @@ func TestModuleProcess(t *testing.T) {
         t.Fatalf("Process failed: %v", err)
     }
 }
-```
+```text
 
 ## Import Paths
 
 All imports use: `github.com/kousha/gometa/<package>`
 
 Examples:
+
 ```go
 import (
     "github.com/kousha/gometa/core"
     "github.com/kousha/gometa/modules/parser"
 )
-```
+```text
 
 ## Key Dependencies
 
 Current dependencies (see `GoMeta-HTTP/go.mod`):
+
 - **go-playground/validator/v10** - Struct validation
 - **spf13/viper** - Configuration management
 - **log/slog** - Structured logging (stdlib)
 
 Planned dependencies:
+
 - **dave/jennifer** - Go code generation
 - **spf13/cobra** - CLI framework
 - **hashicorp/go-plugin** - Plugin system
@@ -408,6 +436,7 @@ Planned dependencies:
 ## Common Tasks
 
 ### View dependency graph
+
 ```go
 runtime := core.NewRuntime(config)
 runtime.Register(moduleA)
@@ -416,27 +445,31 @@ runtime.Register(moduleB)
 groups, _ := runtime.registry.GetParallelGroups()
 // groups[0] = modules with no dependencies
 // groups[1] = modules depending only on groups[0]
-```
+```text
 
 ### Debug event flow
+
 Events are automatically logged by EventBus. Set log level to `debug`:
+
 ```yaml
 logging:
   level: "debug"
-```
+```text
 
 ### Validate configuration before deployment
+
 ```go
 config, err := core.LoadConfigWithDefaults()
 if err != nil {
     // Prints detailed validation errors with fixes
     log.Fatal(err)
 }
-```
+```text
 
 ## Documentation Files
 
 Reference these documents for detailed information:
+
 - `README.md` - Project overview and goals
 - `ARCHITECTURE.md` - Detailed architecture specification
 - `GoMeta-HTTP/README.md` - Quick start guide

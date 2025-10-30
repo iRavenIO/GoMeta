@@ -9,19 +9,23 @@
 ---
 
 ## Overview
+
 Implementation of Example Plugin - Custom Generator for GoMeta plugin architecture using hashicorp/go-plugin.
 
 ## Goals
+
 - Complete implementation of Example Plugin - Custom Generator
 - Process isolation for safety
 - Comprehensive testing
 
 ## Requirements
+
 - Implement core functionality
 - Ensure process isolation
 - Write unit and integration tests
 
 ## Acceptance Criteria
+
 - [ ] Implementation complete
 - [ ] Tests with 80%+ coverage
 - [ ] Documentation complete

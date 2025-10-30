@@ -10,15 +10,18 @@
 ---
 
 ## Overview
+
 Extract struct definitions, field names, types, and relationships from parsed AST to create structured metadata for code generation.
 
 ## Goals
+
 1. ✅ Extract struct names and package information
 2. ✅ Extract field names, types, and visibility
 3. ✅ Identify field relationships (embedded structs, slices, maps)
 4. ✅ Capture type information (primitive, custom, pointer)
 
 ## Requirements
+
 - Parse struct declarations from AST
 - Extract field metadata (name, type, json tags)
 - Handle embedded structs
@@ -26,6 +29,7 @@ Extract struct definitions, field names, types, and relationships from parsed AS
 - Generate JSON metadata
 
 ## Acceptance Criteria
+
 - [ ] Struct metadata extraction working
 - [ ] Field type detection accurate
 - [ ] Relationship identification complete

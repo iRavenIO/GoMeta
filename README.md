@@ -14,6 +14,7 @@ without deep knowledge of the internal framework.
 ### What GoMeta Generates
 
 From simple model structs, GoMeta automatically creates:
+
 - ✅ Database migrations (SQL/ORM)
 - ✅ RESTful APIs (routing, validation, request/response)
 - ✅ CLI commands
@@ -28,6 +29,7 @@ From simple model structs, GoMeta automatically creates:
 ### Phase 1: Core Foundation (70.0% Complete)
 
 **Completed Features:**
+
 - ✅ **PO-007:** Circular Dependency Detection (10/10)
 - ✅ **PO-008:** Module Priority System (10/10)
 - ✅ **PO-011:** Pipeline Stage Management (10/10)
@@ -36,12 +38,14 @@ From simple model structs, GoMeta automatically creates:
 - ✅ **PO-015:** Core Test Suite (10/10) - **91.4% Coverage**
 
 **Infrastructure:**
+
 - ✅ GitHub Actions CI/CD (4 automated workflows)
 - ✅ Branch Protection (main/master branches)
 - ✅ Security Features (Dependabot, Secret Scanning)
 - ✅ CODEOWNERS Enforcement
 
 **Metrics:**
+
 - **Code:** 29,401 lines (implementation + tests + docs)
 - **Tests:** 250+ passing (100% success rate)
 - **Coverage:** 91.4% overall (93.0% core, 88.6% errors)
@@ -79,15 +83,17 @@ type User struct {
     Name  string `db:"name" myfw:"label=Full Name" validate:"required"`
     Email string `db:"email" myfw:"unique;label=Email" validate:"required,email"`
 }
-```
+```text
 
 **Running:**
+
 ```bash
 cd GoMeta-HTTP
 go run main.go
-```
+```text
 
 **Produces:**
+
 - `/generated/http/controller_user.go`
 - `/generated/http/routes.go`
 - `/database/migrations/20251028_create_users_table.sql`
@@ -102,24 +108,28 @@ GoMeta follows a **modular, dependency-aware architecture** built around data-dr
 ### Core Components
 
 #### 1. Runtime (`core/runtime.go`)
+
 - Module lifecycle orchestration
 - Pipeline execution (Init → Process → Shutdown)
 - Stage-based execution modes
 - Error handling and recovery
 
 #### 2. Registry (`core/registry.go`)
+
 - DAG-based module ordering
 - Circular dependency detection
 - Priority-aware execution
 - Parallel execution groups
 
 #### 3. Context (`core/context.go`)
+
 - Thread-safe shared state
 - Event bus for module communication
 - Transaction support with rollback
 - Structured logging (slog)
 
 #### 4. Module Interface
+
 ```go
 type Module interface {
     Name() string
@@ -129,11 +139,11 @@ type Module interface {
     Process(ctx *Context) error
     Shutdown(ctx *Context) error
 }
-```
+```text
 
 ### Execution Flow
 
-```
+```text
 User (Model Definition)
     ↓
 Registry (DAG Ordering)
@@ -143,7 +153,7 @@ Runtime (Pipeline Execution)
 Parser → Template → Generator → Builder → Runner
     ↑              ↓
 Plugins ← Event Bus ← Context
-```
+```text
 
 ---
 
@@ -152,18 +162,20 @@ Plugins ← Event Bus ← Context
 ### Dual Repository Setup
 
 **GoMeta** (Documentation & Tasks)
+
 - Location: `/Users/kousha/Sites/Local/GoMeta`
 - Branch: `master`
 - Purpose: Project documentation, tasks, reports
 
 **GoMeta-HTTP** (Implementation)
+
 - Location: `/Users/kousha/Sites/Local/GoMeta/GoMeta-HTTP`
 - Branch: `main`
 - Purpose: Go code, tests, CI/CD workflows
 
 ### Directory Layout
 
-```
+```text
 GoMeta/
 ├── tasks/                    # Product owner task definitions
 │   └── phase-1-core-foundation/
@@ -189,7 +201,7 @@ GoMeta/
     │   └── CODEOWNERS        # Code ownership
     ├── bin/                  # Compiled binaries
     └── go.mod                # Dependencies
-```
+```text
 
 ---
 
@@ -223,7 +235,7 @@ go test -race ./...
 # Generate coverage report
 go test -coverprofile=coverage.out ./...
 go tool cover -html=coverage.out
-```
+```text
 
 ### Building
 
@@ -233,7 +245,7 @@ go build -o bin/gometa .
 
 # Run the application
 ./bin/gometa
-```
+```text
 
 ---
 
@@ -244,12 +256,14 @@ go build -o bin/gometa .
 Both repositories have branch protection enabled:
 
 **GoMeta-HTTP (main):**
+
 - ✅ 4 required status checks (build-test, lint-vet, vulnerability-scan, check-dockerfile)
 - ✅ 1+ PR approval required
 - ✅ Linear history enforced
 - ✅ Force pushes prevented
 
 **GoMeta (master):**
+
 - ✅ 1+ PR approval required
 - ✅ Linear history enforced
 - ✅ Force pushes prevented
@@ -257,25 +271,29 @@ Both repositories have branch protection enabled:
 ### Contributing Workflow
 
 1. **Create feature branch:**
+
    ```bash
    git checkout -b feature/your-feature-name
-   ```
+```text
 
 2. **Make changes and commit:**
+
    ```bash
    git add .
    git commit -m "feat: Your feature description"
-   ```
+```text
 
 3. **Push to GitHub:**
+
    ```bash
    git push origin feature/your-feature-name
-   ```
+```text
 
 4. **Create Pull Request:**
+
    ```bash
    gh pr create --title "Your PR Title" --body "Description"
-   ```
+```text
 
 5. **Wait for CI/CD checks** (4 automated workflows)
 
@@ -323,27 +341,32 @@ Both repositories have branch protection enabled:
 ## 📚 Documentation
 
 ### Core Documentation
+
 - [HANDOVER_DOCUMENT.md](./HANDOVER_DOCUMENT.md) - Complete project status
 - [ARCHITECTURE.md](./ARCHITECTURE.md) - System architecture
 - [DUAL_REPO_GIT_WORKFLOW.md](./DUAL_REPO_GIT_WORKFLOW.md) - Git workflow
 - [GETTING_STARTED.md](./GETTING_STARTED.md) - Quick start guide
 
 ### Implementation Guides
+
 - [WORKFLOW_ORCHESTRATION.md](./WORKFLOW_ORCHESTRATION.md) - Agent workflow
 - [USER_GUIDE_AGENT_WORKFLOW.md](./USER_GUIDE_AGENT_WORKFLOW.md) - User guide
 - [TESTING_SUMMARY.md](./TESTING_SUMMARY.md) - Test suite overview
 
 ### Security & Branch Protection
+
 - [GITHUB_BRANCH_PROTECTION_GUIDE.md](./GITHUB_BRANCH_PROTECTION_GUIDE.md)
 - [BRANCH_PROTECTION_COMPLETE.md](./BRANCH_PROTECTION_COMPLETE.md)
 - [GITHUB_PRO_UPGRADE_GUIDE.md](./GITHUB_PRO_UPGRADE_GUIDE.md)
 
 ### Feature Documentation
+
 - [PIPELINE_STAGES.md](https://github.com/iRavenIO/GoMeta-HTTP/blob/master/docs/PIPELINE_STAGES.md)
 - [MODULE_PRIORITY_SYSTEM.md](https://github.com/iRavenIO/GoMeta-HTTP/blob/master/docs/MODULE_PRIORITY_SYSTEM.md)
 - [CIRCULAR_DEPENDENCY_DETECTION.md](https://github.com/iRavenIO/GoMeta-HTTP/blob/master/docs/CIRCULAR_DEPENDENCY_DETECTION.md)
 
 ### API Reference
+
 - [MODULES.md](./MODULES.md) - Module specifications
 - [MODEL_SPEC.md](./MODEL_SPEC.md) - Model definition syntax
 - [PLUGIN_SYSTEM.md](./PLUGIN_SYSTEM.md) - Plugin development
@@ -353,6 +376,7 @@ Both repositories have branch protection enabled:
 ## 🛣️ Roadmap
 
 ### Phase 1: Core Foundation (70% Complete) - Target: 80%
+
 - ✅ Module system with DAG ordering
 - ✅ Priority-based execution
 - ✅ Pipeline stages
@@ -362,12 +386,14 @@ Both repositories have branch protection enabled:
 - ⏳ Structured logging (PO-014)
 
 ### Phase 2: Code Generation (Planned)
+
 - Template engine module
 - Generator module
 - Builder module
 - CLI integration
 
 ### Phase 3: Advanced Features (Planned)
+
 - Migration module
 - Policy module
 - Admin dashboard module
@@ -382,6 +408,7 @@ Both repositories have branch protection enabled:
 ### October 29-30, 2025 Session
 
 **Features Delivered:**
+
 - ✅ Circular Dependency Detection (PO-007)
 - ✅ Module Priority System (PO-008)
 - ✅ Pipeline Stage Management (PO-011)
@@ -390,12 +417,14 @@ Both repositories have branch protection enabled:
 - ✅ Core Test Suite (PO-015) - 91.4% coverage
 
 **Infrastructure:**
+
 - ✅ GitHub Actions CI/CD (4 workflows)
 - ✅ Branch Protection (GitHub Team)
 - ✅ Security Features (Dependabot, Secret Scanning)
 - ✅ CODEOWNERS Enforcement
 
 **Metrics:**
+
 - 29,401 lines delivered
 - 250+ tests (100% passing)
 - 10.0/10.0 code review scores
@@ -406,25 +435,30 @@ Both repositories have branch protection enabled:
 ## 🔧 Technology Stack
 
 ### Core
+
 - **Language:** Go 1.22+
 - **Testing:** Go testing package + race detector
 - **Logging:** log/slog (structured logging)
 
 ### Configuration & Validation
+
 - **Config:** spf13/viper
 - **Validation:** go-playground/validator/v10
 
 ### Code Generation (Planned)
+
 - **Generator:** dave/jennifer
 - **Templates:** text/template, html/template
 
 ### CI/CD & Security
+
 - **CI/CD:** GitHub Actions
 - **Security:** Dependabot, govulncheck, Trivy
 - **Container:** Docker
 - **Registry:** Docker Hub (iravinio/gometa)
 
 ### Development Tools
+
 - **Linting:** golangci-lint
 - **Coverage:** go tool cover, Codecov
 - **PR Workflow:** GitHub CLI (gh)
@@ -438,6 +472,7 @@ Both repositories have branch protection enabled:
 **Code Owner:** @koushamad
 
 ### Branch Protection
+
 - ✅ Protected branches: main, master
 - ✅ Required checks: 4 (GoMeta-HTTP)
 - ✅ Required approvals: 1+
@@ -464,12 +499,14 @@ Both repositories have branch protection enabled:
 ## 📞 Support & Resources
 
 ### Quick Links
-- **Repository:** https://github.com/iRavenIO/GoMeta
-- **Implementation:** https://github.com/iRavenIO/GoMeta-HTTP
-- **Issues:** https://github.com/iRavenIO/GoMeta-HTTP/issues
-- **Pull Requests:** https://github.com/iRavenIO/GoMeta-HTTP/pulls
+
+- **Repository:** <https://github.com/iRavenIO/GoMeta>
+- **Implementation:** <https://github.com/iRavenIO/GoMeta-HTTP>
+- **Issues:** <https://github.com/iRavenIO/GoMeta-HTTP/issues>
+- **Pull Requests:** <https://github.com/iRavenIO/GoMeta-HTTP/pulls>
 
 ### Documentation Index
+
 - Start: [GETTING_STARTED.md](./GETTING_STARTED.md)
 - Status: [HANDOVER_DOCUMENT.md](./HANDOVER_DOCUMENT.md)
 - Workflow: [DUAL_REPO_GIT_WORKFLOW.md](./DUAL_REPO_GIT_WORKFLOW.md)

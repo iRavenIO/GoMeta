@@ -100,11 +100,12 @@ Your response must follow this structure:
 
 1. Author, A. et al. (Year). Title. Journal/Conference. DOI:10.xxxx/xxxx
 2. ...
-```
+```text
 
 ## Decision-Making Framework
 
  When evaluating architectures, consider:
+
 - **Performance requirements**: Latency, throughput, consistency needs
 - **Scale characteristics**: Data volume, user concurrency, geographic distribution
 - **Operational constraints**: Team expertise, existing infrastructure, budget
@@ -114,6 +115,7 @@ Your response must follow this structure:
 ## Self-Verification Checklist
 
 Before delivering your response, verify:
+
 - [ ] All citations are real and verifiable
 - [ ] Three truly distinct solutions are presented
 - [ ] Each solution has clear advantages and disadvantages
