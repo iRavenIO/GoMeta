@@ -173,6 +173,7 @@ before normal modules, even when dependency order would suggest otherwise.
        PriorityNormal   = 2  // P2: Business logic
        PriorityLow      = 3  // P3: Analytics, logging
    )
+
 ```text
 
 2. **Priority-Aware DAG** (`core/dag.go`, +85 lines)

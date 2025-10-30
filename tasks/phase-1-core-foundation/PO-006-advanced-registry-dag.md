@@ -54,6 +54,7 @@ We need **automatic dependency resolution** to:
        Process(ctx *Context) error
        Shutdown(ctx *Context) error
    }
+
 ```text
 
 2. **Topological Sort**

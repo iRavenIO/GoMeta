@@ -8,6 +8,7 @@
 ## GoMeta-HTTP Repository Configuration
 
 ### URL
+
 <https://github.com/iRavenIO/GoMeta-HTTP/settings/branches>
 
 ### Branch Name Pattern
@@ -66,6 +67,7 @@
 ## GoMeta Repository Configuration
 
 ### URL
+
 <https://github.com/iRavenIO/GoMeta/settings/branches>
 
 ### Branch Name Pattern

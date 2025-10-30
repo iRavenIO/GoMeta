@@ -127,6 +127,7 @@ None. This is a new feature that extends the Context structure. All existing cod
    ctx.EventBus.Publish(core.EventBeforeParse, m.Name(), nil)
    // ... do work ...
    ctx.EventBus.Publish(core.EventAfterParse, m.Name(), result)
+
 ```text
 
 2. Add event subscriptions in module's `Init()` method:

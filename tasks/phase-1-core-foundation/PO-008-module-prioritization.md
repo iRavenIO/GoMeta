@@ -52,6 +52,7 @@ These are independent (no dependencies) but we want them to execute in priority 
        Process(ctx *Context) error
        Shutdown(ctx *Context) error
    }
+
 ```text
 
 2. **Priority Levels**

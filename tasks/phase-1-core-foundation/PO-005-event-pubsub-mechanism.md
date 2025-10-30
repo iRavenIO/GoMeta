@@ -55,6 +55,7 @@ Enable modules and plugins to:
        Source    string // module name
        Data      interface{}
    }
+
 ```text
 
 ### Non-Functional Requirements

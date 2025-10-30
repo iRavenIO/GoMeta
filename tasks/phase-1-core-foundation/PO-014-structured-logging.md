@@ -44,6 +44,7 @@ Replace basic log.Logger with structured logging using Go's log/slog package for
        slog.String("file", filename),
        slog.Int("line", lineNum),
        slog.String("module", "parser"))
+
 ```text
 
 4. **Configuration**

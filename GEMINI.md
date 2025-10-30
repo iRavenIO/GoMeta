@@ -40,6 +40,7 @@ The project is not yet in a runnable state. However, the intended commands are:
 
     ```bash
     go run main.go generate
+
 ```text
 
 * **Build the project:**

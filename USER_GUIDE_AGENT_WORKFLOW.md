@@ -89,6 +89,7 @@ feature, the system handles:
    cd /Users/kousha/Sites/Local/GoMeta/GoMeta
    git status  # Should show clean working tree
    go version  # Should show 1.24.0+
+
 ```text
 
 2. **Read the Orchestration Guide:**

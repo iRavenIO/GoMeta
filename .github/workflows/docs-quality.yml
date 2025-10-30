@@ -64,7 +64,6 @@ jobs:
         with:
           files: '**/*.md'
           config: '.cspell.json'
-          inline: true
+          inline: warning
           check_dot_files: false
-          # Skip auto-generated and dependencies directories
-          exclude: '{.claude/**,.tmp/**,.opencode/**,node_modules/**}'
+          strict: true
