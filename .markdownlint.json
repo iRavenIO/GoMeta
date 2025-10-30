@@ -4,9 +4,12 @@
   "MD013": false,
   "MD029": false,
   "MD036": false,
+  "MD009": false,
   "MD022": false,
   "MD031": false,
   "MD032": false,
+  "MD034": false,
+  "MD038": false,
   "MD040": false,
   "MD051": false,
   "no-hard-tabs": true,
@@ -28,7 +31,6 @@
   "first-line-h1": false,
   "no-inline-html": false,
   "single-title": false,
-  "no-trailing-spaces": true,
   "unordered-list-marker-space": true,
   "no-duplicate-heading": {
     "siblings_only": true
