@@ -17,23 +17,7 @@
   "MD046": false,
   "MD051": false,
   "no-hard-tabs": true,
-  "proper-names": true,
-  "no-trailing-punctuation": {
-    "punctuation": ".,;:!?"
-  },
-  "list-item-bullet-indent": true,
-  "list-indent": true,
-  "no-duplicate-heading": true,
-  "heading-start-left": true,
-  "heading-style": {
-    "style": "consistent"
-  },
-  "heading-increment": true,
   "first-line-h1": false,
   "no-inline-html": false,
-  "single-title": false,
-  "unordered-list-marker-space": true,
-  "no-duplicate-heading": {
-    "siblings_only": true
-  }
+  "single-title": false
 }
