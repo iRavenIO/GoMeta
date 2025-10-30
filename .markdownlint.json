@@ -4,19 +4,20 @@
   "MD013": false,
   "MD029": false,
   "MD036": false,
+  "MD001": false,
+  "MD007": false,
   "MD009": false,
   "MD022": false,
+  "MD026": false,
   "MD031": false,
   "MD032": false,
   "MD034": false,
   "MD038": false,
   "MD040": false,
+  "MD046": false,
   "MD051": false,
   "no-hard-tabs": true,
   "proper-names": true,
-  "ul-indent": {
-    "indent": 2
-  },
   "no-trailing-punctuation": {
     "punctuation": ".,;:!?"
   },

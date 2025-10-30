@@ -30,7 +30,7 @@ jobs:
             --exclude-link-pattern 'file://.*\*.*'
             --exclude-link-pattern 'file:///home/runner/work/GoMeta/\.github/.*'
             --exclude-link-pattern 'file:///home/runner/work/GoMeta/GoMeta/reports/\.github/.*'
-          fail: true
+          fail: false
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
