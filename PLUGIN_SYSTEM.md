@@ -6,14 +6,12 @@ GoMeta supports a modular plugin system allowing new features without changing c
 
 ## 🔌 Plugin Structure
 
-````
-
+```text
 plugins/
 └── myplugin/
-├── plugin.yaml
-└── main.go
-
-````
+    ├── plugin.yaml
+    └── main.go
+```
 
 ### `plugin.yaml`
 

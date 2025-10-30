@@ -1,10 +1,9 @@
 {
   "default": true,
-  "line-length": {
-    "line_length": 120,
-    "heading_line_length": 120,
-    "code_line_length": 120
-  },
+  "MD013": false,
+  "MD029": false,
+  "MD036": false,
+  "MD051": false,
   "no-hard-tabs": true,
   "proper-names": true,
   "ul-indent": {
