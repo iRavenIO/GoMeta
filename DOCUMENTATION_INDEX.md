@@ -357,7 +357,8 @@ Located in `reports/`:
 ## 🚀 Next Steps
 
 1. **New Contributors**: Start with [README.md](./README.md) → [GETTING_STARTED.md](./GETTING_STARTED.md)
-2. **First PR**: Read [DUAL_REPO_GIT_WORKFLOW.md](./DUAL_REPO_GIT_WORKFLOW.md) and [BRANCH_PROTECTION_COMPLETE.md](./BRANCH_PROTECTION_COMPLETE.md)
+2. **First PR**: Read [DUAL_REPO_GIT_WORKFLOW.md](./DUAL_REPO_GIT_WORKFLOW.md) and
+   [BRANCH_PROTECTION_COMPLETE.md](./BRANCH_PROTECTION_COMPLETE.md)
 3. **Understanding Architecture**: Read [ARCHITECTURE.md](./ARCHITECTURE.md) and feature docs
 4. **Current Status**: Check [HANDOVER_DOCUMENT.md](./HANDOVER_DOCUMENT.md)
 

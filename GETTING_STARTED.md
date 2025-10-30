@@ -8,7 +8,8 @@
    7 
    8 ## Quick Reference for Developers
    9 
-  10 This guide helps you start contributing to GoMeta immediately using our professional development workflow with branch protection and automated CI/CD.
+  10 This guide helps you start contributing to GoMeta immediately using our professional development workflow
+  11 with branch protection and automated CI/CD.
   11 
   12 ## Prerequisites
   13 
@@ -203,7 +204,8 @@
  202 
  203 ## Development Workflow (Branch Protection Active)
  204 
- 205 **IMPORTANT**: Both `GoMeta-HTTP/main` and `GoMeta/master` are protected branches. You **MUST** use the PR workflow below.
+ 205 **IMPORTANT**: Both `GoMeta-HTTP/main` and `GoMeta/master` are protected branches. You **MUST** use the PR
+ 206 workflow below.
  206 
  207 ### Overview
  208 

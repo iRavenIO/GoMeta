@@ -7,7 +7,9 @@
 
 ## 📋 Project Overview
 
-GoMeta is a **self-generating Golang framework** designed to build complete, production-ready applications from simple model definitions. It allows both humans and AI systems to create, extend, and maintain Go-based projects without deep knowledge of the internal framework.
+GoMeta is a **self-generating Golang framework** designed to build complete, production-ready applications from
+simple model definitions. It allows both humans and AI systems to create, extend, and maintain Go-based projects
+without deep knowledge of the internal framework.
 
 ### What GoMeta Generates
 
