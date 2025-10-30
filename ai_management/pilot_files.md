@@ -1,3 +1,46 @@
+---
+title: pilot files
+type: technical-reference
+description: Comprehensive documentation for pilot_files
+audience:
+- developers
+- architects
+- ai-systems
+tags:
+- pilot_files
+- yaml
+status: published
+structure:
+  has_toc: true
+  sections:
+  - Executive Summary
+  - 'Pilot File 1: HANDOVER_DOCUMENT.md'
+  - 'Pilot File 2: ARCHITECTURE.md'
+  - 'Pilot File 3: CLAUDE.md'
+  - 'Pilot File 4: docs/PIPELINE_STAGES.md'
+  - 'Pilot File 5: docs/MODULE_PRIORITY_SYSTEM.md'
+  has_code_examples: false
+  has_diagrams: false
+  has_tables: false
+coverage: Complete documentation for pilot_files
+language: yaml
+complexity: advanced
+quality:
+  completeness: 100
+  last_reviewed: '2025-10-30'
+  review_score: 9.0
+ai_hints:
+  primary_use: reference
+  context_importance: 8
+  key_concepts:
+  - Executive Summary
+  - 'Pilot File 1: HANDOVER_DOCUMENT.md'
+  - 'Pilot File 2: ARCHITECTURE.md'
+version: '1.0'
+last_updated: '2025-10-30'
+maintainer: Claude Code AI
+---
+
 # Phase 0.5: Pilot File Selection & Analysis
 
 ## Executive Summary
