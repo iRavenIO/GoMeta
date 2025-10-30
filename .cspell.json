@@ -126,7 +126,10 @@
     "gopkg",
     "honnef",
     "koanf",
-    "ozzo"
+    "ozzo",
+    "alloc",
+    "allocs",
+    "Bazel"
   ],
   "ignoreWords": [],
   "import": [],
