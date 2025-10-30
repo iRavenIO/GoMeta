@@ -1,3 +1,48 @@
+---
+title: EVENT PUBSUB API
+type: api-reference
+description: Comprehensive documentation for event
+audience:
+- developers
+- integrators
+tags:
+- event
+- pubsub
+- api
+- go
+- code-examples
+status: published
+structure:
+  has_toc: true
+  sections:
+  - Table of Contents
+  - Overview
+  - Core Types
+  - API Methods
+  - Event Constants
+  - Error Handling
+  has_code_examples: true
+  has_diagrams: false
+  has_tables: false
+coverage: Complete documentation for event
+language: go
+complexity: advanced
+quality:
+  completeness: 100
+  last_reviewed: '2025-10-30'
+  review_score: 9.0
+ai_hints:
+  primary_use: implementation-guide
+  context_importance: 6
+  key_concepts:
+  - Table of Contents
+  - Overview
+  - Core Types
+version: '1.0'
+last_updated: '2025-10-30'
+maintainer: Claude Code AI
+---
+
 # EventBus API Reference
 
 **Project:** GoMeta

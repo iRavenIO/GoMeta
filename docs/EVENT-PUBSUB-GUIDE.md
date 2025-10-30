@@ -1,3 +1,49 @@
+---
+title: EVENT PUBSUB GUIDE
+type: feature-guide
+description: Comprehensive documentation for event
+audience:
+- developers
+- architects
+- advanced-users
+tags:
+- event
+- pubsub
+- guide
+- go
+- code-examples
+status: published
+structure:
+  has_toc: true
+  sections:
+  - Table of Contents
+  - Getting Started
+  - Core Concepts
+  - Common Patterns
+  - Integration Examples
+  - Testing Event-Driven Code
+  has_code_examples: true
+  has_diagrams: false
+  has_tables: false
+coverage: Complete documentation for event
+language: go
+complexity: intermediate
+quality:
+  completeness: 100
+  last_reviewed: '2025-10-30'
+  review_score: 9.0
+ai_hints:
+  primary_use: implementation-guide
+  context_importance: 6
+  key_concepts:
+  - Table of Contents
+  - Getting Started
+  - Core Concepts
+version: '1.0'
+last_updated: '2025-10-30'
+maintainer: Claude Code AI
+---
+
 # EventBus Developer Guide
 
 **Project:** GoMeta

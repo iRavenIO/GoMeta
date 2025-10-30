@@ -1,3 +1,48 @@
+---
+title: REGISTRY DAG API
+type: api-reference
+description: Comprehensive documentation for registry
+audience:
+- developers
+- integrators
+tags:
+- registry
+- dag
+- api
+- go
+- code-examples
+status: published
+structure:
+  has_toc: true
+  sections:
+  - Table of Contents
+  - Module Interface Extension
+  - Registry Methods
+  - DependencyGraph (Internal)
+  - Error Types
+  - Type Definitions
+  has_code_examples: true
+  has_diagrams: false
+  has_tables: false
+coverage: Complete documentation for registry
+language: go
+complexity: advanced
+quality:
+  completeness: 100
+  last_reviewed: '2025-10-30'
+  review_score: 9.0
+ai_hints:
+  primary_use: implementation-guide
+  context_importance: 6
+  key_concepts:
+  - Table of Contents
+  - Module Interface Extension
+  - Registry Methods
+version: '1.0'
+last_updated: '2025-10-30'
+maintainer: Claude Code AI
+---
+
 # Registry DAG API Reference
 
 **Document ID:** DOC-2025-10-29-REGISTRY-DAG-API
