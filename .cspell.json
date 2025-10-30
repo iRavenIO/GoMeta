@@ -129,7 +129,17 @@
     "ozzo",
     "alloc",
     "allocs",
-    "Bazel"
+    "Bazel",
+    "Unexported",
+    "unexported",
+    "unmergeable",
+    "Mitigations",
+    "mitigations",
+    "Cyclomatic",
+    "devs",
+    "Getenv",
+    "deregistration",
+    "oneof"
   ],
   "ignoreWords": [],
   "import": [],
