@@ -82,11 +82,15 @@ Location: [tasks/phase-5-polish-testing/](tasks/phase-5-polish-testing/)
 - [Roadmap](docs/TECHNICAL/ROADMAP.md)
 - [Changelog](docs/TECHNICAL/CHANGELOG.md)
 
+### Workflow Management
+- [Workflows (Complete Definitions)](WORKFLOWS.md) ⭐ **New**
+- [Workflow Quick Reference](WORKFLOW_QUICK_REFERENCE.md) ⭐ **New**
+- [User Guide - Agent Workflow](docs/TECHNICAL/USER_GUIDE_AGENT_WORKFLOW.md)
+
 ### Agent & Workflow Documentation
 - [Agents Overview](docs/TECHNICAL/AGENTS.md)
 - [Agent Performance Optimization](docs/TECHNICAL/AGENT_PERFORMANCE_OPTIMIZATION.md)
 - [Agent Workflow Analysis](docs/TECHNICAL/AGENT_WORKFLOW_ANALYSIS.md)
-- [User Guide - Agent Workflow](docs/TECHNICAL/USER_GUIDE_AGENT_WORKFLOW.md)
 
 ### Documentation Management
 - [Documentation Index](docs/TECHNICAL/DOCUMENTATION_INDEX.md)
@@ -235,6 +239,8 @@ All files follow consistent naming patterns:
 |------|----------|
 | View current status | [What Is Next](reports/STATUS/WHAT_IS_NEXT.md) |
 | See what's next | [Next Steps](reports/STATUS/NEXT_STEPS_RECOMMENDATIONS.md) |
+| Use workflows to develop | [Workflow Quick Reference](WORKFLOW_QUICK_REFERENCE.md) ⭐ |
+| View all workflows | [Workflows (Complete)](WORKFLOWS.md) ⭐ |
 | Pick a task to work on | [Phase 3 Tasks](tasks/phase-3-plugin-system/) |
 | Learn how to contribute | [Getting Started](GETTING_STARTED.md) |
 | Understand the system | [Architecture](ARCHITECTURE.md) |

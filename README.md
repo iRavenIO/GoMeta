@@ -8,6 +8,7 @@ GoMeta is a comprehensive meta-language framework for Go that enables flexible c
 - **Want overview?** → [Architecture](ARCHITECTURE.md)
 - **Need navigation?** → [Master Index](MASTER_INDEX.md)
 - **Current status?** → [Status Dashboard](reports/STATUS/WHAT_IS_NEXT.md)
+- **Using workflows?** → [Workflow Quick Reference](WORKFLOW_QUICK_REFERENCE.md) ⭐
 
 ## 📊 Project Status
 
