@@ -570,7 +570,7 @@ func isExported(name string) bool {
 **Implementation Notes**:
 - formatExpr handles all common Go type patterns
 - parseTags uses regex for robust parsing
-- extractComments handles both // and /* */ styles
+- extractComments handles both `//` and `/* */` styles
 - isExported is simple and fast
 
 **Testing**: Create unit tests for each helper function
@@ -1049,7 +1049,7 @@ git commit -m "feat(parser): integrate AST parser into module"
 
 4. **Incomplete Type Handling**
    - ❌ Bad: Only handling *ast.Ident
-   - ✓ Good: Handle all type variations (*StarExpr, *ArrayType, etc.)
+   - ✓ Good: Handle all type variations (`*StarExpr`, `*ArrayType`, etc.)
 
 5. **Forgetting Edge Cases**
    - ❌ Bad: Not handling empty structs

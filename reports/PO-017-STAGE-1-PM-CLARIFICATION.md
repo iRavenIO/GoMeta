@@ -226,7 +226,7 @@
  225 
  226 **Verification**:
  227 - [ ] Embedded structs identified and marked
- 228 - [ ] Direct references (User *Address) identified
+ 228 - [ ] Direct references (`User *Address`) identified
  229 - [ ] Slice references ([]*Order) identified
  230 - [ ] Reverse relationships (referenced_by) identified
  231 - [ ] No circular references cause errors
