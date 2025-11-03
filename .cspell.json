@@ -186,7 +186,9 @@
     "unparseable",
     "dont",
     "Sscanf",
-    "unsynchronized"
+    "unsynchronized",
+    "TIMESTAMPTZ",
+    "HHMMSS"
   ],
   "ignoreWords": [],
   "import": [],

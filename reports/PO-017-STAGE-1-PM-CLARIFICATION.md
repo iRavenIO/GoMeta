@@ -285,7 +285,7 @@
  284 ## Relationship Types Reference
  285 
  286 ### Direct Relationships
- 287 - **has_one**: Single reference to another struct (User *Address)
+ 287 - **has_one**: Single reference to another struct (`User *Address`)
  288 - **has_many**: Slice reference to other structs ([]Order)
  289 - **has_map**: Map reference (map[string]Order)
  290 - **embedded**: Anonymous/embedded field (type User struct { Address })
