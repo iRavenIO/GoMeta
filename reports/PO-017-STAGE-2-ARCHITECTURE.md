@@ -540,7 +540,7 @@
  539 
  540 **Type Classification Tests** (20+ cases)
  541 - Primitive types: int, string, bool, float64, byte, rune, error, time.Time
- 542 - Pointer types: *int, *string, *User
+ 542 - Pointer types: `*int`, `*string`, `*User`
  543 - Slice types: []int, []User, []*User
  544 - Map types: map[string]int, map[string]*User
  545 - Complex types: []map[string]interface{}
@@ -548,9 +548,9 @@
  547 
  548 **Cardinality Tests** (15+ cases)
  549 - Single: User, int, string
- 550 - Single optional: *User, *int
+ 550 - Single optional: `*User`, `*int`
  551 - Many: []User, []int, []*User
- 552 - Map: map[string]User, map[int][]User
+ 552 - Map: `map[string]User`, `map[int][]User`
  553 - Edge cases: empty string, nil types
  554 
  555 **Relationship Tests** (25+ cases)

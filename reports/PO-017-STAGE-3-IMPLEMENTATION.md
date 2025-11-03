@@ -204,7 +204,7 @@
  203 
  204 **Verification**:
  205 - ✅ Embedded structs identified and marked (testtype "embedded")
- 206 - ✅ Direct references identified (User *Address)
+ 206 - ✅ Direct references identified (`User *Address`)
  207 - ✅ Slice references identified ([]*Order)
  208 - ✅ Reverse relationships identified (referenced_by)
  209 - ✅ Circular references handled without errors

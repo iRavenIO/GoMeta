@@ -40,30 +40,30 @@ Location: `modules/parser/types.go`
 ```go
 // Annotation represents a parsed directive comment (@model, @table, @http, @policy)
 type Annotation struct {
-	// Name is the directive name: "model", "table", "http", or "policy"
-	Name string
+    // Name is the directive name: "model", "table", "http", or "policy"
+    Name string
 
-	// Value is the primary value after the colon/equals separator
-	// Examples:
-	//   "@model: User" → Value = "User"
-	//   "@table: users schema=public" → Value = "users"
-	//   "@http: GET /api/users" → Value = "GET /api/users"
-	Value string
+    // Value is the primary value after the colon/equals separator
+    // Examples:
+    //   "@model: User" → Value = "User"
+    //   "@table: users schema=public" → Value = "users"
+    //   "@http: GET /api/users" → Value = "GET /api/users"
+    Value string
 
-	// Properties are key=value pairs extracted from the directive value
-	// Empty map if no properties present
-	// Examples:
-	//   "@table: users schema=public pk=id" → {"schema": "public", "pk": "id"}
-	//   "@policy: authenticated role=admin" → {"role": "admin"}
-	Properties map[string]string
+    // Properties are key=value pairs extracted from the directive value
+    // Empty map if no properties present
+    // Examples:
+    //   "@table: users schema=public pk=id" → {"schema": "public", "pk": "id"}
+    //   "@policy: authenticated role=admin" → {"role": "admin"}
+    Properties map[string]string
 
-	// Raw is the original comment line (for debugging and error reporting)
-	// Includes the leading "//"
-	Raw string
+    // Raw is the original comment line (for debugging and error reporting)
+    // Includes the leading "//"
+    Raw string
 
-	// LineNumber is the line number in the source file (0-indexed)
-	// Useful for error messages and debugging
-	LineNumber int
+    // LineNumber is the line number in the source file (0-indexed)
+    // Useful for error messages and debugging
+    LineNumber int
 }
 ```
 
@@ -75,73 +75,73 @@ Location: `modules/parser/types.go`
 // AnnotationSet groups annotations by directive type for a single struct
 // All fields are optional (nil when not present)
 type AnnotationSet struct {
-	// Model annotation (@model directive)
-	// At most one @model per struct
-	Model *Annotation
+    // Model annotation (@model directive)
+    // At most one @model per struct
+    Model *Annotation
 
-	// Table annotation (@table directive)
-	// At most one @table per struct
-	Table *Annotation
+    // Table annotation (@table directive)
+    // At most one @table per struct
+    Table *Annotation
 
-	// HTTP annotations (@http directives)
-	// Multiple @http lines create multiple Annotation entries
-	HTTP []*Annotation
+    // HTTP annotations (@http directives)
+    // Multiple @http lines create multiple Annotation entries
+    HTTP []*Annotation
 
-	// Policy annotations (@policy directives)
-	// Multiple @policy lines create multiple Annotation entries
-	Policy []*Annotation
+    // Policy annotations (@policy directives)
+    // Multiple @policy lines create multiple Annotation entries
+    Policy []*Annotation
 }
 
 // Helper function: Get any annotation by name
 func (as *AnnotationSet) Get(name string) []*Annotation {
-	switch name {
-	case "model":
-		if as.Model != nil {
-			return []*Annotation{as.Model}
-		}
-		return nil
-	case "table":
-		if as.Table != nil {
-			return []*Annotation{as.Table}
-		}
-		return nil
-	case "http":
-		return as.HTTP
-	case "policy":
-		return as.Policy
-	default:
-		return nil
-	}
+    switch name {
+    case "model":
+        if as.Model != nil {
+            return []*Annotation{as.Model}
+        }
+        return nil
+    case "table":
+        if as.Table != nil {
+            return []*Annotation{as.Table}
+        }
+        return nil
+    case "http":
+        return as.HTTP
+    case "policy":
+        return as.Policy
+    default:
+        return nil
+    }
 }
 
 // Helper function: Has checks if annotation type exists
 func (as *AnnotationSet) Has(name string) bool {
-	switch name {
-	case "model":
-		return as.Model != nil
-	case "table":
-		return as.Table != nil
-	case "http":
-		return len(as.HTTP) > 0
-	case "policy":
-		return len(as.Policy) > 0
-	default:
-		return false
-	}
+    switch name {
+    case "model":
+        return as.Model != nil
+    case "table":
+        return as.Table != nil
+    case "http":
+        return len(as.HTTP) > 0
+    case "policy":
+        return len(as.Policy) > 0
+    default:
+        return false
+    }
 }
 
 // Helper function: Count returns total annotations
 func (as *AnnotationSet) Count() int {
-	count := 0
-	if as.Model != nil {
-		count++
-	}
-	if as.Table != nil {
-		count++
-	}
-	count += len(as.HTTP)
-	count += len(as.Policy)
-	return count
+    count := 0
+    if as.Model != nil {
+        count++
+    }
+    if as.Table != nil {
+        count++
+    }
+    count += len(as.HTTP)
+    count += len(as.Policy)
+    return count
 }
 ```
 
@@ -152,20 +152,20 @@ Location: `modules/parser/types.go` (modify existing struct)
 ```go
 // StructDefinition represents a parsed Go struct definition
 type StructDefinition struct {
-	// ... existing fields ...
-	Name       string
-	Package    string
-	File       string
-	Comments   []string
-	Fields     []*FieldDefinition
-	IsExported bool
-	Line       int
-	Column     int
+    // ... existing fields ...
+    Name       string
+    Package    string
+    File       string
+    Comments   []string
+    Fields     []*FieldDefinition
+    IsExported bool
+    Line       int
+    Column     int
 
-	// NEW FIELD: Annotations contains parsed directive comments
-	// Nil if struct has no directives
-	// Populated by Annotation Parser after AST parsing
-	Annotations *AnnotationSet
+    // NEW FIELD: Annotations contains parsed directive comments
+    // Nil if struct has no directives
+    // Populated by Annotation Parser after AST parsing
+    Annotations *AnnotationSet
 }
 ```
 
@@ -200,55 +200,55 @@ Location: `modules/parser/annotations.go`
 //       return fmt.Errorf("invalid annotations: %w", err)
 //   }
 func ParseAnnotations(comments []string) (*AnnotationSet, error) {
-	if len(comments) == 0 {
-		return nil, nil
-	}
+    if len(comments) == 0 {
+        return nil, nil
+    }
 
-	annotations := &AnnotationSet{
-		HTTP:   []*Annotation{},
-		Policy: []*Annotation{},
-	}
+    annotations := &AnnotationSet{
+        HTTP:   []*Annotation{},
+        Policy: []*Annotation{},
+    }
 
-	for lineNum, line := range comments {
-		ann, err := parseAnnotation(line, lineNum)
-		if err != nil {
-			return nil, err
-		}
+    for lineNum, line := range comments {
+        ann, err := parseAnnotation(line, lineNum)
+        if err != nil {
+            return nil, err
+        }
 
-		if ann == nil {
-			continue // Not a directive
-		}
+        if ann == nil {
+            continue // Not a directive
+        }
 
-		// Validate and append
-		if err := ValidateAnnotation(ann); err != nil {
-			return nil, err
-		}
+        // Validate and append
+        if err := ValidateAnnotation(ann); err != nil {
+            return nil, err
+        }
 
-		// Group by type
-		switch ann.Name {
-		case "model":
-			if annotations.Model != nil {
-				return nil, fmt.Errorf("line %d: duplicate @model directive", lineNum)
-			}
-			annotations.Model = ann
-		case "table":
-			if annotations.Table != nil {
-				return nil, fmt.Errorf("line %d: duplicate @table directive", lineNum)
-			}
-			annotations.Table = ann
-		case "http":
-			annotations.HTTP = append(annotations.HTTP, ann)
-		case "policy":
-			annotations.Policy = append(annotations.Policy, ann)
-		}
-	}
+        // Group by type
+        switch ann.Name {
+        case "model":
+            if annotations.Model != nil {
+                return nil, fmt.Errorf("line %d: duplicate @model directive", lineNum)
+            }
+            annotations.Model = ann
+        case "table":
+            if annotations.Table != nil {
+                return nil, fmt.Errorf("line %d: duplicate @table directive", lineNum)
+            }
+            annotations.Table = ann
+        case "http":
+            annotations.HTTP = append(annotations.HTTP, ann)
+        case "policy":
+            annotations.Policy = append(annotations.Policy, ann)
+        }
+    }
 
-	// Return nil if empty (backwards compatible)
-	if annotations.Count() == 0 {
-		return nil, nil
-	}
+    // Return nil if empty (backwards compatible)
+    if annotations.Count() == 0 {
+        return nil, nil
+    }
 
-	return annotations, nil
+    return annotations, nil
 }
 ```
 
@@ -268,56 +268,56 @@ func ParseAnnotations(comments []string) (*AnnotationSet, error) {
 //   "// not a directive" → nil (no error)
 //   "// @bad syntax" → error
 func parseAnnotation(line string, lineNum int) (*Annotation, error) {
-	// Trim whitespace
-	line = strings.TrimSpace(line)
+    // Trim whitespace
+    line = strings.TrimSpace(line)
 
-	// Remove "//" prefix
-	if !strings.HasPrefix(line, "//") {
-		return nil, nil
-	}
-	line = strings.TrimSpace(strings.TrimPrefix(line, "//"))
+    // Remove "//" prefix
+    if !strings.HasPrefix(line, "//") {
+        return nil, nil
+    }
+    line = strings.TrimSpace(strings.TrimPrefix(line, "//"))
 
-	// Check if it's a directive (starts with @)
-	if !strings.HasPrefix(line, "@") {
-		return nil, nil
-	}
+    // Check if it's a directive (starts with @)
+    if !strings.HasPrefix(line, "@") {
+        return nil, nil
+    }
 
-	// Extract directive name and rest
-	// Format: @name: value or @name=value
-	rest := strings.TrimPrefix(line, "@")
+    // Extract directive name and rest
+    // Format: @name: value or @name=value
+    rest := strings.TrimPrefix(line, "@")
 
-	// Find separator (: or =)
-	var name, value string
-	if idx := strings.IndexAny(rest, ":="); idx != -1 {
-		name = strings.TrimSpace(rest[:idx])
-		value = strings.TrimSpace(rest[idx+1:])
-	} else {
-		// Malformed: @something without separator
-		return nil, fmt.Errorf("line %d: invalid directive syntax: missing ':' after @%s",
-			lineNum, rest)
-	}
+    // Find separator (: or =)
+    var name, value string
+    if idx := strings.IndexAny(rest, ":="); idx != -1 {
+        name = strings.TrimSpace(rest[:idx])
+        value = strings.TrimSpace(rest[idx+1:])
+    } else {
+        // Malformed: @something without separator
+        return nil, fmt.Errorf("line %d: invalid directive syntax: missing ':' after @%s",
+            lineNum, rest)
+    }
 
-	// Validate directive name
-	if !isValidDirectiveName(name) {
-		return nil, fmt.Errorf("line %d: unknown directive @%s (expected @model, @table, @http, or @policy)",
-			lineNum, name)
-	}
+    // Validate directive name
+    if !isValidDirectiveName(name) {
+        return nil, fmt.Errorf("line %d: unknown directive @%s (expected @model, @table, @http, or @policy)",
+            lineNum, name)
+    }
 
-	// Value cannot be empty
-	if value == "" {
-		return nil, fmt.Errorf("line %d: @%s directive requires a value", lineNum, name)
-	}
+    // Value cannot be empty
+    if value == "" {
+        return nil, fmt.Errorf("line %d: @%s directive requires a value", lineNum, name)
+    }
 
-	// Parse properties
-	properties := parseProperties(value)
+    // Parse properties
+    properties := parseProperties(value)
 
-	return &Annotation{
-		Name:       name,
-		Value:      value,
-		Properties: properties,
-		Raw:        "// " + rest,
-		LineNumber: lineNum,
-	}, nil
+    return &Annotation{
+        Name:       name,
+        Value:      value,
+        Properties: properties,
+        Raw:        "// " + rest,
+        LineNumber: lineNum,
+    }, nil
 }
 ```
 
@@ -340,40 +340,40 @@ func parseAnnotation(line string, lineNum int) (*Annotation, error) {
 //   - Value: any non-whitespace
 //   - Ignore non-property tokens (like paths)
 func parseProperties(value string) map[string]string {
-	props := make(map[string]string)
+    props := make(map[string]string)
 
-	// Split on whitespace/comma
-	tokens := strings.FieldsFunc(value, func(r rune) bool {
-		return unicode.IsSpace(r) || r == ','
-	})
+    // Split on whitespace/comma
+    tokens := strings.FieldsFunc(value, func(r rune) bool {
+        return unicode.IsSpace(r) || r == ','
+    })
 
-	for _, token := range tokens {
-		if !strings.Contains(token, "=") {
-			continue // Not a property
-		}
+    for _, token := range tokens {
+        if !strings.Contains(token, "=") {
+            continue // Not a property
+        }
 
-		parts := strings.SplitN(token, "=", 2)
-		if len(parts) != 2 {
-			continue
-		}
+        parts := strings.SplitN(token, "=", 2)
+        if len(parts) != 2 {
+            continue
+        }
 
-		key := strings.TrimSpace(parts[0])
-		val := strings.TrimSpace(parts[1])
+        key := strings.TrimSpace(parts[0])
+        val := strings.TrimSpace(parts[1])
 
-		// Validate key
-		if key == "" || !isValidPropertyKey(key) {
-			continue // Skip invalid keys
-		}
+        // Validate key
+        if key == "" || !isValidPropertyKey(key) {
+            continue // Skip invalid keys
+        }
 
-		// Skip empty values
-		if val == "" {
-			continue
-		}
+        // Skip empty values
+        if val == "" {
+            continue
+        }
 
-		props[key] = val
-	}
+        props[key] = val
+    }
 
-	return props
+    return props
 }
 ```
 
@@ -391,35 +391,35 @@ func parseProperties(value string) map[string]string {
 //
 // Returns error with line number and suggestion for fix
 func ValidateAnnotation(ann *Annotation) error {
-	if ann == nil {
-		return fmt.Errorf("annotation cannot be nil")
-	}
+    if ann == nil {
+        return fmt.Errorf("annotation cannot be nil")
+    }
 
-	// Validate name
-	if !isValidDirectiveName(ann.Name) {
-		return fmt.Errorf("invalid directive @%s: must be one of @model, @table, @http, @policy",
-			ann.Name)
-	}
+    // Validate name
+    if !isValidDirectiveName(ann.Name) {
+        return fmt.Errorf("invalid directive @%s: must be one of @model, @table, @http, @policy",
+            ann.Name)
+    }
 
-	// Validate value
-	if strings.TrimSpace(ann.Value) == "" {
-		return fmt.Errorf("line %d: @%s directive requires a non-empty value",
-			ann.LineNumber, ann.Name)
-	}
+    // Validate value
+    if strings.TrimSpace(ann.Value) == "" {
+        return fmt.Errorf("line %d: @%s directive requires a non-empty value",
+            ann.LineNumber, ann.Name)
+    }
 
-	// Validate properties
-	for key, val := range ann.Properties {
-		if !isValidPropertyKey(key) {
-			return fmt.Errorf("line %d: invalid property key '%s': must be alphanumeric and underscore only",
-				ann.LineNumber, key)
-		}
-		if val == "" {
-			return fmt.Errorf("line %d: property '%s' has empty value",
-				ann.LineNumber, key)
-		}
-	}
+    // Validate properties
+    for key, val := range ann.Properties {
+        if !isValidPropertyKey(key) {
+            return fmt.Errorf("line %d: invalid property key '%s': must be alphanumeric and underscore only",
+                ann.LineNumber, key)
+        }
+        if val == "" {
+            return fmt.Errorf("line %d: property '%s' has empty value",
+                ann.LineNumber, key)
+        }
+    }
 
-	return nil
+    return nil
 }
 ```
 
@@ -428,25 +428,25 @@ func ValidateAnnotation(ann *Annotation) error {
 ```go
 // isValidDirectiveName checks if name is one of the four allowed directives
 func isValidDirectiveName(name string) bool {
-	switch strings.ToLower(name) {
-	case "model", "table", "http", "policy":
-		return true
-	default:
-		return false
-	}
+    switch strings.ToLower(name) {
+    case "model", "table", "http", "policy":
+        return true
+    default:
+        return false
+    }
 }
 
 // isValidPropertyKey validates property key format (alphanumeric + underscore)
 func isValidPropertyKey(key string) bool {
-	if key == "" {
-		return false
-	}
-	for _, r := range key {
-		if !unicode.IsLetter(r) && !unicode.IsDigit(r) && r != '_' {
-			return false
-		}
-	}
-	return true
+    if key == "" {
+        return false
+    }
+    for _, r := range key {
+        if !unicode.IsLetter(r) && !unicode.IsDigit(r) && r != '_' {
+            return false
+        }
+    }
+    return true
 }
 ```
 
@@ -477,10 +477,10 @@ When extracting comments from struct comments group:
 ```go
 // Before: existing code
 func extractComments(cg *ast.CommentGroup) []string {
-	if cg == nil {
-		return nil
-	}
-	// ... existing extraction logic ...
+    if cg == nil {
+        return nil
+    }
+    // ... existing extraction logic ...
 }
 
 // After: keep as-is, no changes needed
@@ -495,24 +495,24 @@ When building StructDefinition:
 ```go
 // Before: existing code
 structDef := &StructDefinition{
-	Name:       spec.Name.Name,
-	Package:    pkg,
-	File:       file,
-	Comments:   extractComments(spec.Doc),
-	Fields:     fields,
-	IsExported: isExported(spec.Name),
-	Line:       spec.Pos(),
-	Column:     spec.Type.Pos(),
-	// NEW: Annotations field will be nil initially
-	Annotations: nil,
+    Name:       spec.Name.Name,
+    Package:    pkg,
+    File:       file,
+    Comments:   extractComments(spec.Doc),
+    Fields:     fields,
+    IsExported: isExported(spec.Name),
+    Line:       spec.Pos(),
+    Column:     spec.Type.Pos(),
+    // NEW: Annotations field will be nil initially
+    Annotations: nil,
 }
 
 // After: Annotation parsing happens here or in Parser.Process()
 // Option A: Parse immediately
 if structDef.Comments != nil {
-	annSet, err := ParseAnnotations(structDef.Comments)
-	// Handle error
-	structDef.Annotations = annSet
+    annSet, err := ParseAnnotations(structDef.Comments)
+    // Handle error
+    structDef.Annotations = annSet
 }
 
 // Option B: Lazy parsing (in Parser.Process())
@@ -530,21 +530,21 @@ The Parser module (core.Module interface):
 
 ```go
 type Parser struct {
-	astParser *ASTParser
+    astParser *ASTParser
 }
 
 func (p *Parser) Process(ctx *core.Context) error {
-	// ... existing AST parsing ...
+    // ... existing AST parsing ...
 
-	// Already integrated by now:
-	// Each struct has StructDefinition.Comments parsed
-	// Each struct has StructDefinition.Annotations populated
+    // Already integrated by now:
+    // Each struct has StructDefinition.Comments parsed
+    // Each struct has StructDefinition.Annotations populated
 
-	// Store in context for downstream modules
-	ctx.Set("parser.output", structs)
-	ctx.Set("parser.structs", structs)
+    // Store in context for downstream modules
+    ctx.Set("parser.output", structs)
+    ctx.Set("parser.structs", structs)
 
-	return nil
+    return nil
 }
 ```
 
@@ -661,8 +661,8 @@ Suggestion: Add table name after the colon
 ```go
 // Strategy 1: Pre-compiled regex patterns
 var (
-	directiveRegex = regexp.MustCompile(`^\s*//\s*@([a-z]+)\s*[:=]\s*(.+)$`)
-	propertyRegex  = regexp.MustCompile(`(\w+)\s*=\s*([^\s,]+)`)
+    directiveRegex = regexp.MustCompile(`^\s*//\s*@([a-z]+)\s*[:=]\s*(.+)$`)
+    propertyRegex  = regexp.MustCompile(`(\w+)\s*=\s*([^\s,]+)`)
 )
 
 // Strategy 2: Minimal allocations
@@ -914,8 +914,8 @@ directiveRegex := regexp.MustCompile(`//\s*@(\w+)\s*[:=]\s*(.+)`)
 
 ```go
 type Parser struct {
-	structs      []*StructDefinition
-	annotations  map[string]*AnnotationSet  // Separate storage
+    structs      []*StructDefinition
+    annotations  map[string]*AnnotationSet  // Separate storage
 }
 ```
 
