@@ -56,8 +56,8 @@ Created fresh PR #207 from new branch `feature/PO-052-rollback-final` to bypass 
 
 2. **Created New Branch**
    ```bash
-   $ git checkout -b feature/PO-052-rollback-final
-   $ git push -u origin feature/PO-052-rollback-final
+   git checkout -b feature/PO-052-rollback-final
+   git push -u origin feature/PO-052-rollback-final
    ```
 
 3. **Created Replacement PR #207**
