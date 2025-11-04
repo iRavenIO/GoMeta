@@ -1,3 +1,17 @@
+---
+title: "Index"
+type: "Report"
+description: "Report for Index"
+status: "published"
+created: "2025-10-01"
+updated: "2025-11-04"
+tags:
+  - "project-reporting"
+audience:
+  - "developers"
+complexity: "intermediate"
+---
+
      STDIN
    1 # PR #9 CI/CD Failure Analysis - Complete Report Index
    2 

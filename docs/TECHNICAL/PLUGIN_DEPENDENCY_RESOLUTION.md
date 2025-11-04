@@ -1,3 +1,19 @@
+---
+title: "Plugin Dependency Resolution System"
+type: "Reference"
+description: "The Plugin Dependency Resolution System enables GoMeta plugins to declare dependencies on other plugins, ensuring they load in the correct order with "
+status: "published"
+created: "2025-10-01"
+updated: "2025-11-04"
+tags:
+  - "plugin-system"
+  - "technical-reference"
+audience:
+  - "developers"
+  - "architects"
+complexity: "intermediate"
+---
+
 # Plugin Dependency Resolution System
 
 ## Overview

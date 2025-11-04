@@ -188,7 +188,15 @@
     "Sscanf",
     "unsynchronized",
     "TIMESTAMPTZ",
-    "HHMMSS"
+    "HHMMSS",
+    "Casbin",
+    "Ufave",
+    "cmds",
+    "subcmds",
+    "subcmd",
+    "gccgo",
+    "tinygo",
+    "rwxr"
   ],
   "ignoreWords": [],
   "import": [],

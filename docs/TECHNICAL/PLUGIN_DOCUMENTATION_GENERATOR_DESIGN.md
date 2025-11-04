@@ -1,3 +1,19 @@
+---
+title: "Plugin Documentation Generator - Technical Design"
+type: "Reference"
+description: "The Plugin Documentation Generator automatically generates comprehensive documentation for GoMeta plugins by:"
+status: "published"
+created: "2025-10-01"
+updated: "2025-11-04"
+tags:
+  - "plugin-system"
+  - "technical-reference"
+audience:
+  - "developers"
+  - "architects"
+complexity: "intermediate"
+---
+
 # Plugin Documentation Generator - Technical Design
 
 ## Overview

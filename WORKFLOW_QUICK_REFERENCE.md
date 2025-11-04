@@ -2,8 +2,20 @@
 title: "Workflow Quick Reference Guide"
 type: "quick-reference"
 description: "Fast reference for triggering and using GoMeta workflows with Claude Code"
+status: "published"
 version: "1.0.0"
 last_updated: "2025-10-31"
+created: "2025-10-31"
+updated: "2025-11-04"
+tags:
+  - "workflows"
+  - "quick-reference"
+  - "claude"
+  - "automation"
+audience:
+  - "developers"
+  - "ai-systems"
+complexity: "beginner"
 ---
 
 # GoMeta Workflow Quick Reference

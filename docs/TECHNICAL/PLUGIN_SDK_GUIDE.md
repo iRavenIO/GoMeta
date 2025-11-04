@@ -1,3 +1,21 @@
+---
+title: "GoMeta Plugin SDK Developer Guide"
+type: "Reference"
+description: "1. [Introduction](#introduction)"
+status: "published"
+created: "2025-10-01"
+updated: "2025-11-04"
+tags:
+  - "plugin-system"
+  - "guide"
+  - "technical-reference"
+audience:
+  - "developers"
+  - "contributors"
+  - "architects"
+complexity: "intermediate"
+---
+
 # GoMeta Plugin SDK Developer Guide
 
 ## Table of Contents

@@ -1,3 +1,19 @@
+---
+title: "Plugin Security Sandbox Design"
+type: "Reference"
+description: "This document outlines the comprehensive security sandbox implementation for the GoMeta plugin system. The sandbox ensures plugins cannot harm the hos"
+status: "published"
+created: "2025-10-01"
+updated: "2025-11-04"
+tags:
+  - "plugin-system"
+  - "technical-reference"
+audience:
+  - "developers"
+  - "architects"
+complexity: "intermediate"
+---
+
 # Plugin Security Sandbox Design
 
 ## Overview

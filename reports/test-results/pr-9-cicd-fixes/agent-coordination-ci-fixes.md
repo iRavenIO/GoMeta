@@ -1,3 +1,17 @@
+---
+title: "Agent Coordination Plan: CI/CD Failure Resolution"
+type: "Report"
+description: "**Orchestration ID:** ORK-20251031-001"
+status: "published"
+created: "2025-10-01"
+updated: "2025-11-04"
+tags:
+  - "project-reporting"
+audience:
+  - "developers"
+complexity: "intermediate"
+---
+
 # Agent Coordination Plan: CI/CD Failure Resolution
 
 **Orchestration ID:** ORK-20251031-001
