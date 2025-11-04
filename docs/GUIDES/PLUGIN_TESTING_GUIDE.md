@@ -1,7 +1,7 @@
 ---
 title: "Plugin Testing Guide"
 type: "Guide"
-description: "The GoMeta Plugin Testing Framework provides comprehensive tools for testing your plugins. This guide covers everything from basic unit tests to advan"
+description: "The GoMeta Plugin Testing Framework provides comprehensive tools for testing your plugins. This guide covers everything from basic unit tests to advanced performance benchmarking and CI/CD integration."
 status: "published"
 created: "2025-10-01"
 updated: "2025-11-04"

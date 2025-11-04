@@ -123,161 +123,161 @@ modules/
 package policy
 
 import (
-	"fmt"
-	"github.com/kousha/gometa/core"
+    "fmt"
+    "github.com/kousha/gometa/core"
 )
 
 // PolicyModule implements the core policy infrastructure for GoMeta
 type PolicyModule struct {
-	parser    *PolicyParser
-	engine    *PolicyEngine
-	store     *PolicyStore
-	generator *PolicyGenerator
+    parser    *PolicyParser
+    engine    *PolicyEngine
+    store     *PolicyStore
+    generator *PolicyGenerator
 }
 
 // NewPolicyModule creates a new policy module instance
 func NewPolicyModule() *PolicyModule {
-	return &PolicyModule{}
+    return &PolicyModule{}
 }
 
 // Name returns the module name
 func (p *PolicyModule) Name() string {
-	return "policy"
+    return "policy"
 }
 
 // DependsOn returns the names of modules this module depends on
 // Policy module depends on parser to extract struct metadata
 func (p *PolicyModule) DependsOn() []string {
-	return []string{"parser"}
+    return []string{"parser"}
 }
 
 // Priority returns the execution priority for this module
 // Policy is an extension module with normal priority (P2)
 func (p *PolicyModule) Priority() int {
-	return core.PriorityNormal
+    return core.PriorityNormal
 }
 
 // Init initializes the policy module components
 func (p *PolicyModule) Init(ctx *core.Context) error {
-	ctx.Logger.Info("initializing policy module", "module", "policy")
+    ctx.Logger.Info("initializing policy module", "module", "policy")
 
-	// Get policy configuration from context
-	config := p.loadConfig(ctx)
+    // Get policy configuration from context
+    config := p.loadConfig(ctx)
 
-	// Check if policy system is disabled
-	if !config.Enabled {
-		ctx.Logger.Info("policy system is disabled")
-		ctx.Set("policy.enabled", false)
-		return nil
-	}
+    // Check if policy system is disabled
+    if !config.Enabled {
+        ctx.Logger.Info("policy system is disabled")
+        ctx.Set("policy.enabled", false)
+        return nil
+    }
 
-	// Initialize components
-	p.store = NewPolicyStore()
-	p.parser = NewPolicyParser(ctx.Logger)
-	p.engine = NewPolicyEngine(p.store, ctx.Logger)
-	p.generator = NewPolicyGenerator(config, ctx.Logger)
+    // Initialize components
+    p.store = NewPolicyStore()
+    p.parser = NewPolicyParser(ctx.Logger)
+    p.engine = NewPolicyEngine(p.store, ctx.Logger)
+    p.generator = NewPolicyGenerator(config, ctx.Logger)
 
-	// Store components in context
-	ctx.Set("policy.store", p.store)
-	ctx.Set("policy.engine", p.engine)
-	ctx.Set("policy.generator", p.generator)
-	ctx.Set("policy.enabled", true)
+    // Store components in context
+    ctx.Set("policy.store", p.store)
+    ctx.Set("policy.engine", p.engine)
+    ctx.Set("policy.generator", p.generator)
+    ctx.Set("policy.enabled", true)
 
-	ctx.Logger.Info("policy module initialized")
-	return nil
+    ctx.Logger.Info("policy module initialized")
+    return nil
 }
 
 // Process parses policy annotations and generates policy code
 func (p *PolicyModule) Process(ctx *core.Context) error {
-	// Check if policy system is enabled
-	if !p.isEnabled(ctx) {
-		return nil
-	}
+    // Check if policy system is enabled
+    if !p.isEnabled(ctx) {
+        return nil
+    }
 
-	ctx.Logger.Info("processing policy module", "module", "policy")
+    ctx.Logger.Info("processing policy module", "module", "policy")
 
-	// Get parsed structs from parser module
-	structs, err := p.getStructsFromContext(ctx)
-	if err != nil {
-		return err
-	}
+    // Get parsed structs from parser module
+    structs, err := p.getStructsFromContext(ctx)
+    if err != nil {
+        return err
+    }
 
-	// Parse policy annotations from structs
-	policies, err := p.parser.ParsePolicies(structs)
-	if err != nil {
-		ctx.Logger.Error("failed to parse policies", "error", err)
-		return fmt.Errorf("failed to parse policies: %w", err)
-	}
+    // Parse policy annotations from structs
+    policies, err := p.parser.ParsePolicies(structs)
+    if err != nil {
+        ctx.Logger.Error("failed to parse policies", "error", err)
+        return fmt.Errorf("failed to parse policies: %w", err)
+    }
 
-	// Store parsed policies
-	for _, policy := range policies {
-		if err := p.store.AddPolicy(policy); err != nil {
-			ctx.Logger.Error("failed to store policy", "policy", policy.Name, "error", err)
-			return fmt.Errorf("failed to store policy %s: %w", policy.Name, err)
-		}
-	}
+    // Store parsed policies
+    for _, policy := range policies {
+        if err := p.store.AddPolicy(policy); err != nil {
+            ctx.Logger.Error("failed to store policy", "policy", policy.Name, "error", err)
+            return fmt.Errorf("failed to store policy %s: %w", policy.Name, err)
+        }
+    }
 
-	// Store results in context
-	ctx.Set("policy.parsed", policies)
-	ctx.Set("policy.count", len(policies))
+    // Store results in context
+    ctx.Set("policy.parsed", policies)
+    ctx.Set("policy.count", len(policies))
 
-	// Publish event
-	ctx.EventBus.Publish("policy.parsed", p.Name(), map[string]interface{}{
-		"count":    len(policies),
-		"policies": getPolicyNames(policies),
-	})
+    // Publish event
+    ctx.EventBus.Publish("policy.parsed", p.Name(), map[string]interface{}{
+        "count":    len(policies),
+        "policies": getPolicyNames(policies),
+    })
 
-	ctx.Logger.Info("policy processing complete", "count", len(policies))
-	return nil
+    ctx.Logger.Info("policy processing complete", "count", len(policies))
+    return nil
 }
 
 // Shutdown performs cleanup
 func (p *PolicyModule) Shutdown(ctx *core.Context) error {
-	ctx.Logger.Info("shutting down policy module", "module", "policy")
+    ctx.Logger.Info("shutting down policy module", "module", "policy")
 
-	if p.store != nil {
-		p.store.Clear()
-	}
+    if p.store != nil {
+        p.store.Clear()
+    }
 
-	ctx.Logger.Info("policy module shutdown complete")
-	return nil
+    ctx.Logger.Info("policy module shutdown complete")
+    return nil
 }
 
 // Helper methods...
 func (p *PolicyModule) isEnabled(ctx *core.Context) bool {
-	enabled, ok := ctx.Get("policy.enabled")
-	return ok && enabled.(bool)
+    enabled, ok := ctx.Get("policy.enabled")
+    return ok && enabled.(bool)
 }
 
 func (p *PolicyModule) loadConfig(ctx *core.Context) *PolicyConfig {
-	if cfg, ok := ctx.Get("config.policy"); ok {
-		if policyCfg, ok := cfg.(*PolicyConfig); ok {
-			return policyCfg
-		}
-	}
-	return DefaultPolicyConfig()
+    if cfg, ok := ctx.Get("config.policy"); ok {
+        if policyCfg, ok := cfg.(*PolicyConfig); ok {
+            return policyCfg
+        }
+    }
+    return DefaultPolicyConfig()
 }
 
 func (p *PolicyModule) getStructsFromContext(ctx *core.Context) ([]*parser.EnrichedStruct, error) {
-	data, ok := ctx.Get("parser.enriched_structs")
-	if !ok {
-		return nil, fmt.Errorf("parser.enriched_structs not found in context")
-	}
+    data, ok := ctx.Get("parser.enriched_structs")
+    if !ok {
+        return nil, fmt.Errorf("parser.enriched_structs not found in context")
+    }
 
-	structs, ok := data.([]*parser.EnrichedStruct)
-	if !ok {
-		return nil, fmt.Errorf("invalid type for parser.enriched_structs")
-	}
+    structs, ok := data.([]*parser.EnrichedStruct)
+    if !ok {
+        return nil, fmt.Errorf("invalid type for parser.enriched_structs")
+    }
 
-	return structs, nil
+    return structs, nil
 }
 
 func getPolicyNames(policies []*Policy) []string {
-	names := make([]string, len(policies))
-	for i, p := range policies {
-		names[i] = p.Name
-	}
-	return names
+    names := make([]string, len(policies))
+    for i, p := range policies {
+        names[i] = p.Name
+    }
+    return names
 }
 ```
 
@@ -296,122 +296,122 @@ import "time"
 
 // Policy represents a complete policy definition for a resource
 type Policy struct {
-	// Metadata
-	Name        string    `json:"name"`         // Policy name (e.g., "User")
-	Resource    string    `json:"resource"`     // Resource type (struct name)
-	Description string    `json:"description"`  // Policy description
-	CreatedAt   time.Time `json:"created_at"`   // Creation timestamp
+    // Metadata
+    Name        string    `json:"name"`         // Policy name (e.g., "User")
+    Resource    string    `json:"resource"`     // Resource type (struct name)
+    Description string    `json:"description"`  // Policy description
+    CreatedAt   time.Time `json:"created_at"`   // Creation timestamp
 
-	// Access Control
-	Roles       []Role       `json:"roles"`        // Available roles
-	Permissions []Permission `json:"permissions"`  // Available permissions
-	Rules       []Rule       `json:"rules"`        // Authorization rules
+    // Access Control
+    Roles       []Role       `json:"roles"`        // Available roles
+    Permissions []Permission `json:"permissions"`  // Available permissions
+    Rules       []Rule       `json:"rules"`        // Authorization rules
 
-	// Scope
-	Scope       PolicyScope  `json:"scope"`        // Policy scope (global, tenant, user)
+    // Scope
+    Scope       PolicyScope  `json:"scope"`        // Policy scope (global, tenant, user)
 
-	// Metadata from struct annotations
-	Annotations map[string]string `json:"annotations"` // Raw annotations
+    // Metadata from struct annotations
+    Annotations map[string]string `json:"annotations"` // Raw annotations
 }
 
 // Role represents a user role in the system
 type Role struct {
-	Name        string   `json:"name"`         // Role name (e.g., "admin", "user")
-	Description string   `json:"description"`  // Role description
-	Permissions []string `json:"permissions"`  // Permission IDs this role has
-	Priority    int      `json:"priority"`     // Role priority (higher = more permissions)
+    Name        string   `json:"name"`         // Role name (e.g., "admin", "user")
+    Description string   `json:"description"`  // Role description
+    Permissions []string `json:"permissions"`  // Permission IDs this role has
+    Priority    int      `json:"priority"`     // Role priority (higher = more permissions)
 }
 
 // Permission represents a specific action on a resource
 type Permission struct {
-	ID          string   `json:"id"`           // Permission ID (e.g., "user:read")
-	Action      Action   `json:"action"`       // Action type (read, write, delete, etc.)
-	Resource    string   `json:"resource"`     // Resource type
-	Description string   `json:"description"`  // Permission description
-	Fields      []string `json:"fields"`       // Allowed fields (for field-level permissions)
+    ID          string   `json:"id"`           // Permission ID (e.g., "user:read")
+    Action      Action   `json:"action"`       // Action type (read, write, delete, etc.)
+    Resource    string   `json:"resource"`     // Resource type
+    Description string   `json:"description"`  // Permission description
+    Fields      []string `json:"fields"`       // Allowed fields (for field-level permissions)
 }
 
 // Rule represents an authorization rule
 type Rule struct {
-	ID          string       `json:"id"`           // Rule ID
-	Name        string       `json:"name"`         // Rule name
-	Description string       `json:"description"`  // Rule description
-	Roles       []string     `json:"roles"`        // Applicable roles
-	Permissions []string     `json:"permissions"`  // Required permissions
-	Conditions  []Condition  `json:"conditions"`   // Additional conditions
-	Effect      Effect       `json:"effect"`       // Allow or Deny
+    ID          string       `json:"id"`           // Rule ID
+    Name        string       `json:"name"`         // Rule name
+    Description string       `json:"description"`  // Rule description
+    Roles       []string     `json:"roles"`        // Applicable roles
+    Permissions []string     `json:"permissions"`  // Required permissions
+    Conditions  []Condition  `json:"conditions"`   // Additional conditions
+    Effect      Effect       `json:"effect"`       // Allow or Deny
 }
 
 // Condition represents a rule condition
 type Condition struct {
-	Field    string      `json:"field"`     // Field to check
-	Operator Operator    `json:"operator"`  // Comparison operator
-	Value    interface{} `json:"value"`     // Value to compare against
+    Field    string      `json:"field"`     // Field to check
+    Operator Operator    `json:"operator"`  // Comparison operator
+    Value    interface{} `json:"value"`     // Value to compare against
 }
 
 // Action represents an action type
 type Action string
 
 const (
-	ActionCreate Action = "create"
-	ActionRead   Action = "read"
-	ActionUpdate Action = "update"
-	ActionDelete Action = "delete"
-	ActionList   Action = "list"
-	ActionSearch Action = "search"
-	ActionExport Action = "export"
-	ActionImport Action = "import"
+    ActionCreate Action = "create"
+    ActionRead   Action = "read"
+    ActionUpdate Action = "update"
+    ActionDelete Action = "delete"
+    ActionList   Action = "list"
+    ActionSearch Action = "search"
+    ActionExport Action = "export"
+    ActionImport Action = "import"
 )
 
 // Effect represents a rule effect
 type Effect string
 
 const (
-	EffectAllow Effect = "allow"
-	EffectDeny  Effect = "deny"
+    EffectAllow Effect = "allow"
+    EffectDeny  Effect = "deny"
 )
 
 // Operator represents a condition operator
 type Operator string
 
 const (
-	OperatorEqual        Operator = "eq"
-	OperatorNotEqual     Operator = "ne"
-	OperatorGreaterThan  Operator = "gt"
-	OperatorLessThan     Operator = "lt"
-	OperatorIn           Operator = "in"
-	OperatorNotIn        Operator = "nin"
-	OperatorContains     Operator = "contains"
-	OperatorStartsWith   Operator = "startswith"
-	OperatorEndsWith     Operator = "endswith"
+    OperatorEqual        Operator = "eq"
+    OperatorNotEqual     Operator = "ne"
+    OperatorGreaterThan  Operator = "gt"
+    OperatorLessThan     Operator = "lt"
+    OperatorIn           Operator = "in"
+    OperatorNotIn        Operator = "nin"
+    OperatorContains     Operator = "contains"
+    OperatorStartsWith   Operator = "startswith"
+    OperatorEndsWith     Operator = "endswith"
 )
 
 // PolicyScope represents the scope of a policy
 type PolicyScope string
 
 const (
-	ScopeGlobal PolicyScope = "global" // Applies to all tenants
-	ScopeTenant PolicyScope = "tenant" // Applies within a tenant
-	ScopeUser   PolicyScope = "user"   // Applies to specific user
+    ScopeGlobal PolicyScope = "global" // Applies to all tenants
+    ScopeTenant PolicyScope = "tenant" // Applies within a tenant
+    ScopeUser   PolicyScope = "user"   // Applies to specific user
 )
 
 // PolicyEvaluation represents the result of policy evaluation
 type PolicyEvaluation struct {
-	Allowed     bool              `json:"allowed"`      // Whether action is allowed
-	Matched     []string          `json:"matched"`      // Matched rule IDs
-	Permissions []string          `json:"permissions"`  // Granted permissions
-	Reason      string            `json:"reason"`       // Reason for decision
-	Metadata    map[string]string `json:"metadata"`     // Additional metadata
+    Allowed     bool              `json:"allowed"`      // Whether action is allowed
+    Matched     []string          `json:"matched"`      // Matched rule IDs
+    Permissions []string          `json:"permissions"`  // Granted permissions
+    Reason      string            `json:"reason"`       // Reason for decision
+    Metadata    map[string]string `json:"metadata"`     // Additional metadata
 }
 
 // PolicyRequest represents a request for policy evaluation
 type PolicyRequest struct {
-	UserID      string            `json:"user_id"`      // User ID
-	Roles       []string          `json:"roles"`        // User roles
-	Resource    string            `json:"resource"`     // Resource type
-	Action      Action            `json:"action"`       // Requested action
-	ResourceID  string            `json:"resource_id"`  // Specific resource ID
-	Context     map[string]string `json:"context"`      // Request context
+    UserID      string            `json:"user_id"`      // User ID
+    Roles       []string          `json:"roles"`        // User roles
+    Resource    string            `json:"resource"`     // Resource type
+    Action      Action            `json:"action"`       // Requested action
+    ResourceID  string            `json:"resource_id"`  // Specific resource ID
+    Context     map[string]string `json:"context"`      // Request context
 }
 ```
 
@@ -424,50 +424,50 @@ package policy
 
 // PolicyConfig holds policy module configuration
 type PolicyConfig struct {
-	// Enable/disable policy system
-	Enabled bool `yaml:"enabled" json:"enabled"`
+    // Enable/disable policy system
+    Enabled bool `yaml:"enabled" json:"enabled"`
 
-	// Policy definition files
-	PolicyFiles []string `yaml:"policy_files" json:"policy_files"`
+    // Policy definition files
+    PolicyFiles []string `yaml:"policy_files" json:"policy_files"`
 
-	// Default roles
-	DefaultRoles []string `yaml:"default_roles" json:"default_roles"`
+    // Default roles
+    DefaultRoles []string `yaml:"default_roles" json:"default_roles"`
 
-	// Policy enforcement mode
-	EnforcementMode EnforcementMode `yaml:"enforcement_mode" json:"enforcement_mode"`
+    // Policy enforcement mode
+    EnforcementMode EnforcementMode `yaml:"enforcement_mode" json:"enforcement_mode"`
 
-	// Cache settings
-	CacheEnabled bool `yaml:"cache_enabled" json:"cache_enabled"`
-	CacheTTL     int  `yaml:"cache_ttl" json:"cache_ttl"` // seconds
+    // Cache settings
+    CacheEnabled bool `yaml:"cache_enabled" json:"cache_enabled"`
+    CacheTTL     int  `yaml:"cache_ttl" json:"cache_ttl"` // seconds
 
-	// Code generation settings
-	OutputDir       string `yaml:"output_dir" json:"output_dir"`
-	PackageName     string `yaml:"package_name" json:"package_name"`
-	GenerateTests   bool   `yaml:"generate_tests" json:"generate_tests"`
+    // Code generation settings
+    OutputDir       string `yaml:"output_dir" json:"output_dir"`
+    PackageName     string `yaml:"package_name" json:"package_name"`
+    GenerateTests   bool   `yaml:"generate_tests" json:"generate_tests"`
 }
 
 // EnforcementMode defines how policies are enforced
 type EnforcementMode string
 
 const (
-	EnforcementModeStrict  EnforcementMode = "strict"  // Deny by default
-	EnforcementModeLenient EnforcementMode = "lenient" // Allow by default
-	EnforcementModeAudit   EnforcementMode = "audit"   // Log only, don't enforce
+    EnforcementModeStrict  EnforcementMode = "strict"  // Deny by default
+    EnforcementModeLenient EnforcementMode = "lenient" // Allow by default
+    EnforcementModeAudit   EnforcementMode = "audit"   // Log only, don't enforce
 )
 
 // DefaultPolicyConfig returns default policy configuration
 func DefaultPolicyConfig() *PolicyConfig {
-	return &PolicyConfig{
-		Enabled:         true,
-		PolicyFiles:     []string{},
-		DefaultRoles:    []string{"user"},
-		EnforcementMode: EnforcementModeStrict,
-		CacheEnabled:    true,
-		CacheTTL:        300, // 5 minutes
-		OutputDir:       "generated/policy",
-		PackageName:     "policy",
-		GenerateTests:   true,
-	}
+    return &PolicyConfig{
+        Enabled:         true,
+        PolicyFiles:     []string{},
+        DefaultRoles:    []string{"user"},
+        EnforcementMode: EnforcementModeStrict,
+        CacheEnabled:    true,
+        CacheTTL:        300, // 5 minutes
+        OutputDir:       "generated/policy",
+        PackageName:     "policy",
+        GenerateTests:   true,
+    }
 }
 ```
 
@@ -482,11 +482,11 @@ The policy parser extracts policy definitions from struct annotations:
 ```go
 // Example struct with policy annotations
 type User struct {
-	ID       uint   `gorm:"primaryKey" policy:"roles=admin,user;actions=read,write"`
-	Name     string `policy:"actions=read"`
-	Email    string `policy:"actions=read;roles=admin,user"`
-	Password string `policy:"actions=write;roles=admin;sensitive=true"`
-	Role     string `policy:"actions=read;roles=admin"`
+    ID       uint   `gorm:"primaryKey" policy:"roles=admin,user;actions=read,write"`
+    Name     string `policy:"actions=read"`
+    Email    string `policy:"actions=read;roles=admin,user"`
+    Password string `policy:"actions=write;roles=admin;sensitive=true"`
+    Role     string `policy:"actions=read;roles=admin"`
 }
 ```
 
@@ -498,242 +498,242 @@ type User struct {
 package policy
 
 import (
-	"fmt"
-	"strings"
-	"time"
+    "fmt"
+    "strings"
+    "time"
 
-	"github.com/kousha/gometa/core"
-	"github.com/kousha/gometa/modules/parser"
+    "github.com/kousha/gometa/core"
+    "github.com/kousha/gometa/modules/parser"
 )
 
 // PolicyParser extracts policy definitions from struct annotations
 type PolicyParser struct {
-	logger core.Logger
+    logger core.Logger
 }
 
 // NewPolicyParser creates a new policy parser
 func NewPolicyParser(logger core.Logger) *PolicyParser {
-	return &PolicyParser{
-		logger: logger,
-	}
+    return &PolicyParser{
+        logger: logger,
+    }
 }
 
 // ParsePolicies extracts policies from enriched structs
 func (p *PolicyParser) ParsePolicies(structs []*parser.EnrichedStruct) ([]*Policy, error) {
-	policies := make([]*Policy, 0, len(structs))
+    policies := make([]*Policy, 0, len(structs))
 
-	for _, s := range structs {
-		policy, err := p.parseStructPolicy(s)
-		if err != nil {
-			p.logger.Warn("skipping struct with invalid policy", "struct", s.Name, "error", err)
-			continue
-		}
+    for _, s := range structs {
+        policy, err := p.parseStructPolicy(s)
+        if err != nil {
+            p.logger.Warn("skipping struct with invalid policy", "struct", s.Name, "error", err)
+            continue
+        }
 
-		if policy != nil {
-			policies = append(policies, policy)
-		}
-	}
+        if policy != nil {
+            policies = append(policies, policy)
+        }
+    }
 
-	return policies, nil
+    return policies, nil
 }
 
 // parseStructPolicy extracts policy from a single struct
 func (p *PolicyParser) parseStructPolicy(s *parser.EnrichedStruct) (*Policy, error) {
-	// Check if struct has policy annotations
-	hasPolicyAnnotations := p.hasPolicyAnnotations(s)
-	if !hasPolicyAnnotations {
-		return nil, nil // No policy annotations, skip
-	}
+    // Check if struct has policy annotations
+    hasPolicyAnnotations := p.hasPolicyAnnotations(s)
+    if !hasPolicyAnnotations {
+        return nil, nil // No policy annotations, skip
+    }
 
-	policy := &Policy{
-		Name:        s.Name,
-		Resource:    s.Name,
-		Description: fmt.Sprintf("Auto-generated policy for %s", s.Name),
-		CreatedAt:   time.Now(),
-		Roles:       []Role{},
-		Permissions: []Permission{},
-		Rules:       []Rule{},
-		Scope:       ScopeGlobal,
-		Annotations: make(map[string]string),
-	}
+    policy := &Policy{
+        Name:        s.Name,
+        Resource:    s.Name,
+        Description: fmt.Sprintf("Auto-generated policy for %s", s.Name),
+        CreatedAt:   time.Now(),
+        Roles:       []Role{},
+        Permissions: []Permission{},
+        Rules:       []Rule{},
+        Scope:       ScopeGlobal,
+        Annotations: make(map[string]string),
+    }
 
-	// Extract field-level policies
-	for _, field := range s.Fields {
-		if err := p.parseFieldPolicy(field, policy); err != nil {
-			return nil, fmt.Errorf("failed to parse field %s: %w", field.Name, err)
-		}
-	}
+    // Extract field-level policies
+    for _, field := range s.Fields {
+        if err := p.parseFieldPolicy(field, policy); err != nil {
+            return nil, fmt.Errorf("failed to parse field %s: %w", field.Name, err)
+        }
+    }
 
-	// Generate default permissions for CRUD operations
-	p.generateDefaultPermissions(policy)
+    // Generate default permissions for CRUD operations
+    p.generateDefaultPermissions(policy)
 
-	// Generate default rules
-	p.generateDefaultRules(policy)
+    // Generate default rules
+    p.generateDefaultRules(policy)
 
-	return policy, nil
+    return policy, nil
 }
 
 // parseFieldPolicy extracts policy from a struct field
 func (p *PolicyParser) parseFieldPolicy(field *parser.Field, policy *Policy) error {
-	policyTag, ok := field.Tags["policy"]
-	if !ok {
-		return nil // No policy tag
-	}
+    policyTag, ok := field.Tags["policy"]
+    if !ok {
+        return nil // No policy tag
+    }
 
-	// Parse policy tag: "roles=admin,user;actions=read,write;sensitive=true"
-	parts := strings.Split(policyTag, ";")
-	for _, part := range parts {
-		kv := strings.SplitN(part, "=", 2)
-		if len(kv) != 2 {
-			continue
-		}
+    // Parse policy tag: "roles=admin,user;actions=read,write;sensitive=true"
+    parts := strings.Split(policyTag, ";")
+    for _, part := range parts {
+        kv := strings.SplitN(part, "=", 2)
+        if len(kv) != 2 {
+            continue
+        }
 
-		key := strings.TrimSpace(kv[0])
-		value := strings.TrimSpace(kv[1])
+        key := strings.TrimSpace(kv[0])
+        value := strings.TrimSpace(kv[1])
 
-		switch key {
-		case "roles":
-			roles := strings.Split(value, ",")
-			for _, role := range roles {
-				p.ensureRole(strings.TrimSpace(role), policy)
-			}
-		case "actions":
-			actions := strings.Split(value, ",")
-			for _, action := range actions {
-				p.addFieldPermission(field.Name, Action(strings.TrimSpace(action)), policy)
-			}
-		case "sensitive":
-			if value == "true" {
-				policy.Annotations[fmt.Sprintf("field.%s.sensitive", field.Name)] = "true"
-			}
-		}
-	}
+        switch key {
+        case "roles":
+            roles := strings.Split(value, ",")
+            for _, role := range roles {
+                p.ensureRole(strings.TrimSpace(role), policy)
+            }
+        case "actions":
+            actions := strings.Split(value, ",")
+            for _, action := range actions {
+                p.addFieldPermission(field.Name, Action(strings.TrimSpace(action)), policy)
+            }
+        case "sensitive":
+            if value == "true" {
+                policy.Annotations[fmt.Sprintf("field.%s.sensitive", field.Name)] = "true"
+            }
+        }
+    }
 
-	return nil
+    return nil
 }
 
 // Helper methods
 func (p *PolicyParser) hasPolicyAnnotations(s *parser.EnrichedStruct) bool {
-	for _, field := range s.Fields {
-		if _, ok := field.Tags["policy"]; ok {
-			return true
-		}
-	}
-	return false
+    for _, field := range s.Fields {
+        if _, ok := field.Tags["policy"]; ok {
+            return true
+        }
+    }
+    return false
 }
 
 func (p *PolicyParser) ensureRole(roleName string, policy *Policy) {
-	// Check if role already exists
-	for _, role := range policy.Roles {
-		if role.Name == roleName {
-			return
-		}
-	}
+    // Check if role already exists
+    for _, role := range policy.Roles {
+        if role.Name == roleName {
+            return
+        }
+    }
 
-	// Add new role
-	policy.Roles = append(policy.Roles, Role{
-		Name:        roleName,
-		Description: fmt.Sprintf("Auto-generated %s role", roleName),
-		Permissions: []string{},
-		Priority:    p.getRolePriority(roleName),
-	})
+    // Add new role
+    policy.Roles = append(policy.Roles, Role{
+        Name:        roleName,
+        Description: fmt.Sprintf("Auto-generated %s role", roleName),
+        Permissions: []string{},
+        Priority:    p.getRolePriority(roleName),
+    })
 }
 
 func (p *PolicyParser) getRolePriority(roleName string) int {
-	priorities := map[string]int{
-		"admin":     100,
-		"moderator": 50,
-		"user":      10,
-		"guest":     1,
-	}
+    priorities := map[string]int{
+        "admin":     100,
+        "moderator": 50,
+        "user":      10,
+        "guest":     1,
+    }
 
-	if priority, ok := priorities[roleName]; ok {
-		return priority
-	}
-	return 10 // default
+    if priority, ok := priorities[roleName]; ok {
+        return priority
+    }
+    return 10 // default
 }
 
 func (p *PolicyParser) addFieldPermission(fieldName string, action Action, policy *Policy) {
-	permID := fmt.Sprintf("%s:%s:%s", strings.ToLower(policy.Resource), action, fieldName)
+    permID := fmt.Sprintf("%s:%s:%s", strings.ToLower(policy.Resource), action, fieldName)
 
-	// Check if permission already exists
-	for _, perm := range policy.Permissions {
-		if perm.ID == permID {
-			return
-		}
-	}
+    // Check if permission already exists
+    for _, perm := range policy.Permissions {
+        if perm.ID == permID {
+            return
+        }
+    }
 
-	policy.Permissions = append(policy.Permissions, Permission{
-		ID:          permID,
-		Action:      action,
-		Resource:    policy.Resource,
-		Description: fmt.Sprintf("%s %s on %s.%s", strings.Title(string(action)), policy.Resource, policy.Resource, fieldName),
-		Fields:      []string{fieldName},
-	})
+    policy.Permissions = append(policy.Permissions, Permission{
+        ID:          permID,
+        Action:      action,
+        Resource:    policy.Resource,
+        Description: fmt.Sprintf("%s %s on %s.%s", strings.Title(string(action)), policy.Resource, policy.Resource, fieldName),
+        Fields:      []string{fieldName},
+    })
 }
 
 func (p *PolicyParser) generateDefaultPermissions(policy *Policy) {
-	// Generate CRUD permissions for the resource
-	actions := []Action{ActionCreate, ActionRead, ActionUpdate, ActionDelete}
+    // Generate CRUD permissions for the resource
+    actions := []Action{ActionCreate, ActionRead, ActionUpdate, ActionDelete}
 
-	for _, action := range actions {
-		permID := fmt.Sprintf("%s:%s", strings.ToLower(policy.Resource), action)
+    for _, action := range actions {
+        permID := fmt.Sprintf("%s:%s", strings.ToLower(policy.Resource), action)
 
-		// Skip if permission already exists
-		exists := false
-		for _, perm := range policy.Permissions {
-			if perm.ID == permID {
-				exists = true
-				break
-			}
-		}
+        // Skip if permission already exists
+        exists := false
+        for _, perm := range policy.Permissions {
+            if perm.ID == permID {
+                exists = true
+                break
+            }
+        }
 
-		if !exists {
-			policy.Permissions = append(policy.Permissions, Permission{
-				ID:          permID,
-				Action:      action,
-				Resource:    policy.Resource,
-				Description: fmt.Sprintf("%s %s", strings.Title(string(action)), policy.Resource),
-				Fields:      []string{},
-			})
-		}
-	}
+        if !exists {
+            policy.Permissions = append(policy.Permissions, Permission{
+                ID:          permID,
+                Action:      action,
+                Resource:    policy.Resource,
+                Description: fmt.Sprintf("%s %s", strings.Title(string(action)), policy.Resource),
+                Fields:      []string{},
+            })
+        }
+    }
 }
 
 func (p *PolicyParser) generateDefaultRules(policy *Policy) {
-	// Generate basic rule: admin can do everything
-	adminRule := Rule{
-		ID:          fmt.Sprintf("%s:admin:all", strings.ToLower(policy.Resource)),
-		Name:        "Admin Full Access",
-		Description: "Administrators have full access to all operations",
-		Roles:       []string{"admin"},
-		Permissions: p.getAllPermissionIDs(policy),
-		Conditions:  []Condition{},
-		Effect:      EffectAllow,
-	}
+    // Generate basic rule: admin can do everything
+    adminRule := Rule{
+        ID:          fmt.Sprintf("%s:admin:all", strings.ToLower(policy.Resource)),
+        Name:        "Admin Full Access",
+        Description: "Administrators have full access to all operations",
+        Roles:       []string{"admin"},
+        Permissions: p.getAllPermissionIDs(policy),
+        Conditions:  []Condition{},
+        Effect:      EffectAllow,
+    }
 
-	policy.Rules = append(policy.Rules, adminRule)
+    policy.Rules = append(policy.Rules, adminRule)
 
-	// Generate basic rule: users can read
-	userRule := Rule{
-		ID:          fmt.Sprintf("%s:user:read", strings.ToLower(policy.Resource)),
-		Name:        "User Read Access",
-		Description: "Regular users can read data",
-		Roles:       []string{"user"},
-		Permissions: []string{fmt.Sprintf("%s:read", strings.ToLower(policy.Resource))},
-		Conditions:  []Condition{},
-		Effect:      EffectAllow,
-	}
+    // Generate basic rule: users can read
+    userRule := Rule{
+        ID:          fmt.Sprintf("%s:user:read", strings.ToLower(policy.Resource)),
+        Name:        "User Read Access",
+        Description: "Regular users can read data",
+        Roles:       []string{"user"},
+        Permissions: []string{fmt.Sprintf("%s:read", strings.ToLower(policy.Resource))},
+        Conditions:  []Condition{},
+        Effect:      EffectAllow,
+    }
 
-	policy.Rules = append(policy.Rules, userRule)
+    policy.Rules = append(policy.Rules, userRule)
 }
 
 func (p *PolicyParser) getAllPermissionIDs(policy *Policy) []string {
-	ids := make([]string, len(policy.Permissions))
-	for i, perm := range policy.Permissions {
-		ids[i] = perm.ID
-	}
-	return ids
+    ids := make([]string, len(policy.Permissions))
+    for i, perm := range policy.Permissions {
+        ids[i] = perm.ID
+    }
+    return ids
 }
 ```
 
@@ -749,111 +749,111 @@ func (p *PolicyParser) getAllPermissionIDs(policy *Policy) []string {
 package policy
 
 import (
-	"fmt"
-	"sync"
+    "fmt"
+    "sync"
 )
 
 // PolicyStore provides thread-safe in-memory storage for policies
 type PolicyStore struct {
-	mu       sync.RWMutex
-	policies map[string]*Policy // key: policy name
-	index    map[string][]string // resource -> policy names
+    mu       sync.RWMutex
+    policies map[string]*Policy // key: policy name
+    index    map[string][]string // resource -> policy names
 }
 
 // NewPolicyStore creates a new policy store
 func NewPolicyStore() *PolicyStore {
-	return &PolicyStore{
-		policies: make(map[string]*Policy),
-		index:    make(map[string][]string),
-	}
+    return &PolicyStore{
+        policies: make(map[string]*Policy),
+        index:    make(map[string][]string),
+    }
 }
 
 // AddPolicy adds a policy to the store
 func (s *PolicyStore) AddPolicy(policy *Policy) error {
-	if policy == nil {
-		return fmt.Errorf("policy cannot be nil")
-	}
+    if policy == nil {
+        return fmt.Errorf("policy cannot be nil")
+    }
 
-	if policy.Name == "" {
-		return fmt.Errorf("policy name cannot be empty")
-	}
+    if policy.Name == "" {
+        return fmt.Errorf("policy name cannot be empty")
+    }
 
-	s.mu.Lock()
-	defer s.mu.Unlock()
+    s.mu.Lock()
+    defer s.mu.Unlock()
 
-	// Store policy
-	s.policies[policy.Name] = policy
+    // Store policy
+    s.policies[policy.Name] = policy
 
-	// Update index
-	if _, ok := s.index[policy.Resource]; !ok {
-		s.index[policy.Resource] = []string{}
-	}
-	s.index[policy.Resource] = append(s.index[policy.Resource], policy.Name)
+    // Update index
+    if _, ok := s.index[policy.Resource]; !ok {
+        s.index[policy.Resource] = []string{}
+    }
+    s.index[policy.Resource] = append(s.index[policy.Resource], policy.Name)
 
-	return nil
+    return nil
 }
 
 // GetPolicy retrieves a policy by name
 func (s *PolicyStore) GetPolicy(name string) (*Policy, error) {
-	s.mu.RLock()
-	defer s.mu.RUnlock()
+    s.mu.RLock()
+    defer s.mu.RUnlock()
 
-	policy, ok := s.policies[name]
-	if !ok {
-		return nil, fmt.Errorf("policy %s not found", name)
-	}
+    policy, ok := s.policies[name]
+    if !ok {
+        return nil, fmt.Errorf("policy %s not found", name)
+    }
 
-	return policy, nil
+    return policy, nil
 }
 
 // GetPoliciesByResource retrieves all policies for a resource
 func (s *PolicyStore) GetPoliciesByResource(resource string) ([]*Policy, error) {
-	s.mu.RLock()
-	defer s.mu.RUnlock()
+    s.mu.RLock()
+    defer s.mu.RUnlock()
 
-	names, ok := s.index[resource]
-	if !ok {
-		return []*Policy{}, nil
-	}
+    names, ok := s.index[resource]
+    if !ok {
+        return []*Policy{}, nil
+    }
 
-	policies := make([]*Policy, 0, len(names))
-	for _, name := range names {
-		if policy, ok := s.policies[name]; ok {
-			policies = append(policies, policy)
-		}
-	}
+    policies := make([]*Policy, 0, len(names))
+    for _, name := range names {
+        if policy, ok := s.policies[name]; ok {
+            policies = append(policies, policy)
+        }
+    }
 
-	return policies, nil
+    return policies, nil
 }
 
 // ListPolicies returns all policies
 func (s *PolicyStore) ListPolicies() []*Policy {
-	s.mu.RLock()
-	defer s.mu.RUnlock()
+    s.mu.RLock()
+    defer s.mu.RUnlock()
 
-	policies := make([]*Policy, 0, len(s.policies))
-	for _, policy := range s.policies {
-		policies = append(policies, policy)
-	}
+    policies := make([]*Policy, 0, len(s.policies))
+    for _, policy := range s.policies {
+        policies = append(policies, policy)
+    }
 
-	return policies
+    return policies
 }
 
 // Count returns the number of policies
 func (s *PolicyStore) Count() int {
-	s.mu.RLock()
-	defer s.mu.RUnlock()
+    s.mu.RLock()
+    defer s.mu.RUnlock()
 
-	return len(s.policies)
+    return len(s.policies)
 }
 
 // Clear removes all policies
 func (s *PolicyStore) Clear() {
-	s.mu.Lock()
-	defer s.mu.Unlock()
+    s.mu.Lock()
+    defer s.mu.Unlock()
 
-	s.policies = make(map[string]*Policy)
-	s.index = make(map[string][]string)
+    s.policies = make(map[string]*Policy)
+    s.index = make(map[string][]string)
 }
 ```
 
@@ -869,165 +869,165 @@ func (s *PolicyStore) Clear() {
 package policy
 
 import (
-	"fmt"
+    "fmt"
 
-	"github.com/kousha/gometa/core"
+    "github.com/kousha/gometa/core"
 )
 
 // PolicyEngine evaluates policy requests
 type PolicyEngine struct {
-	store  *PolicyStore
-	logger core.Logger
+    store  *PolicyStore
+    logger core.Logger
 }
 
 // NewPolicyEngine creates a new policy engine
 func NewPolicyEngine(store *PolicyStore, logger core.Logger) *PolicyEngine {
-	return &PolicyEngine{
-		store:  store,
-		logger: logger,
-	}
+    return &PolicyEngine{
+        store:  store,
+        logger: logger,
+    }
 }
 
 // Evaluate evaluates a policy request
 func (e *PolicyEngine) Evaluate(req *PolicyRequest) (*PolicyEvaluation, error) {
-	if req == nil {
-		return nil, fmt.Errorf("policy request cannot be nil")
-	}
+    if req == nil {
+        return nil, fmt.Errorf("policy request cannot be nil")
+    }
 
-	// Get policies for the resource
-	policies, err := e.store.GetPoliciesByResource(req.Resource)
-	if err != nil {
-		return nil, fmt.Errorf("failed to get policies: %w", err)
-	}
+    // Get policies for the resource
+    policies, err := e.store.GetPoliciesByResource(req.Resource)
+    if err != nil {
+        return nil, fmt.Errorf("failed to get policies: %w", err)
+    }
 
-	if len(policies) == 0 {
-		// No policies defined, deny by default
-		return &PolicyEvaluation{
-			Allowed:     false,
-			Matched:     []string{},
-			Permissions: []string{},
-			Reason:      fmt.Sprintf("no policies defined for resource %s", req.Resource),
-			Metadata:    make(map[string]string),
-		}, nil
-	}
+    if len(policies) == 0 {
+        // No policies defined, deny by default
+        return &PolicyEvaluation{
+            Allowed:     false,
+            Matched:     []string{},
+            Permissions: []string{},
+            Reason:      fmt.Sprintf("no policies defined for resource %s", req.Resource),
+            Metadata:    make(map[string]string),
+        }, nil
+    }
 
-	// Evaluate each policy
-	evaluation := &PolicyEvaluation{
-		Allowed:     false,
-		Matched:     []string{},
-		Permissions: []string{},
-		Metadata:    make(map[string]string),
-	}
+    // Evaluate each policy
+    evaluation := &PolicyEvaluation{
+        Allowed:     false,
+        Matched:     []string{},
+        Permissions: []string{},
+        Metadata:    make(map[string]string),
+    }
 
-	for _, policy := range policies {
-		if result := e.evaluatePolicy(policy, req); result.Allowed {
-			evaluation.Allowed = true
-			evaluation.Matched = append(evaluation.Matched, result.Matched...)
-			evaluation.Permissions = append(evaluation.Permissions, result.Permissions...)
-			evaluation.Reason = result.Reason
-		}
-	}
+    for _, policy := range policies {
+        if result := e.evaluatePolicy(policy, req); result.Allowed {
+            evaluation.Allowed = true
+            evaluation.Matched = append(evaluation.Matched, result.Matched...)
+            evaluation.Permissions = append(evaluation.Permissions, result.Permissions...)
+            evaluation.Reason = result.Reason
+        }
+    }
 
-	if !evaluation.Allowed {
-		evaluation.Reason = "no matching rules found"
-	}
+    if !evaluation.Allowed {
+        evaluation.Reason = "no matching rules found"
+    }
 
-	return evaluation, nil
+    return evaluation, nil
 }
 
 // evaluatePolicy evaluates a single policy
 func (e *PolicyEngine) evaluatePolicy(policy *Policy, req *PolicyRequest) *PolicyEvaluation {
-	evaluation := &PolicyEvaluation{
-		Allowed:     false,
-		Matched:     []string{},
-		Permissions: []string{},
-		Metadata:    make(map[string]string),
-	}
+    evaluation := &PolicyEvaluation{
+        Allowed:     false,
+        Matched:     []string{},
+        Permissions: []string{},
+        Metadata:    make(map[string]string),
+    }
 
-	// Check each rule
-	for _, rule := range policy.Rules {
-		if e.matchesRule(rule, req) {
-			evaluation.Matched = append(evaluation.Matched, rule.ID)
+    // Check each rule
+    for _, rule := range policy.Rules {
+        if e.matchesRule(rule, req) {
+            evaluation.Matched = append(evaluation.Matched, rule.ID)
 
-			if rule.Effect == EffectAllow {
-				evaluation.Allowed = true
-				evaluation.Permissions = append(evaluation.Permissions, rule.Permissions...)
-				evaluation.Reason = fmt.Sprintf("matched rule %s", rule.Name)
-			} else {
-				// Deny takes precedence
-				evaluation.Allowed = false
-				evaluation.Reason = fmt.Sprintf("denied by rule %s", rule.Name)
-				return evaluation
-			}
-		}
-	}
+            if rule.Effect == EffectAllow {
+                evaluation.Allowed = true
+                evaluation.Permissions = append(evaluation.Permissions, rule.Permissions...)
+                evaluation.Reason = fmt.Sprintf("matched rule %s", rule.Name)
+            } else {
+                // Deny takes precedence
+                evaluation.Allowed = false
+                evaluation.Reason = fmt.Sprintf("denied by rule %s", rule.Name)
+                return evaluation
+            }
+        }
+    }
 
-	return evaluation
+    return evaluation
 }
 
 // matchesRule checks if a request matches a rule
 func (e *PolicyEngine) matchesRule(rule Rule, req *PolicyRequest) bool {
-	// Check if user has one of the required roles
-	hasRole := false
-	for _, role := range rule.Roles {
-		for _, userRole := range req.Roles {
-			if role == userRole {
-				hasRole = true
-				break
-			}
-		}
-		if hasRole {
-			break
-		}
-	}
+    // Check if user has one of the required roles
+    hasRole := false
+    for _, role := range rule.Roles {
+        for _, userRole := range req.Roles {
+            if role == userRole {
+                hasRole = true
+                break
+            }
+        }
+        if hasRole {
+            break
+        }
+    }
 
-	if !hasRole {
-		return false
-	}
+    if !hasRole {
+        return false
+    }
 
-	// Check if requested action is in rule permissions
-	permissionID := fmt.Sprintf("%s:%s", req.Resource, req.Action)
-	hasPermission := false
-	for _, perm := range rule.Permissions {
-		if perm == permissionID {
-			hasPermission = true
-			break
-		}
-	}
+    // Check if requested action is in rule permissions
+    permissionID := fmt.Sprintf("%s:%s", req.Resource, req.Action)
+    hasPermission := false
+    for _, perm := range rule.Permissions {
+        if perm == permissionID {
+            hasPermission = true
+            break
+        }
+    }
 
-	if !hasPermission {
-		return false
-	}
+    if !hasPermission {
+        return false
+    }
 
-	// Check conditions
-	for _, condition := range rule.Conditions {
-		if !e.evaluateCondition(condition, req) {
-			return false
-		}
-	}
+    // Check conditions
+    for _, condition := range rule.Conditions {
+        if !e.evaluateCondition(condition, req) {
+            return false
+        }
+    }
 
-	return true
+    return true
 }
 
 // evaluateCondition evaluates a single condition
 func (e *PolicyEngine) evaluateCondition(condition Condition, req *PolicyRequest) bool {
-	// Get value from request context
-	contextValue, ok := req.Context[condition.Field]
-	if !ok {
-		return false
-	}
+    // Get value from request context
+    contextValue, ok := req.Context[condition.Field]
+    if !ok {
+        return false
+    }
 
-	// Evaluate based on operator
-	switch condition.Operator {
-	case OperatorEqual:
-		return contextValue == fmt.Sprint(condition.Value)
-	case OperatorNotEqual:
-		return contextValue != fmt.Sprint(condition.Value)
-	// Add more operators as needed
-	default:
-		e.logger.Warn("unknown operator", "operator", condition.Operator)
-		return false
-	}
+    // Evaluate based on operator
+    switch condition.Operator {
+    case OperatorEqual:
+        return contextValue == fmt.Sprint(condition.Value)
+    case OperatorNotEqual:
+        return contextValue != fmt.Sprint(condition.Value)
+    // Add more operators as needed
+    default:
+        e.logger.Warn("unknown operator", "operator", condition.Operator)
+        return false
+    }
 }
 ```
 
@@ -1097,68 +1097,68 @@ parser → policy → [PO-054: RBAC Rule Generation]
 **Module Test** (`module_test.go`):
 ```go
 func TestPolicyModule_Lifecycle(t *testing.T) {
-	cfg := core.DefaultConfig()
-	logger := core.NewLogger(cfg.Logging)
-	ctx := core.NewContext(cfg, logger)
+    cfg := core.DefaultConfig()
+    logger := core.NewLogger(cfg.Logging)
+    ctx := core.NewContext(cfg, logger)
 
-	// Setup parser output
-	structs := []*parser.EnrichedStruct{
-		createTestStruct("User"),
-	}
-	ctx.Set("parser.enriched_structs", structs)
+    // Setup parser output
+    structs := []*parser.EnrichedStruct{
+        createTestStruct("User"),
+    }
+    ctx.Set("parser.enriched_structs", structs)
 
-	// Create and initialize module
-	module := NewPolicyModule()
+    // Create and initialize module
+    module := NewPolicyModule()
 
-	if err := module.Init(ctx); err != nil {
-		t.Fatalf("Init failed: %v", err)
-	}
+    if err := module.Init(ctx); err != nil {
+        t.Fatalf("Init failed: %v", err)
+    }
 
-	if err := module.Process(ctx); err != nil {
-		t.Fatalf("Process failed: %v", err)
-	}
+    if err := module.Process(ctx); err != nil {
+        t.Fatalf("Process failed: %v", err)
+    }
 
-	// Verify output
-	policies, ok := ctx.Get("policy.parsed")
-	if !ok {
-		t.Fatal("policy.parsed not found in context")
-	}
+    // Verify output
+    policies, ok := ctx.Get("policy.parsed")
+    if !ok {
+        t.Fatal("policy.parsed not found in context")
+    }
 
-	if len(policies.([]*Policy)) == 0 {
-		t.Fatal("expected policies to be parsed")
-	}
+    if len(policies.([]*Policy)) == 0 {
+        t.Fatal("expected policies to be parsed")
+    }
 
-	if err := module.Shutdown(ctx); err != nil {
-		t.Fatalf("Shutdown failed: %v", err)
-	}
+    if err := module.Shutdown(ctx); err != nil {
+        t.Fatalf("Shutdown failed: %v", err)
+    }
 }
 ```
 
 **Parser Test** (`parser_test.go`):
 ```go
 func TestPolicyParser_ParseFieldPolicy(t *testing.T) {
-	tests := []struct {
-		name     string
-		tag      string
-		expected []string // expected roles
-	}{
-		{
-			name:     "single role",
-			tag:      "roles=admin",
-			expected: []string{"admin"},
-		},
-		{
-			name:     "multiple roles",
-			tag:      "roles=admin,user",
-			expected: []string{"admin", "user"},
-		},
-	}
+    tests := []struct {
+        name     string
+        tag      string
+        expected []string // expected roles
+    }{
+        {
+            name:     "single role",
+            tag:      "roles=admin",
+            expected: []string{"admin"},
+        },
+        {
+            name:     "multiple roles",
+            tag:      "roles=admin,user",
+            expected: []string{"admin", "user"},
+        },
+    }
 
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			// Test implementation
-		})
-	}
+    for _, tt := range tests {
+        t.Run(tt.name, func(t *testing.T) {
+            // Test implementation
+        })
+    }
 }
 ```
 
@@ -1308,12 +1308,12 @@ These enhancements are deferred to PO-054 and PO-055:
 
 ```go
 type Article struct {
-	ID        uint      `gorm:"primaryKey" policy:"roles=admin,editor,viewer;actions=read"`
-	Title     string    `policy:"roles=admin,editor;actions=read,write"`
-	Content   string    `policy:"roles=admin,editor;actions=write"`
-	AuthorID  uint      `policy:"roles=admin;actions=write"`
-	CreatedAt time.Time `policy:"roles=admin,editor,viewer;actions=read"`
-	UpdatedAt time.Time `policy:"roles=admin,editor;actions=read"`
+    ID        uint      `gorm:"primaryKey" policy:"roles=admin,editor,viewer;actions=read"`
+    Title     string    `policy:"roles=admin,editor;actions=read,write"`
+    Content   string    `policy:"roles=admin,editor;actions=write"`
+    AuthorID  uint      `policy:"roles=admin;actions=write"`
+    CreatedAt time.Time `policy:"roles=admin,editor,viewer;actions=read"`
+    UpdatedAt time.Time `policy:"roles=admin,editor;actions=read"`
 }
 ```
 

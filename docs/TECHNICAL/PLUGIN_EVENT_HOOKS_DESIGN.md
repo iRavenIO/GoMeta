@@ -1,7 +1,7 @@
 ---
 title: "Plugin Event Hooks System Design"
 type: "Reference"
-description: "The Plugin Event Hooks system enables comprehensive event-driven communication between plugins and the GoMeta core. It builds upon the existing lifecy"
+description: "The Plugin Event Hooks system enables comprehensive event-driven communication between plugins and the GoMeta core. It builds upon the existing lifecycle events and core event bus."
 status: "published"
 created: "2025-10-01"
 updated: "2025-11-04"

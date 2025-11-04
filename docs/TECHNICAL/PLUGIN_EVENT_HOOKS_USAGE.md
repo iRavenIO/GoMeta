@@ -1,7 +1,7 @@
 ---
 title: "Plugin Event Hooks Usage Guide"
 type: "Reference"
-description: "The Plugin Event Hooks system provides a powerful, priority-based event-driven communication mechanism for GoMeta plugins. It enables plugins to commu"
+description: "The Plugin Event Hooks system provides a powerful, priority-based event-driven communication mechanism for GoMeta plugins. It enables plugins to communicate with each other and the core system."
 status: "published"
 created: "2025-10-01"
 updated: "2025-11-04"
