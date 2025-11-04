@@ -1,3 +1,18 @@
+---
+title: "Branch Protection Guide"
+type: "Guide"
+description: "Guide for Branch Protection Guide"
+status: "published"
+created: "2025-10-01"
+updated: "2025-11-04"
+tags:
+  - "guide"
+audience:
+  - "developers"
+  - "contributors"
+complexity: "intermediate"
+---
+
      STDIN
    1 ---
    2 type: documentation

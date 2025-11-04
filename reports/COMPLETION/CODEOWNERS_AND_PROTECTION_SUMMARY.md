@@ -1,3 +1,17 @@
+---
+title: "Codeowners And Protection Summary"
+type: "Report"
+description: "Report for Codeowners And Protection Summary"
+status: "published"
+created: "2025-10-01"
+updated: "2025-11-04"
+tags:
+  - "project-reporting"
+audience:
+  - "developers"
+complexity: "intermediate"
+---
+
      STDIN
    1 ---
    2 type: summary

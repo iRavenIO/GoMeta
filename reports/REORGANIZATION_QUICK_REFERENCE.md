@@ -1,3 +1,17 @@
+---
+title: "Quick Reference: New Organization Structure"
+type: "Report"
+description: "| File | Purpose |"
+status: "published"
+created: "2025-10-01"
+updated: "2025-11-04"
+tags:
+  - "project-reporting"
+audience:
+  - "developers"
+complexity: "intermediate"
+---
+
 # Quick Reference: New Organization Structure
 
 ## Root Files (7 Essential)

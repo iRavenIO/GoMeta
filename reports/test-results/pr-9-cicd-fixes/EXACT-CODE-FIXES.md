@@ -1,3 +1,17 @@
+---
+title: "Exact Code Fixes Required for PR #9"
+type: "Report"
+description: "**Purpose:** Copy-paste ready code fixes to unblock CI/CD"
+status: "published"
+created: "2025-10-01"
+updated: "2025-11-04"
+tags:
+  - "project-reporting"
+audience:
+  - "developers"
+complexity: "intermediate"
+---
+
 # Exact Code Fixes Required for PR #9
 
 **Purpose:** Copy-paste ready code fixes to unblock CI/CD

@@ -1,3 +1,17 @@
+---
+title: "Po 017 Stage 1 Pm Clarification"
+type: "Report"
+description: "Report for Po 017 Stage 1 Pm Clarification"
+status: "published"
+created: "2025-10-01"
+updated: "2025-11-04"
+tags:
+  - "project-reporting"
+audience:
+  - "developers"
+complexity: "intermediate"
+---
+
      STDIN
    1 # PO-017: Struct Definition Extraction - Stage 1 Report
    2 
