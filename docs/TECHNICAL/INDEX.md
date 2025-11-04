@@ -150,6 +150,78 @@ This index provides a complete guide to all GoMeta documentation. Start here to 
 
 ---
 
+### API Documentation
+
+#### [API_REFERENCE.md](../API_REFERENCE.md)
+
+**What it covers**: Master API index and navigation guide
+
+- Quick start with API usage
+- Common patterns and examples
+- Links to detailed API documentation
+- Package overview
+- Example functions reference
+
+**When to read**: Starting to use the GoMeta API programmatically
+
+#### [CORE_API.md](../CORE_API.md)
+
+**What it covers**: Detailed core component API reference
+
+- Module interface specification
+- Context API (Set, Get, transactions)
+- EventBus pub/sub system
+- Registry and dependency resolution
+- Runtime pipeline execution
+- DAG-based module ordering
+- Configuration system
+- Logger structured logging
+- Error handling patterns
+
+**When to read**: Implementing modules or working with core components
+
+#### [MODULE_API.md](../MODULE_API.md)
+
+**What it covers**: Complete module API specifications
+
+- **Parser Module**: Go source parsing and metadata extraction
+- **Generator Module**: Template-based code generation
+- **Migration Module**: Database migrations with versioning (PO-051) and rollback (PO-052)
+- **Policy Module**: RBAC system with export (PO-053, PO-054) and middleware generation (PO-055)
+- Context data contracts
+- Event specifications
+- Usage examples
+
+**When to read**: Using specific modules or understanding module capabilities
+
+#### Package Documentation (godoc)
+
+**GoMeta-HTTP implementation includes comprehensive godoc documentation**:
+
+- [core/doc.go](../../GoMeta-HTTP/core/doc.go) - Core package overview
+- [errors/doc.go](../../GoMeta-HTTP/errors/doc.go) - Error handling system
+- [modules/parser/doc.go](../../GoMeta-HTTP/modules/parser/doc.go) - Parser module
+- [modules/generator/doc.go](../../GoMeta-HTTP/modules/generator/doc.go) - Generator module
+- [modules/migration/doc.go](../../GoMeta-HTTP/modules/migration/doc.go) - Migration module
+- [modules/policy/doc.go](../../GoMeta-HTTP/modules/policy/doc.go) - Policy module
+
+**Browse locally**:
+```bash
+# Start godoc server
+godoc -http=:6060
+
+# Open browser to:
+# http://localhost:6060/pkg/github.com/kousha/gometa/
+```
+
+**Example Functions**: The codebase includes executable Example functions demonstrating API usage:
+```bash
+# Run all examples
+go test -v -run Example ./core/...
+```
+
+---
+
 ### Planning & Vision
 
 #### [ROADMAP.md](./ROADMAP.md)
@@ -190,14 +262,23 @@ This index provides a complete guide to all GoMeta documentation. Start here to 
 #### **Create a Module**
 
 1. [MODULES.md](./MODULES.md) - Module specification
-2. [ARCHITECTURE.md](./ARCHITECTURE.md) - Module communication
-3. [GETTING_STARTED.md](./GETTING_STARTED.md) - Module template
+2. [CORE_API.md](../CORE_API.md) - Module interface and core APIs
+3. [ARCHITECTURE.md](./ARCHITECTURE.md) - Module communication
+4. [GETTING_STARTED.md](./GETTING_STARTED.md) - Module template
 
 #### **Build a Plugin**
 
 1. [PLUGIN_SYSTEM.md](./PLUGIN_SYSTEM.md) - Plugin guide
 2. [ARCHITECTURE.md](./ARCHITECTURE.md) - Extension points
 3. Example plugins (when available)
+
+#### **Use the GoMeta API**
+
+1. [API_REFERENCE.md](../API_REFERENCE.md) - Master API index
+2. [CORE_API.md](../CORE_API.md) - Core components reference
+3. [MODULE_API.md](../MODULE_API.md) - Module APIs
+4. Package godoc files (core/doc.go, modules/*/doc.go)
+5. Example functions (`go test -v -run Example ./core/...`)
 
 #### **Understand Technology Choices**
 
@@ -228,10 +309,13 @@ This index provides a complete guide to all GoMeta documentation. Start here to 
 5. [TECHNOLOGY_STACK.md](./TECHNOLOGY_STACK.md) - 20 minutes
 6. [DEVELOPMENT_PHASES.md](./DEVELOPMENT_PHASES.md) - Current phase only - 15 minutes
 7. [MODULES.md](./MODULES.md) - 10 minutes
+8. [API_REFERENCE.md](../API_REFERENCE.md) - API overview - 10 minutes
 
 **Week 3: Specialization**
-8. [PLUGIN_SYSTEM.md](./PLUGIN_SYSTEM.md) - If working on plugins - 15 minutes
-9. [MODEL_SPEC.md](./MODEL_SPEC.md) - If working on parser - 10 minutes
+9. [CORE_API.md](../CORE_API.md) - If working on core - 25 minutes
+10. [MODULE_API.md](../MODULE_API.md) - If working on modules - 20 minutes
+11. [PLUGIN_SYSTEM.md](./PLUGIN_SYSTEM.md) - If working on plugins - 15 minutes
+12. [MODEL_SPEC.md](./MODEL_SPEC.md) - If working on parser - 10 minutes
 
 ### For Users
 
@@ -374,11 +458,13 @@ All documentation follows these conventions:
 
 When making changes:
 
-1. **Code changes** → Update API documentation
+1. **Code changes** → Update API documentation (doc.go files, CORE_API.md, MODULE_API.md)
 2. **New features** → Update relevant specification docs
 3. **Architecture changes** → Update ARCHITECTURE.md
 4. **New libraries** → Update TECHNOLOGY_STACK.md
 5. **Phase completion** → Update PROJECT_SUMMARY.md
+6. **New packages** → Create doc.go files with godoc documentation
+7. **New modules** → Update MODULE_API.md with API specifications
 
 ---
 
