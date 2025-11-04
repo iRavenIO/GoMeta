@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 ---
 title: "PO-055 Policy Middleware Generator - Completion Report"
 type: "Report"
@@ -12,6 +13,8 @@ audience:
 complexity: "intermediate"
 ---
 
+=======
+>>>>>>> e0f716c (     STDIN)
 # PO-055 Policy Middleware Generator - Completion Report
 
 **Task ID**: PO-055
