@@ -1,3 +1,17 @@
+---
+title: "Master Orchestration Plan: Copilot Instructions Validation"
+type: "Report"
+description: "**Orchestration ID:** ORK-2025-10-30-001"
+status: "published"
+created: "2025-10-01"
+updated: "2025-11-04"
+tags:
+  - "project-reporting"
+audience:
+  - "developers"
+complexity: "intermediate"
+---
+
 # Master Orchestration Plan: Copilot Instructions Validation
 ## Parallel Execution of GoMeta & GoMeta-HTTP Validation Tasks
 

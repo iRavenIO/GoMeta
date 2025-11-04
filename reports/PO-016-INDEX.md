@@ -1,3 +1,17 @@
+---
+title: "PO-016: AST Parser Implementation - Documentation Index"
+type: "Report"
+description: "**Task**: PO-016 - AST Parser Implementation"
+status: "published"
+created: "2025-10-01"
+updated: "2025-11-04"
+tags:
+  - "project-reporting"
+audience:
+  - "developers"
+complexity: "intermediate"
+---
+
 # PO-016: AST Parser Implementation - Documentation Index
 
 **Task**: PO-016 - AST Parser Implementation

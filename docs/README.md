@@ -1,3 +1,27 @@
+---
+title: "GoMeta Documentation Hub"
+type: "Guide"
+description: "Complete guides, references, and examples for GoMeta organized by type including guides, technical references, examples, quick start, and patterns"
+status: "published"
+created: "2025-10-30"
+updated: "2025-11-04"
+tags:
+  - "documentation"
+  - "guides"
+  - "technical"
+  - "examples"
+  - "patterns"
+audience:
+  - "developers"
+  - "contributors"
+  - "ai-systems"
+complexity: "beginner"
+related_documents:
+  - "../README.md"
+  - "../MASTER_INDEX.md"
+  - "../GETTING_STARTED.md"
+---
+
 # GoMeta Documentation
 
 Complete guides, references, and examples for GoMeta.

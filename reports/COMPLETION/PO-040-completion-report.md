@@ -1,3 +1,17 @@
+---
+title: "PO-040: Hot Reload Capability - Completion Report"
+type: "Report"
+description: "**Task:** PO-040 - Hot Reload Capability"
+status: "published"
+created: "2025-10-01"
+updated: "2025-11-04"
+tags:
+  - "project-reporting"
+audience:
+  - "developers"
+complexity: "intermediate"
+---
+
 # PO-040: Hot Reload Capability - Completion Report
 
 ## Executive Summary

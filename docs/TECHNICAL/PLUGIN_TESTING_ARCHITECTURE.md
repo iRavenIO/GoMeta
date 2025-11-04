@@ -1,3 +1,20 @@
+---
+title: "Plugin Testing Framework Architecture"
+type: "Reference"
+description: "The Plugin Testing Framework provides comprehensive testing utilities for GoMeta plugin developers, enabling isolated testing, mocking, performance be"
+status: "published"
+created: "2025-10-01"
+updated: "2025-11-04"
+tags:
+  - "plugin-system"
+  - "testing"
+  - "technical-reference"
+audience:
+  - "developers"
+  - "architects"
+complexity: "intermediate"
+---
+
 # Plugin Testing Framework Architecture
 
 ## Overview

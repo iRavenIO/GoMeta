@@ -1,3 +1,31 @@
+---
+title: "GoMeta - Go Meta-Language Framework"
+type: "Guide"
+description: "Comprehensive meta-language framework for Go enabling flexible code generation, runtime metadata handling, and dynamic system composition"
+status: "published"
+created: "2025-10-01"
+updated: "2025-11-04"
+tags:
+  - "go"
+  - "meta-programming"
+  - "code-generation"
+  - "framework"
+  - "metadata"
+audience:
+  - "developers"
+  - "contributors"
+  - "ai-systems"
+complexity: "beginner"
+dependencies:
+  - "GETTING_STARTED.md"
+  - "ARCHITECTURE.md"
+  - "MASTER_INDEX.md"
+related_documents:
+  - "STANDARDS.md"
+  - "CLAUDE.md"
+  - "WORKFLOW_QUICK_REFERENCE.md"
+---
+
 # GoMeta - Go Meta-Language Framework
 
 GoMeta is a comprehensive meta-language framework for Go that enables flexible code generation, runtime metadata handling, and dynamic system composition.

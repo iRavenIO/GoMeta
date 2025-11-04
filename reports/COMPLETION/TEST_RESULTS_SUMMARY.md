@@ -1,3 +1,18 @@
+---
+title: "Test Results Summary"
+type: "Report"
+description: "Report for Test Results Summary"
+status: "published"
+created: "2025-10-01"
+updated: "2025-11-04"
+tags:
+  - "testing"
+  - "project-reporting"
+audience:
+  - "developers"
+complexity: "intermediate"
+---
+
      STDIN
    1 ---
    2 type: test-results

@@ -1,3 +1,28 @@
+---
+title: "GoMeta Documentation Standards"
+type: "Reference"
+description: "Comprehensive documentation standards including naming conventions, frontmatter templates, file organization, and quality criteria"
+status: "published"
+created: "2025-10-31"
+updated: "2025-11-04"
+tags:
+  - "standards"
+  - "documentation"
+  - "frontmatter"
+  - "organization"
+  - "quality"
+audience:
+  - "developers"
+  - "contributors"
+  - "ai-systems"
+  - "documentation-writers"
+complexity: "beginner"
+related_documents:
+  - "CLAUDE.md"
+  - "MASTER_INDEX.md"
+  - "README.md"
+---
+
 # GoMeta Documentation Standards
 
 ## Document Types

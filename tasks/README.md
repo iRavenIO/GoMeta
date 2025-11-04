@@ -1,3 +1,27 @@
+---
+title: "GoMeta Tasks Hub"
+type: "Reference"
+description: "All 151 work items organized by phase including core foundation, essential modules, plugin system, extension modules, and polish/testing"
+status: "published"
+created: "2025-10-30"
+updated: "2025-11-04"
+tags:
+  - "tasks"
+  - "planning"
+  - "phases"
+  - "organization"
+  - "work-items"
+audience:
+  - "developers"
+  - "project-managers"
+  - "ai-systems"
+complexity: "beginner"
+related_documents:
+  - "../README.md"
+  - "../MASTER_INDEX.md"
+  - "TASK_INDEX.md"
+---
+
 # GoMeta Tasks
 
 All 151 tasks organized into 5 phases.

@@ -1,3 +1,18 @@
+---
+title: "GoMeta Reports & Status"
+type: "Report"
+description: "Project status, completion reports, and analysis."
+status: "published"
+created: "2025-10-01"
+updated: "2025-11-04"
+tags:
+  - "project-reporting"
+audience:
+  - "developers"
+  - "contributors"
+complexity: "intermediate"
+---
+
 # GoMeta Reports & Status
 
 Project status, completion reports, and analysis.

@@ -1,6 +1,34 @@
+---
+title: "Master Index - Navigate GoMeta"
+type: "Reference"
+description: "Complete navigation guide providing quick access to all 400+ files organized by role, phase, type, and topic"
+status: "published"
+created: "2025-10-30"
+updated: "2025-11-04"
+tags:
+  - "navigation"
+  - "index"
+  - "organization"
+  - "tasks"
+  - "documentation"
+audience:
+  - "developers"
+  - "contributors"
+  - "ai-systems"
+  - "project-managers"
+complexity: "beginner"
+related_documents:
+  - "README.md"
+  - "GETTING_STARTED.md"
+  - "ARCHITECTURE.md"
+  - "tasks/README.md"
+  - "docs/README.md"
+  - "reports/README.md"
+---
+
 # Master Index - Navigate GoMeta
 
-Complete navigation guide for all 363+ files in the GoMeta project.
+Complete navigation guide for all 400+ files in the GoMeta project.
 
 ## 🎯 Quick Navigation
 

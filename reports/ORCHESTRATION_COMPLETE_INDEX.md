@@ -1,3 +1,17 @@
+---
+title: "Copilot Instructions Validation Project"
+type: "Report"
+description: "**Created:** October 30, 2025, 5 PM"
+status: "published"
+created: "2025-10-01"
+updated: "2025-11-04"
+tags:
+  - "project-reporting"
+audience:
+  - "developers"
+complexity: "intermediate"
+---
+
 # Copilot Instructions Validation Project
 ## Complete Orchestration Package Index
 

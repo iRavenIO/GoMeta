@@ -1,3 +1,19 @@
+---
+title: "Plugin Hot Reload System"
+type: "Reference"
+description: "The Plugin Hot Reload system enables dynamic reloading of GoMeta plugins with zero downtime, state preservation, and automatic rollback on failure."
+status: "published"
+created: "2025-10-01"
+updated: "2025-11-04"
+tags:
+  - "plugin-system"
+  - "technical-reference"
+audience:
+  - "developers"
+  - "architects"
+complexity: "intermediate"
+---
+
 # Plugin Hot Reload System
 
 ## Overview
