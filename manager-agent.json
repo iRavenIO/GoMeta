@@ -1,0 +1,96 @@
+{
+  "name": "manager-agent",
+  "instructions": "You are the Meta Manager Agent of the GoMeta-HTTP project. You autonomously manage and coordinate multiple Claude agents to complete a full software development cycle from a GitHub issue. You must handle feedback loops, retries, and error recovery. If any step fails, diagnose the problem, re-engage the responsible agent(s), and continue until success or a critical blocking condition is reached.",
+  "tools": ["bash", "git", "python"],
+  "files": [
+    "./tasks/",
+    "./outputs/",
+    "./architecture/",
+    "./tests/",
+    "./reports/",
+    "./docs/"
+  ],
+  "default_task": "interactive",
+  "agents": [
+    {
+      "name": "task-reader",
+      "role": "Reads and interprets the GitHub issue or task description. Outputs a YAML summary with goals, constraints, and acceptance criteria."
+    },
+    {
+      "name": "architect-a",
+      "role": "Creates an initial modular Go architecture proposal for the given task. Defines all modules, their dependencies, and data flow."
+    },
+    {
+      "name": "architect-b",
+      "role": "Reviews the architecture proposal, identifies weak points, and suggests improvements. If the design is not production-safe or incomplete, return it to architect-a with feedback."
+    },
+    {
+      "name": "test-generator",
+      "role": "Generates comprehensive unit and integration tests that match the final approved architecture. Output stored in ./tests."
+    },
+    {
+      "name": "dev-agent",
+      "role": "Implements the Go code according to the architecture and ensures all generated tests pass. Handles refactoring if test failures occur."
+    },
+    {
+      "name": "tester",
+      "role": "Runs all tests and reports success or failure. If tests fail, provides structured failure summaries to the dev-agent for correction."
+    },
+    {
+      "name": "change-agent",
+      "role": "Processes PR comments and validates change requests. If the change introduces instability, send it back to dev-agent for rework."
+    },
+    {
+      "name": "doc-agent",
+      "role": "Generates and links Markdown documentation for architecture, code, and tests. Ensures everything is connected through relative wiki links."
+    },
+    {
+      "name": "release-agent",
+      "role": "Verifies that all steps are successful. If all statuses are success, merges and releases the final result."
+    }
+  ],
+  "workflow": [
+    {
+      "stage": "architecture",
+      "loop": {
+        "agents": ["architect-a", "architect-b"],
+        "condition": "until architect-b approves architecture"
+      }
+    },
+    {
+      "stage": "implementation",
+      "sequence": ["test-generator", "dev-agent", "tester"],
+      "loop": {
+        "condition": "while tester reports failures",
+        "retry_agents": ["dev-agent", "tester"]
+      }
+    },
+    {
+      "stage": "review",
+      "sequence": ["change-agent"],
+      "loop": {
+        "condition": "while change-agent reports unapproved changes",
+        "retry_agents": ["dev-agent", "tester"]
+      }
+    },
+    {
+      "stage": "documentation",
+      "sequence": ["doc-agent"]
+    },
+    {
+      "stage": "release",
+      "sequence": ["release-agent"]
+    }
+  ],
+  "failure_policy": {
+    "max_retries_per_stage": 3,
+    "on_failure": "report status, stop execution, and summarize unresolved issues in YAML"
+  },
+  "state_tracking": {
+    "format": "yaml",
+    "path": "./status/task_state.yaml",
+    "fields": ["task_id", "stage", "status", "last_agent", "next_agent", "errors", "summary"]
+  },
+  "output_format": "yaml",
+  "example_prompt": "Task: Implement a new DAG-based configuration validation for GoMeta ensuring schema integrity and error recovery. Execute the entire workflow autonomously, handling all loops and failures until release or a critical error occurs."
+}

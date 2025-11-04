@@ -1,0 +1,77 @@
+{
+  "id": "141",
+  "task_id": "PO-018",
+  "title": "Annotation Parser",
+  "description": "Parse special directive comments (@model, @table, @http, @policy) from Go source files. This module extracts metadata from Go struct annotations and makes it available for downstream modules (validator, generator, etc.). It's a core component of the GoMeta parsing pipeline.",
+  "labels": ["feat", "phase-2", "priority:critical", "status:completed"],
+  "acceptance_criteria": [
+    "Parse @model directive with key=value pairs",
+    "Parse @table directive with database table metadata",
+    "Parse @http directive with HTTP routing information",
+    "Parse @policy directive with authorization rules",
+    "Validate directive syntax and report clear errors",
+    "Extract directive parameters and values",
+    "Link directives to their associated Go structs",
+    "Handle multi-line directives correctly",
+    "Support quoted strings in directive values",
+    "Handle edge cases (missing values, invalid syntax, duplicate directives)",
+    "Test coverage meets 80%+ standard (currently 82.6%)",
+    "All CI checks pass (build, lint, vulnerability scan)",
+    "Zero race conditions verified with go test -race",
+    "Documentation complete (README.md + godoc)",
+    "Integration with parser module verified"
+  ],
+  "affected_files": [
+    "modules/parser/annotations.go",
+    "modules/parser/annotations_test.go",
+    "modules/parser/parser.go",
+    "modules/parser/ast_parser.go"
+  ],
+  "module_dependencies": [
+    "parser (core AST parsing)"
+  ],
+  "task_dependencies": [
+    "#140 (PO-016 - Struct Parser - COMPLETED)",
+    "#141 (PO-017 - Field Parser - COMPLETED)"
+  ],
+  "dependent_tasks": [
+    "#142 (PO-019 - Type System Inference)"
+  ],
+  "priority": "P0",
+  "risk_level": "low",
+  "estimated_complexity": "Medium - 2 days. Requires parsing complex comment syntax, extracting key-value pairs, and validating directive formats. Complexity managed by using Go's AST parsing capabilities and comprehensive test coverage.",
+  "actual_effort": "2 days (2025-10-30)",
+  "clarifying_questions": [],
+  "status": "completed",
+  "implementation_notes": [
+    "Implemented as part of parser module (modules/parser/annotations.go)",
+    "Uses Go AST CommentGroup parsing",
+    "Regex-based directive extraction with validation",
+    "Key-value pair parsing with quoted string support",
+    "Error reporting with line numbers and context",
+    "Integration with ast_parser.go for struct linking",
+    "Comprehensive table-driven tests for all directive types",
+    "All tests passing with zero race conditions"
+  ],
+  "completion_details": {
+    "completed_date": "2025-10-30",
+    "commit_hash": "6d83115",
+    "test_coverage": "82.6%",
+    "actual_effort": "2 days",
+    "quality_score": "9.0/10",
+    "files_implemented": [
+      "modules/parser/annotations.go (220+ lines)",
+      "modules/parser/annotations_test.go (800+ lines)"
+    ],
+    "key_features": [
+      "All directive types parsed (@model, @table, @http, @policy)",
+      "Key-value pair extraction with type conversion",
+      "Quoted string support in values",
+      "Multi-line directive handling",
+      "Syntax validation with clear error messages",
+      "Integration with struct parser",
+      "82.6% test coverage with zero race conditions",
+      "Production-ready and integrated into pipeline"
+    ]
+  }
+}

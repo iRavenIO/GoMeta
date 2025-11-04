@@ -193,7 +193,12 @@
     "Ufave",
     "cmds",
     "subcmds",
-    "subcmd"
+    "subcmd",
+    "gccgo",
+    "tinygo",
+    "rwxr",
+    "rels",
+    "dtos"
   ],
   "ignoreWords": [],
   "import": [],
