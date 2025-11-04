@@ -282,7 +282,7 @@ type Context struct {
 
 ### Constructor
 
-#### NewContext(cfg *Config, logger *Logger) *Context
+#### NewContext(cfg `*Config`, logger `*Logger`) `*Context`
 
 Creates a new Context instance.
 
@@ -836,7 +836,7 @@ type Runtime struct {
 
 ### Constructor
 
-#### NewRuntime(cfg *Config, logger *Logger) *Runtime
+#### NewRuntime(cfg `*Config`, logger `*Logger`) `*Runtime`
 
 Creates a new Runtime instance.
 

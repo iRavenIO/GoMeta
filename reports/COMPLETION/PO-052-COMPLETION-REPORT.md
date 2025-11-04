@@ -345,7 +345,7 @@ This task completes the comprehensive Migration Module with 4 related tasks:
    - Error recovery
 
 ### Module Statistics
-- **Total Files**: 10 (*.go, *_test.go, README.md)
+- **Total Files**: 10 (`*.go`, `*_test.go`, README.md)
 - **Total Tests**: 63+
 - **Test Coverage**: 94.8%
 - **Total Lines**: ~5,000

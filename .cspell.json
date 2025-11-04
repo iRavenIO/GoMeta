@@ -196,7 +196,9 @@
     "subcmd",
     "gccgo",
     "tinygo",
-    "rwxr"
+    "rwxr",
+    "rels",
+    "dtos"
   ],
   "ignoreWords": [],
   "import": [],

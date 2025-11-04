@@ -300,7 +300,7 @@ if annotations.Has("model") {
 }
 ```
 
-#### DetectRelationships(structs []*EnrichedStruct) map[string][]Relationship
+#### DetectRelationships(structs `[]*EnrichedStruct`) `map[string][]Relationship`
 
 Detects relationships between structs.
 

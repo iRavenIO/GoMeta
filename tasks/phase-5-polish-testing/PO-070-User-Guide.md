@@ -102,7 +102,7 @@ Implementation of User Guide for GoMeta production readiness.
 - Documentation complete and ready
 - PR #19 created but has merge conflicts
 - Conflicts need to be resolved before merge
--  All content validated and tested
+- All content validated and tested
 
 ---
 
