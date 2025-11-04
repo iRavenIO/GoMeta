@@ -99,4 +99,4 @@ acceptance_criteria:
     status: COMPLETED
 
 ready_to_close: true
-closing_note: "All acceptance criteria exceeded. Error recovery strategies production-ready with 91.4% coverage and 10/10 quality score."
+closing_note: "Error recovery strategies production-ready with 91.4% coverage and 10/10 quality score."
