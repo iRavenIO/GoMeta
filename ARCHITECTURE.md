@@ -344,11 +344,20 @@ Generates database migrations from model definitions:
 
 ### Policy Module
 
-Creates authorization middleware:
+Manages Role-Based Access Control (RBAC) policies:
 
+**Core Components**:
+- PolicyStore: Thread-safe policy registry
+- PolicyEngine: Authorization request evaluation
+- RBACExporter: Policy export to YAML/JSON (PO-054)
+
+**Features**:
 - Role-based access control
 - Field-level permissions
-- Custom policy rules
+- Custom policy rules with conditions
+- RBAC rule file export for external systems
+- Multi-format support (YAML, JSON)
+- Per-policy or consolidated export modes
 
 ### Admin Module
 
