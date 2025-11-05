@@ -1,0 +1,294 @@
+{
+  "id": "PO-069",
+  "github_issue": 192,
+  "title": "API Documentation",
+  "description": "Comprehensive API documentation system for GoMeta-HTTP covering all public packages, modules, and interfaces. This includes generating godoc-compliant documentation, creating API reference guides, documenting all exported functions and types, and establishing documentation standards for future development.",
+  "labels": ["docs", "api", "godoc", "reference"],
+  "phase": "5-polish-testing",
+  "priority": "P0",
+  "status": "ready",
+  "estimated_effort": "2 days",
+  "created_date": "2025-10-29",
+  "target_completion": "Phase 5",
+
+  "acceptance_criteria": [
+    "All exported packages have package-level documentation (doc.go files)",
+    "All exported types, functions, and methods have godoc comments",
+    "API Reference Guide created documenting core interfaces (Module, Context, EventBus, Registry)",
+    "Module API documentation with usage examples for each module (parser, generator, validator, etc.)",
+    "Core API documentation covering runtime, config, logger, and error handling",
+    "Plugin API documentation with SDK usage examples",
+    "CLI API documentation for command-line interface",
+    "godoc server accessible locally with complete documentation",
+    "Example code blocks in all major API documentation sections",
+    "API documentation follows Go documentation best practices",
+    "Cross-references between related packages and modules",
+    "Migration from existing README content to structured API docs",
+    "Documentation coverage meets 90%+ for all public APIs",
+    "All documentation passes markdownlint validation",
+    "API docs integrated into main documentation index"
+  ],
+
+  "affected_files": [
+    "core/doc.go",
+    "core/module.go",
+    "core/runtime.go",
+    "core/registry.go",
+    "core/context.go",
+    "core/eventbus.go",
+    "core/dag.go",
+    "core/config.go",
+    "core/logger.go",
+    "errors/doc.go",
+    "errors/recovery.go",
+    "modules/parser/doc.go",
+    "modules/parser/parser.go",
+    "modules/generator/doc.go",
+    "modules/generator/generator.go",
+    "modules/validator/doc.go",
+    "modules/migration/doc.go",
+    "modules/policy/doc.go",
+    "modules/admin/doc.go",
+    "modules/cli/doc.go",
+    "modules/builder/doc.go",
+    "modules/plugin/doc.go",
+    "sdk/doc.go",
+    "sdk/plugin_interface.go",
+    "docs/API_REFERENCE.md",
+    "docs/CORE_API.md",
+    "docs/MODULE_API.md",
+    "docs/PLUGIN_API.md",
+    "docs/CLI_API.md",
+    "docs/GODOC_GUIDE.md",
+    "GoMeta-HTTP/README.md",
+    "docs/TECHNICAL/INDEX.md"
+  ],
+
+  "module_dependencies": [],
+
+  "task_dependencies": [
+    "PO-066"
+  ],
+
+  "risk_level": "medium",
+
+  "estimated_complexity": "Medium complexity. Requires comprehensive review of all public APIs, writing godoc comments following Go conventions, creating structured API reference documentation, and ensuring consistency across all packages. The work is largely documentation writing rather than code changes, but requires deep understanding of the codebase architecture.",
+
+  "clarifying_questions": [],
+
+  "implementation_notes": [
+    "Follow Go documentation conventions: https://go.dev/doc/comment",
+    "Package-level documentation goes in doc.go files with package clause",
+    "All exported identifiers (types, functions, methods, constants, variables) must have doc comments",
+    "Doc comments should be complete sentences starting with the identifier name",
+    "Use Example functions for godoc examples (TestExample* pattern)",
+    "Cross-reference related functions using square brackets: [Module] references the Module type",
+    "Document error conditions and return values clearly",
+    "Include code examples for complex APIs",
+    "Use section headers (# and ##) in package docs for organization",
+    "Link to related documentation files using relative paths",
+    "Ensure all doc comments are present before implementing Example functions",
+    "Run 'go doc' locally to verify documentation appears correctly",
+    "Use 'godoc -http=:6060' to preview documentation in browser",
+    "Check documentation coverage with custom tooling or manual review",
+    "Update main documentation index to reference new API docs"
+  ],
+
+  "architecture_considerations": {
+    "documentation_structure": {
+      "package_docs": "Each package needs doc.go with overview, purpose, key concepts, and usage examples",
+      "godoc_comments": "All exported identifiers require godoc-compliant comments",
+      "api_reference": "Structured markdown files for major API categories (Core, Module, Plugin, CLI)",
+      "cross_references": "Link between related packages and documentation files",
+      "examples": "Example functions demonstrating real-world usage patterns"
+    },
+    "documentation_categories": {
+      "core_api": [
+        "Module interface and lifecycle",
+        "Context and thread-safe state management",
+        "EventBus pub/sub system",
+        "Registry and DAG-based dependency resolution",
+        "Runtime pipeline execution",
+        "Configuration system",
+        "Structured logging",
+        "Error handling and recovery"
+      ],
+      "module_api": [
+        "Parser: struct parsing and annotation extraction",
+        "Generator: template-based code generation",
+        "Validator: validation rules and error reporting",
+        "Migration: database migration management with versioning and rollback",
+        "Policy: RBAC policy management and export",
+        "Admin: admin UI metadata generation",
+        "CLI: command-line interface",
+        "Builder: compilation and packaging",
+        "Plugin: plugin loading and lifecycle"
+      ],
+      "plugin_api": [
+        "Plugin interface definition",
+        "SDK usage and development patterns",
+        "Plugin capabilities and discovery",
+        "Event hooks and lifecycle",
+        "Testing plugin implementations"
+      ],
+      "cli_api": [
+        "Command registration",
+        "Argument parsing",
+        "Output formatting",
+        "Error handling"
+      ]
+    },
+    "quality_standards": {
+      "godoc_compliance": "All documentation must render correctly in godoc",
+      "completeness": "90%+ coverage of public APIs",
+      "consistency": "Uniform style and format across all packages",
+      "accuracy": "Documentation matches actual implementation",
+      "maintainability": "Easy to update as code evolves"
+    }
+  },
+
+  "testing_requirements": {
+    "documentation_tests": [
+      "Verify godoc server renders all packages correctly",
+      "Check that all Example functions compile and run",
+      "Validate markdown syntax in API reference files",
+      "Ensure cross-references link to existing identifiers",
+      "Test that documentation matches actual API signatures"
+    ],
+    "validation_checks": [
+      "Run 'go doc <package>' for each package",
+      "Start godoc server: 'godoc -http=:6060'",
+      "Browse to http://localhost:6060/pkg/github.com/kousha/gometa/",
+      "Verify all packages appear with complete documentation",
+      "Check that Example functions appear in godoc output",
+      "Run markdownlint on all markdown API docs",
+      "Verify no broken links in documentation"
+    ],
+    "coverage_targets": {
+      "core_packages": "100% of exported identifiers documented",
+      "module_packages": "100% of exported identifiers documented",
+      "plugin_sdk": "100% of exported identifiers documented",
+      "examples": "At least one example per major API category"
+    }
+  },
+
+  "deliverables": [
+    {
+      "type": "package_documentation",
+      "description": "doc.go files for all packages with comprehensive overviews",
+      "files": [
+        "core/doc.go",
+        "errors/doc.go",
+        "modules/*/doc.go",
+        "sdk/doc.go"
+      ]
+    },
+    {
+      "type": "godoc_comments",
+      "description": "Complete godoc comments on all exported identifiers",
+      "scope": "All .go files with exported types/functions/methods"
+    },
+    {
+      "type": "api_reference",
+      "description": "Structured API reference documentation",
+      "files": [
+        "docs/API_REFERENCE.md",
+        "docs/CORE_API.md",
+        "docs/MODULE_API.md",
+        "docs/PLUGIN_API.md",
+        "docs/CLI_API.md"
+      ]
+    },
+    {
+      "type": "godoc_guide",
+      "description": "Guide for maintaining and extending API documentation",
+      "files": [
+        "docs/GODOC_GUIDE.md"
+      ]
+    },
+    {
+      "type": "example_functions",
+      "description": "Executable example functions demonstrating API usage",
+      "pattern": "Example* functions in *_test.go files"
+    },
+    {
+      "type": "documentation_index",
+      "description": "Updated documentation index linking to API docs",
+      "files": [
+        "docs/TECHNICAL/INDEX.md",
+        "GoMeta-HTTP/README.md"
+      ]
+    }
+  ],
+
+  "success_metrics": {
+    "documentation_coverage": "90%+ of public APIs documented",
+    "godoc_rendering": "All packages render correctly in godoc",
+    "example_coverage": "Example functions for all major APIs",
+    "lint_passing": "All markdown docs pass markdownlint",
+    "cross_reference_accuracy": "All links and references are valid",
+    "maintainability_score": "Documentation easy to update and extend"
+  },
+
+  "related_tasks": {
+    "dependencies": [
+      {
+        "id": "PO-066",
+        "title": "End-to-End Testing",
+        "reason": "E2E tests provide usage examples that inform API documentation"
+      }
+    ],
+    "related": [
+      {
+        "id": "PO-070",
+        "title": "User Guide",
+        "reason": "User guide complements API documentation with tutorials"
+      },
+      {
+        "id": "PO-076",
+        "title": "v1.0.0 Release Preparation",
+        "reason": "API documentation required for production release"
+      }
+    ],
+    "enables": [
+      {
+        "id": "PO-070",
+        "title": "User Guide",
+        "reason": "API docs provide foundation for user-facing documentation"
+      }
+    ]
+  },
+
+  "documentation_standards": {
+    "godoc_format": {
+      "package_comment": "Package comment appears before package clause in doc.go",
+      "exported_identifier": "Comment starts with identifier name: 'Module represents...'",
+      "complete_sentences": "Use proper punctuation and grammar",
+      "code_blocks": "Indent code examples by one tab or 4 spaces",
+      "links": "Use [Type] or [Package.Type] for cross-references"
+    },
+    "markdown_format": {
+      "frontmatter": "Include YAML frontmatter with metadata",
+      "headers": "Use ATX-style headers (###)",
+      "code_blocks": "Use fenced code blocks with language identifiers",
+      "links": "Use relative paths for internal documentation",
+      "tables": "Use markdown tables for structured information"
+    },
+    "style_guide": {
+      "voice": "Use active voice and present tense",
+      "clarity": "Explain concepts clearly for target audience",
+      "examples": "Provide realistic, runnable examples",
+      "organization": "Structure documentation logically",
+      "consistency": "Maintain uniform terminology and style"
+    }
+  },
+
+  "reference_documentation": [
+    "https://go.dev/doc/comment - Go documentation comments",
+    "https://go.dev/blog/godoc - Godoc: documenting Go code",
+    "https://pkg.go.dev/about - About pkg.go.dev",
+    "CLAUDE.md - GoMeta development patterns",
+    "ARCHITECTURE.md - System architecture overview",
+    "docs/TECHNICAL/MODULES.md - Module system documentation"
+  ]
+}
