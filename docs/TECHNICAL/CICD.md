@@ -46,6 +46,7 @@ quality:
   completeness: 100
   last_reviewed: "2025-11-05"
   review_score: 10.0
+  spelling_verified: true
 ai_hints:
   primary_use: "reference"
   context_importance: 9
