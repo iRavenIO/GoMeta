@@ -201,7 +201,7 @@ TestScenariosTestSuite: PASS (0.06s)
   TestSaaSScenario: PASS (0.01s)
 
 PASS
-ok  	github.com/kousha/gometa/e2e	0.863s
+ok      github.com/kousha/gometa/e2e    0.863s
 ```
 
 **Summary:**

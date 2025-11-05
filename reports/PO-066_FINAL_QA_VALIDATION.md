@@ -81,7 +81,7 @@ All three phases of the E2E testing framework implementation are **complete and 
 ```bash
 $ go test -tags=e2e ./e2e/framework_test.go
 PASS
-ok  	github.com/kousha/gometa/e2e	0.123s
+ok      github.com/kousha/gometa/e2e    0.123s
 ```
 
 ## Phase 2 Validation (Test Scenarios)
@@ -155,7 +155,7 @@ $ go test -tags=e2e -v ./e2e/...
 --- PASS: TestPluginIntegrationTestSuite (0.02s)
 PASS
 coverage: 60.6% of statements
-ok  	github.com/kousha/gometa/e2e	0.315s
+ok      github.com/kousha/gometa/e2e    0.315s
 ```
 
 ## Phase 3 Validation (CI/CD & Documentation)
