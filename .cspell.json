@@ -207,7 +207,8 @@
     "TMPDIR",
     "dckr",
     "codeql",
-    "vulns"
+    "vulns",
+    "iraveniok"
   ],
   "ignoreWords": [],
   "import": [],

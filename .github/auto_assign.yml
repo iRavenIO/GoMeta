@@ -1,0 +1,28 @@
+# Configuration for auto-assign-action
+# https://github.com/kentaro-m/auto-assign-action
+
+# Add reviewers to pull requests
+addReviewers: true
+
+# Add assignees to pull requests
+addAssignees: false
+
+# A list of reviewers to be added to pull requests (GitHub username)
+reviewers:
+  - koushamad
+
+# A number of reviewers added to the pull request
+# Set 0 to add all the reviewers
+numberOfReviewers: 1
+
+# A list of assignees to be added to pull requests (GitHub username)
+assignees: []
+
+# A number of assignees to add to the pull request
+# Set to 0 to add all of the assignees
+numberOfAssignees: 0
+
+# A list of keywords to be skipped the process if PR's title include it
+skipKeywords:
+  - wip
+  - WIP
