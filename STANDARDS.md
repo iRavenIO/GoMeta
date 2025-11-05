@@ -241,6 +241,64 @@ When referencing other documents:
 - **Consistency:** Follows project standards
 - **Maintainability:** Easy to update and extend
 
+### Automated Documentation Validation (PR #2)
+
+GoMeta documentation is automatically validated on every commit:
+
+#### Markdown Linting Rules (`.markdownlint.json`)
+- **Line Length:** Maximum 120 characters (code blocks, headings, text)
+- **Headings:**
+  - Consistent style (ATX)
+  - Must increment by one level only
+  - Blank lines required above and below
+  - Must start at left margin
+- **Lists:**
+  - 2-space indentation for nested items
+  - Consistent bullet markers
+  - Blank lines around lists
+- **Code Blocks:**
+  - Language specification required
+  - Proper fencing with triple backticks
+- **Spacing:**
+  - No trailing spaces
+  - Maximum one blank line between elements
+  - No hard tabs (use spaces)
+- **Structure:**
+  - No duplicate headings in same document
+  - Single H1 title per document
+  - Proper heading hierarchy
+
+#### Spell Checking Rules (`.cspell.json`)
+- **Dictionary:** English (en-US) with technical terms
+- **Custom Words:** 38+ GoMeta-specific terms including:
+  - Project names: GoMeta, iRavenIO, Kousha
+  - Tools: golangci, govulncheck, yamllint, markdownlint, cspell, lychee, Trivy
+  - Technical terms: Codecov, SARIF, Buildx, opencontainers
+  - File types: dockerfile, makefile, gitignore
+  - Go terms: gofmt, govet, errcheck
+- **Scope:** Markdown files only (`.md`)
+- **Exclusions:** node_modules, .git, venv directories
+
+#### Link Validation Rules
+- **Tool:** Lychee link checker
+- **Mode:** Offline (for performance)
+- **Scope:** All markdown files
+- **Checks:**
+  - Internal links point to existing files
+  - Anchors reference valid heading IDs
+  - Relative paths are correct
+- **Exclusions:** External HTTP(S) links (offline mode)
+
+#### Configuration File Validation
+- **YAML Files:**
+  - Valid YAML syntax (yamllint)
+  - Maximum line length: 120 characters
+  - Truthy values allowed for flexibility
+- **JSON Files:**
+  - Valid JSON syntax (Python json.load)
+  - Proper escaping and quoting
+  - Balanced braces and brackets
+
 ### Code Quality Standards
 
 See [CLAUDE.md](CLAUDE.md) for complete Go coding standards.
@@ -250,6 +308,29 @@ Key principles:
 - No race conditions
 - Zero security vulnerabilities
 - 10.0/10.0 code review scores
+
+#### Automated Code Validation (PR #2)
+
+GoMeta-HTTP code is automatically validated on every commit:
+
+**Build & Test:**
+- All packages must build successfully
+- All tests must pass
+- Race detection enabled (`-race` flag)
+- Coverage ≥ 80% (target: 90%+)
+- Coverage reported to Codecov
+
+**Linting & Static Analysis:**
+- golangci-lint with default configuration
+- `go vet` for suspicious constructs
+- All linter warnings must be resolved
+- No errcheck violations
+
+**Security Scanning:**
+- govulncheck for Go vulnerability database
+- Zero critical/high vulnerabilities allowed
+- Trivy scanning for Docker images (optional)
+- SARIF reports uploaded to GitHub Security
 
 ## Quick Reference
 
