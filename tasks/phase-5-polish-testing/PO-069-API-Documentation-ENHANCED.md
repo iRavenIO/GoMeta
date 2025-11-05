@@ -948,7 +948,7 @@ jobs:
 **Description**: Guide for writing and maintaining API documentation
 
 ### 5. Example Functions
-**Pattern**: Example* functions in *_test.go files
+**Pattern**: Example\* functions in \*_test.go files
 **Status**: Pending
 **Description**: Executable examples demonstrating API usage
 
