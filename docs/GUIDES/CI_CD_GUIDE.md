@@ -214,8 +214,8 @@ Checks spelling in all markdown files.
 ```text
 ✓ No spelling errors found (45 files)
 ✗ Found spelling errors:
-  - README.md:15: "recieve" -> "receive"
-  - ARCHITECTURE.md:89: "seperate" -> "separate"
+  - README.md:15: "receive" -> "receive"
+  - ARCHITECTURE.md:89: "separate" -> "separate"
 ```
 
 **Performance**: ~2-3 minutes total (jobs run in parallel)
