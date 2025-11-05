@@ -132,7 +132,7 @@ Phase 2 implementation is **complete and meets all quality gates**. All 48 E2E t
 **Evidence:**
 ```bash
 $ go test -tags=e2e ./e2e/...
-ok      github.com/kousha/gometa/e2e    0.315s  coverage: 60.6% of statements
+ok      github.com/kousha/gometa/e2e    0.315s    coverage: 60.6% of statements
 ```
 
 ### 3. Race Conditions: ✅ PASS

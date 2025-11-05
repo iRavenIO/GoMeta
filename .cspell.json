@@ -199,10 +199,12 @@
     "rwxr",
     "rels",
     "dtos",
-    "skippable",
+    "ecommerce",
+    "Ecommerce",
     "GOPATH",
-    "TMPDIR",
-    "sergi"
+    "sergi",
+    "skippable",
+    "TMPDIR"
   ],
   "ignoreWords": [],
   "import": [],
