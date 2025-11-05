@@ -268,19 +268,19 @@ find . -name "*.go" -not -name "*_test.go" | xargs grep -l "^package" | \
 //
 // # Example Usage
 //
-//	// Create configuration and logger
-//	cfg := core.DefaultConfig()
-//	logger := core.NewLogger(cfg.Logging)
+//  // Create configuration and logger
+//  cfg := core.DefaultConfig()
+//  logger := core.NewLogger(cfg.Logging)
 //
-//	// Create runtime and register modules
-//	runtime := core.NewRuntime(cfg, logger)
-//	runtime.Register(parser.New())
-//	runtime.Register(generator.New())
+//  // Create runtime and register modules
+//  runtime := core.NewRuntime(cfg, logger)
+//  runtime.Register(parser.New())
+//  runtime.Register(generator.New())
 //
-//	// Execute pipeline
-//	if err := runtime.Run(); err != nil {
-//	    logger.Error("Pipeline execution failed", err)
-//	}
+//  // Execute pipeline
+//  if err := runtime.Run(); err != nil {
+//      logger.Error("Pipeline execution failed", err)
+//  }
 //
 // For detailed architecture information, see the ARCHITECTURE.md document.
 // For development patterns, see CLAUDE.md.
@@ -325,14 +325,14 @@ find . -name "*.go" -not -name "*_test.go" | \
 //
 // Example module implementation:
 //
-//	type MyModule struct{}
+//  type MyModule struct{}
 //
-//	func (m *MyModule) Name() string { return "mymodule" }
-//	func (m *MyModule) DependsOn() []string { return []string{"parser"} }
-//	func (m *MyModule) Priority() ModulePriority { return PriorityNormal }
-//	func (m *MyModule) Init(ctx *Context) error { return nil }
-//	func (m *MyModule) Process(ctx *Context) error { /* work */ }
-//	func (m *MyModule) Shutdown(ctx *Context) error { return nil }
+//  func (m *MyModule) Name() string { return "mymodule" }
+//  func (m *MyModule) DependsOn() []string { return []string{"parser"} }
+//  func (m *MyModule) Priority() ModulePriority { return PriorityNormal }
+//  func (m *MyModule) Init(ctx *Context) error { return nil }
+//  func (m *MyModule) Process(ctx *Context) error { /* work */ }
+//  func (m *MyModule) Shutdown(ctx *Context) error { return nil }
 type Module interface {
     // Name returns the unique identifier for this module.
     // Names must be unique across all registered modules.
@@ -390,8 +390,8 @@ func NewContext(cfg *Config, logger *Logger) *Context {
 //
 // Example:
 //
-//	ctx.Set("parser.models", parsedModels)
-//	ctx.Set("generator.files", generatedFiles)
+//  ctx.Set("parser.models", parsedModels)
+//  ctx.Set("generator.files", generatedFiles)
 func (c *Context) Set(key string, value interface{}) {
     c.mu.Lock()
     defer c.mu.Unlock()
