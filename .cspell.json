@@ -204,7 +204,10 @@
     "GOPATH",
     "sergi",
     "skippable",
-    "TMPDIR"
+    "TMPDIR",
+    "dckr",
+    "codeql",
+    "vulns"
   ],
   "ignoreWords": [],
   "import": [],
