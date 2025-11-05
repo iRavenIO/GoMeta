@@ -215,7 +215,7 @@ Moved to `.archive/sessions-2025-11/`:
 - Feature implementation summaries
 
 #### 5.2 Configuration Files
-- `manager-agent.json` - Archived experimental agent config
+- `.claude/agents/manager-agent.json` - Archived experimental agent config
 
 **Archival Structure:**
 ```
