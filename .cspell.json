@@ -198,7 +198,11 @@
     "tinygo",
     "rwxr",
     "rels",
-    "dtos"
+    "dtos",
+    "skippable",
+    "GOPATH",
+    "TMPDIR",
+    "sergi"
   ],
   "ignoreWords": [],
   "import": [],

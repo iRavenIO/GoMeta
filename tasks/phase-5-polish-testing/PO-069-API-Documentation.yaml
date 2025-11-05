@@ -198,7 +198,7 @@ testing_strategy:
     - Run go doc for each package
     - Count documented vs undocumented exports
     - Calculate coverage percentage
-    - Target: >= 90% coverage
+    - "Target: >= 90% coverage"
 
   quality_checks:
     - Markdownlint validation passes
