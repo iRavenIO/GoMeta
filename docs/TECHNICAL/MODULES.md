@@ -90,12 +90,51 @@ Features:
 
 ### 4. `policy`
 
-Handles authorization rules at generation time.
+Handles Role-Based Access Control (RBAC) policy management and export.
 
-Examples:
+**Core Features**:
 
-- Adds middleware for policies
-- Generates `CanCreate`, `CanEdit`, etc.
+- Policy management and registration
+- Authorization rule evaluation
+- RBAC rule file export (YAML/JSON)
+- Condition-based access control
+- Thread-safe policy operations
+
+**Components**:
+
+- **PolicyStore**: Registry for policy definitions
+- **PolicyEngine**: Authorization request evaluation
+- **RBACExporter**: Export policies to YAML/JSON files (PO-054)
+
+**Export Capabilities** (PO-054):
+
+- Multi-format support: YAML and JSON
+- Per-policy or consolidated export modes
+- Metadata control (timestamps, versioning)
+- Automatic directory creation
+- Structured logging
+
+**Example - RBAC Export**:
+
+```go
+// Create exporter
+exporter := policy.NewRBACExporter(policyStore, logger)
+
+// Export all policies to YAML files
+options := &policy.ExportOptions{
+    Format:          policy.FormatYAML,
+    OutputDir:       "generated/rbac",
+    PerPolicy:       true,  // One file per policy
+    IncludeMetadata: true,
+}
+err := exporter.ExportAllPolicies(options)
+```
+
+**Integration**:
+
+- Adds middleware for policy enforcement
+- Generates authorization helpers (`CanCreate`, `CanEdit`, etc.)
+- Exports policies for external authorization systems
 - Integrates with `goauth` for token verification
 
 ---

@@ -126,7 +126,7 @@ go test -tags=e2e -v ./e2e/...
 ...
 PASS
 coverage: 60.6% of statements
-ok  	github.com/kousha/gometa/e2e	0.315s
+ok      github.com/kousha/gometa/e2e    0.315s
 ```
 
 **Step 3: Run a specific test**
