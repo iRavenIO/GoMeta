@@ -198,7 +198,16 @@
     "tinygo",
     "rwxr",
     "rels",
-    "dtos"
+    "dtos",
+    "ecommerce",
+    "Ecommerce",
+    "GOPATH",
+    "sergi",
+    "skippable",
+    "TMPDIR",
+    "dckr",
+    "codeql",
+    "vulns"
   ],
   "ignoreWords": [],
   "import": [],

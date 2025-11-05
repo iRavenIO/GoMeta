@@ -38,7 +38,7 @@ ai_hints:
   - Architecture Diagram
   - Core Components
 version: '1.0'
-last_updated: '2025-10-30'
+last_updated: '2025-11-05'
 maintainer: Claude Code AI
 dependencies:
 - CLAUDE.md
