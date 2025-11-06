@@ -8,6 +8,7 @@ on:
       - '**.yml'
       - '**.json'
   pull_request:
+    types: [opened, synchronize, reopened]
     branches: [master]
     paths:
       - '**.yaml'
