@@ -33,7 +33,7 @@ This architecture defines the approach for preparing GoMeta-HTTP v1.0.0 release,
 **Problem Analysis:**
 The modules/builder tests are failing due to setup issues:
 ```
-FAIL	/var/folders/.../TestGoValidatorRunTests.../001 [setup failed]
+FAIL    /var/folders/.../TestGoValidatorRunTests.../001 [setup failed]
 ```
 
 **Root Cause:**

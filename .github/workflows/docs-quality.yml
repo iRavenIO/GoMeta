@@ -5,6 +5,7 @@ on:
     branches: [master]
     paths: ['**.md']
   pull_request:
+    types: [opened, synchronize, reopened]
     branches: [master]
     paths: ['**.md']
 

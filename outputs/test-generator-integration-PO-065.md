@@ -77,94 +77,94 @@ This document provides a complete, implementation-ready test specification for t
 package integration
 
 import (
-	"os"
-	"path/filepath"
-	"testing"
+    "os"
+    "path/filepath"
+    "testing"
 
-	"github.com/kousha/gometa/core"
+    "github.com/kousha/gometa/core"
 )
 
 // IntegrationTestEnvironment provides a lightweight test environment
 // for integration tests (lighter than E2ETestEnvironment)
 type IntegrationTestEnvironment struct {
-	T       *testing.T
-	TmpDir  string
-	Context *core.Context
-	Runtime *core.Runtime
-	Logger  *core.Logger
-	Config  *core.Config
-	Cleanup func()
+    T       *testing.T
+    TmpDir  string
+    Context *core.Context
+    Runtime *core.Runtime
+    Logger  *core.Logger
+    Config  *core.Config
+    Cleanup func()
 }
 
 // NewIntegrationEnvironment creates a new integration test environment
 func NewIntegrationEnvironment(t *testing.T) *IntegrationTestEnvironment {
-	t.Helper()
-	tmpDir := t.TempDir()
+    t.Helper()
+    tmpDir := t.TempDir()
 
-	// Create directory structure
-	dirs := map[string]string{
-		"models":     filepath.Join(tmpDir, "models"),
-		"generated":  filepath.Join(tmpDir, "generated"),
-		"migrations": filepath.Join(tmpDir, "migrations"),
-		"policies":   filepath.Join(tmpDir, "policies"),
-		"admin":      filepath.Join(tmpDir, "admin"),
-		"cli":        filepath.Join(tmpDir, "cli"),
-	}
+    // Create directory structure
+    dirs := map[string]string{
+        "models":     filepath.Join(tmpDir, "models"),
+        "generated":  filepath.Join(tmpDir, "generated"),
+        "migrations": filepath.Join(tmpDir, "migrations"),
+        "policies":   filepath.Join(tmpDir, "policies"),
+        "admin":      filepath.Join(tmpDir, "admin"),
+        "cli":        filepath.Join(tmpDir, "cli"),
+    }
 
-	for _, dir := range dirs {
-		if err := os.MkdirAll(dir, 0755); err != nil {
-			t.Fatalf("failed to create directory %s: %v", dir, err)
-		}
-	}
+    for _, dir := range dirs {
+        if err := os.MkdirAll(dir, 0755); err != nil {
+            t.Fatalf("failed to create directory %s: %v", dir, err)
+        }
+    }
 
-	// Setup configuration
-	cfg := core.DefaultConfig()
-	cfg.Project.Name = "testapp"
-	cfg.Project.Module = "github.com/test/testapp"
-	cfg.Paths.Root = tmpDir
-	cfg.Paths.Models = dirs["models"]
-	cfg.Paths.Generated = dirs["generated"]
-	cfg.Logging.Level = "error" // Quiet during tests
+    // Setup configuration
+    cfg := core.DefaultConfig()
+    cfg.Project.Name = "testapp"
+    cfg.Project.Module = "github.com/test/testapp"
+    cfg.Paths.Root = tmpDir
+    cfg.Paths.Models = dirs["models"]
+    cfg.Paths.Generated = dirs["generated"]
+    cfg.Logging.Level = "error" // Quiet during tests
 
-	// Create logger and context
-	logger := core.NewLogger(cfg.Logging)
-	ctx := core.NewContext(cfg, logger)
-	runtime := core.NewRuntime(cfg, logger)
+    // Create logger and context
+    logger := core.NewLogger(cfg.Logging)
+    ctx := core.NewContext(cfg, logger)
+    runtime := core.NewRuntime(cfg, logger)
 
-	env := &IntegrationTestEnvironment{
-		T:       t,
-		TmpDir:  tmpDir,
-		Context: ctx,
-		Runtime: runtime,
-		Logger:  logger,
-		Config:  cfg,
-	}
+    env := &IntegrationTestEnvironment{
+        T:       t,
+        TmpDir:  tmpDir,
+        Context: ctx,
+        Runtime: runtime,
+        Logger:  logger,
+        Config:  cfg,
+    }
 
-	env.Cleanup = func() {
-		// Runtime cleanup handled by Go's t.TempDir()
-	}
+    env.Cleanup = func() {
+        // Runtime cleanup handled by Go's t.TempDir()
+    }
 
-	return env
+    return env
 }
 
 // CreateModelFile creates a model file in the models directory
 func (env *IntegrationTestEnvironment) CreateModelFile(filename, content string) string {
-	env.T.Helper()
-	modelPath := filepath.Join(env.Config.Paths.Models, filename)
-	if err := os.WriteFile(modelPath, []byte(content), 0644); err != nil {
-		env.T.Fatalf("failed to write model file: %v", err)
-	}
-	return modelPath
+    env.T.Helper()
+    modelPath := filepath.Join(env.Config.Paths.Models, filename)
+    if err := os.WriteFile(modelPath, []byte(content), 0644); err != nil {
+        env.T.Fatalf("failed to write model file: %v", err)
+    }
+    return modelPath
 }
 
 // CreateConfigFile creates a configuration file
 func (env *IntegrationTestEnvironment) CreateConfigFile(content string) string {
-	env.T.Helper()
-	configPath := filepath.Join(env.TmpDir, "gometa.yaml")
-	if err := os.WriteFile(configPath, []byte(content), 0644); err != nil {
-		env.T.Fatalf("failed to write config file: %v", err)
-	}
-	return configPath
+    env.T.Helper()
+    configPath := filepath.Join(env.TmpDir, "gometa.yaml")
+    if err := os.WriteFile(configPath, []byte(content), 0644); err != nil {
+        env.T.Fatalf("failed to write config file: %v", err)
+    }
+    return configPath
 }
 ```
 
@@ -187,145 +187,145 @@ func (env *IntegrationTestEnvironment) CreateConfigFile(content string) string {
 package integration
 
 import (
-	"fmt"
-	"os"
-	"path/filepath"
-	"reflect"
-	"testing"
-	"time"
+    "fmt"
+    "os"
+    "path/filepath"
+    "reflect"
+    "testing"
+    "time"
 
-	"github.com/kousha/gometa/core"
+    "github.com/kousha/gometa/core"
 )
 
 // RegisterTestModules registers multiple modules with the runtime
 func RegisterTestModules(t *testing.T, runtime *core.Runtime, modules ...core.Module) {
-	t.Helper()
-	for _, mod := range modules {
-		if err := runtime.Register(mod); err != nil {
-			t.Fatalf("failed to register module %s: %v", mod.Name(), err)
-		}
-	}
+    t.Helper()
+    for _, mod := range modules {
+        if err := runtime.Register(mod); err != nil {
+            t.Fatalf("failed to register module %s: %v", mod.Name(), err)
+        }
+    }
 }
 
 // ExecutePipeline runs the complete module pipeline
 func ExecutePipeline(t *testing.T, env *IntegrationTestEnvironment) error {
-	t.Helper()
-	return env.Runtime.Execute(env.Context)
+    t.Helper()
+    return env.Runtime.Execute(env.Context)
 }
 
 // AssertContextContains verifies context has expected key
 func AssertContextContains(t *testing.T, ctx *core.Context, key string) {
-	t.Helper()
-	if _, ok := ctx.Get(key); !ok {
-		t.Fatalf("context missing expected key: %s", key)
-	}
+    t.Helper()
+    if _, ok := ctx.Get(key); !ok {
+        t.Fatalf("context missing expected key: %s", key)
+    }
 }
 
 // AssertContextEquals verifies context value matches expected
 func AssertContextEquals(t *testing.T, ctx *core.Context, key string, expected interface{}) {
-	t.Helper()
-	actual, ok := ctx.Get(key)
-	if !ok {
-		t.Fatalf("context missing expected key: %s", key)
-	}
-	if !reflect.DeepEqual(actual, expected) {
-		t.Fatalf("context[%s] mismatch\nExpected: %v\nActual:   %v", key, expected, actual)
-	}
+    t.Helper()
+    actual, ok := ctx.Get(key)
+    if !ok {
+        t.Fatalf("context missing expected key: %s", key)
+    }
+    if !reflect.DeepEqual(actual, expected) {
+        t.Fatalf("context[%s] mismatch\nExpected: %v\nActual:   %v", key, expected, actual)
+    }
 }
 
 // AssertFileExists checks if a file exists
 func AssertFileExists(t *testing.T, path string) {
-	t.Helper()
-	if _, err := os.Stat(path); os.IsNotExist(err) {
-		t.Fatalf("expected file does not exist: %s", path)
-	}
+    t.Helper()
+    if _, err := os.Stat(path); os.IsNotExist(err) {
+        t.Fatalf("expected file does not exist: %s", path)
+    }
 }
 
 // AssertFileContains checks if a file contains expected content
 func AssertFileContains(t *testing.T, path, expected string) {
-	t.Helper()
-	content, err := os.ReadFile(path)
-	if err != nil {
-		t.Fatalf("failed to read file %s: %v", path, err)
-	}
-	if !containsString(string(content), expected) {
-		t.Fatalf("file %s does not contain: %s", path, expected)
-	}
+    t.Helper()
+    content, err := os.ReadFile(path)
+    if err != nil {
+        t.Fatalf("failed to read file %s: %v", path, err)
+    }
+    if !containsString(string(content), expected) {
+        t.Fatalf("file %s does not contain: %s", path, expected)
+    }
 }
 
 // AssertEventPublished verifies an event was published
 func AssertEventPublished(t *testing.T, ctx *core.Context, eventName string) {
-	t.Helper()
-	// Implementation depends on EventBus API
-	// Placeholder for actual implementation
+    t.Helper()
+    // Implementation depends on EventBus API
+    // Placeholder for actual implementation
 }
 
 // WaitForCondition waits for a condition with timeout
 func WaitForCondition(t *testing.T, condition func() bool, timeout time.Duration, msg string) {
-	t.Helper()
-	deadline := time.Now().Add(timeout)
-	ticker := time.NewTicker(10 * time.Millisecond)
-	defer ticker.Stop()
+    t.Helper()
+    deadline := time.Now().Add(timeout)
+    ticker := time.NewTicker(10 * time.Millisecond)
+    defer ticker.Stop()
 
-	for {
-		select {
-		case <-ticker.C:
-			if condition() {
-				return
-			}
-			if time.Now().After(deadline) {
-				t.Fatalf("timeout waiting for: %s", msg)
-			}
-		}
-	}
+    for {
+        select {
+        case <-ticker.C:
+            if condition() {
+                return
+            }
+            if time.Now().After(deadline) {
+                t.Fatalf("timeout waiting for: %s", msg)
+            }
+        }
+    }
 }
 
 // containsString checks if s contains substr
 func containsString(s, substr string) bool {
-	return len(s) >= len(substr) && (s == substr || findSubstring(s, substr))
+    return len(s) >= len(substr) && (s == substr || findSubstring(s, substr))
 }
 
 func findSubstring(s, substr string) bool {
-	if len(substr) == 0 {
-		return true
-	}
-	for i := 0; i <= len(s)-len(substr); i++ {
-		if s[i:i+len(substr)] == substr {
-			return true
-		}
-	}
-	return false
+    if len(substr) == 0 {
+        return true
+    }
+    for i := 0; i <= len(s)-len(substr); i++ {
+        if s[i:i+len(substr)] == substr {
+            return true
+        }
+    }
+    return false
 }
 
 // TestModule is a simple test module for testing module lifecycle
 type TestModule struct {
-	name         string
-	deps         []string
-	priority     int
-	executed     bool
-	initCalled   bool
-	shutdownCalled bool
-	executionTime time.Time
-	shouldFail   bool
-	failPhase    string // "init", "process", or "shutdown"
+    name         string
+    deps         []string
+    priority     int
+    executed     bool
+    initCalled   bool
+    shutdownCalled bool
+    executionTime time.Time
+    shouldFail   bool
+    failPhase    string // "init", "process", or "shutdown"
 }
 
 // NewTestModule creates a new test module
 func NewTestModule(name string, deps []string, priority int) *TestModule {
-	return &TestModule{
-		name:     name,
-		deps:     deps,
-		priority: priority,
-	}
+    return &TestModule{
+        name:     name,
+        deps:     deps,
+        priority: priority,
+    }
 }
 
 // NewFailingTestModule creates a test module that fails
 func NewFailingTestModule(name string, failPhase string) *TestModule {
-	return &TestModule{
-		name:       name,
-		shouldFail: true,
-		failPhase:  failPhase,
-	}
+    return &TestModule{
+        name:       name,
+        shouldFail: true,
+        failPhase:  failPhase,
+    }
 }
 
 func (m *TestModule) Name() string              { return m.name }
@@ -333,43 +333,43 @@ func (m *TestModule) DependsOn() []string       { return m.deps }
 func (m *TestModule) Priority() int             { return m.priority }
 
 func (m *TestModule) Init(ctx *core.Context) error {
-	m.initCalled = true
-	if m.shouldFail && m.failPhase == "init" {
-		return fmt.Errorf("intentional init failure: %s", m.name)
-	}
-	return nil
+    m.initCalled = true
+    if m.shouldFail && m.failPhase == "init" {
+        return fmt.Errorf("intentional init failure: %s", m.name)
+    }
+    return nil
 }
 
 func (m *TestModule) Process(ctx *core.Context) error {
-	m.executed = true
-	m.executionTime = time.Now()
-	ctx.Set(fmt.Sprintf("%s.executed", m.name), true)
-	ctx.Set(fmt.Sprintf("%s.time", m.name), m.executionTime)
+    m.executed = true
+    m.executionTime = time.Now()
+    ctx.Set(fmt.Sprintf("%s.executed", m.name), true)
+    ctx.Set(fmt.Sprintf("%s.time", m.name), m.executionTime)
 
-	if m.shouldFail && m.failPhase == "process" {
-		return fmt.Errorf("intentional process failure: %s", m.name)
-	}
-	return nil
+    if m.shouldFail && m.failPhase == "process" {
+        return fmt.Errorf("intentional process failure: %s", m.name)
+    }
+    return nil
 }
 
 func (m *TestModule) Shutdown(ctx *core.Context) error {
-	m.shutdownCalled = true
-	if m.shouldFail && m.failPhase == "shutdown" {
-		return fmt.Errorf("intentional shutdown failure: %s", m.name)
-	}
-	return nil
+    m.shutdownCalled = true
+    if m.shouldFail && m.failPhase == "shutdown" {
+        return fmt.Errorf("intentional shutdown failure: %s", m.name)
+    }
+    return nil
 }
 
 // GetExecutionOrder extracts module execution order from context
 func GetExecutionOrder(ctx *core.Context) []string {
-	// Implementation depends on how Runtime stores execution order
-	// Placeholder for actual implementation
-	return []string{}
+    // Implementation depends on how Runtime stores execution order
+    // Placeholder for actual implementation
+    return []string{}
 }
 
 // GenerateBlogModel returns a blog model fixture
 func GenerateBlogModel() string {
-	return `package models
+    return `package models
 
 import "time"
 
@@ -377,20 +377,20 @@ import "time"
 // @gometa:model
 // @gometa:table blogs
 type Blog struct {
-	ID        uint      ` + "`json:\"id\" gometa:\"primary_key;auto_increment\"`" + `
-	Title     string    ` + "`json:\"title\" gometa:\"required;max=200\"`" + `
-	Content   string    ` + "`json:\"content\" gometa:\"text;required\"`" + `
-	Author    string    ` + "`json:\"author\" gometa:\"required;max=100\"`" + `
-	Published bool      ` + "`json:\"published\" gometa:\"default=false\"`" + `
-	CreatedAt time.Time ` + "`json:\"created_at\" gometa:\"auto_now_add\"`" + `
-	UpdatedAt time.Time ` + "`json:\"updated_at\" gometa:\"auto_now\"`" + `
+    ID        uint      ` + "`json:\"id\" gometa:\"primary_key;auto_increment\"`" + `
+    Title     string    ` + "`json:\"title\" gometa:\"required;max=200\"`" + `
+    Content   string    ` + "`json:\"content\" gometa:\"text;required\"`" + `
+    Author    string    ` + "`json:\"author\" gometa:\"required;max=100\"`" + `
+    Published bool      ` + "`json:\"published\" gometa:\"default=false\"`" + `
+    CreatedAt time.Time ` + "`json:\"created_at\" gometa:\"auto_now_add\"`" + `
+    UpdatedAt time.Time ` + "`json:\"updated_at\" gometa:\"auto_now\"`" + `
 }
 `
 }
 
 // GenerateCommentModel returns a comment model fixture
 func GenerateCommentModel() string {
-	return `package models
+    return `package models
 
 import "time"
 
@@ -398,11 +398,11 @@ import "time"
 // @gometa:model
 // @gometa:table comments
 type Comment struct {
-	ID        uint      ` + "`json:\"id\" gometa:\"primary_key;auto_increment\"`" + `
-	BlogID    uint      ` + "`json:\"blog_id\" gometa:\"required;foreign_key:Blog\"`" + `
-	Author    string    ` + "`json:\"author\" gometa:\"required;max=100\"`" + `
-	Content   string    ` + "`json:\"content\" gometa:\"required;text\"`" + `
-	CreatedAt time.Time ` + "`json:\"created_at\" gometa:\"auto_now_add\"`" + `
+    ID        uint      ` + "`json:\"id\" gometa:\"primary_key;auto_increment\"`" + `
+    BlogID    uint      ` + "`json:\"blog_id\" gometa:\"required;foreign_key:Blog\"`" + `
+    Author    string    ` + "`json:\"author\" gometa:\"required;max=100\"`" + `
+    Content   string    ` + "`json:\"content\" gometa:\"required;text\"`" + `
+    CreatedAt time.Time ` + "`json:\"created_at\" gometa:\"auto_now_add\"`" + `
 }
 `
 }
@@ -426,23 +426,23 @@ type Comment struct {
 
 ```go
 func TestPipeline_SimpleWorkflow(t *testing.T) {
-	t.Parallel()
-	env := NewIntegrationEnvironment(t)
-	defer env.Cleanup()
+    t.Parallel()
+    env := NewIntegrationEnvironment(t)
+    defer env.Cleanup()
 
-	// Create simple blog model
-	env.CreateModelFile("blog.go", GenerateBlogModel())
+    // Create simple blog model
+    env.CreateModelFile("blog.go", GenerateBlogModel())
 
-	// Register parser module (minimal pipeline)
-	RegisterTestModules(t, env.Runtime, parser.New())
+    // Register parser module (minimal pipeline)
+    RegisterTestModules(t, env.Runtime, parser.New())
 
-	// Execute
-	if err := ExecutePipeline(t, env); err != nil {
-		t.Fatalf("pipeline failed: %v", err)
-	}
+    // Execute
+    if err := ExecutePipeline(t, env); err != nil {
+        t.Fatalf("pipeline failed: %v", err)
+    }
 
-	// Validate parser output exists
-	AssertContextContains(t, env.Context, "parser.models")
+    // Validate parser output exists
+    AssertContextContains(t, env.Context, "parser.models")
 }
 ```
 
@@ -458,32 +458,32 @@ func TestPipeline_SimpleWorkflow(t *testing.T) {
 
 ```go
 func TestPipeline_FullWorkflow(t *testing.T) {
-	t.Parallel()
-	env := NewIntegrationEnvironment(t)
-	defer env.Cleanup()
+    t.Parallel()
+    env := NewIntegrationEnvironment(t)
+    defer env.Cleanup()
 
-	// Create blog + comment models
-	env.CreateModelFile("blog.go", GenerateBlogModel())
-	env.CreateModelFile("comment.go", GenerateCommentModel())
+    // Create blog + comment models
+    env.CreateModelFile("blog.go", GenerateBlogModel())
+    env.CreateModelFile("comment.go", GenerateCommentModel())
 
-	// Register full pipeline
-	RegisterTestModules(t, env.Runtime,
-		parser.New(),
-		template.New(),
-		generator.New(),
-		migration.New(),
-	)
+    // Register full pipeline
+    RegisterTestModules(t, env.Runtime,
+        parser.New(),
+        template.New(),
+        generator.New(),
+        migration.New(),
+    )
 
-	// Execute
-	if err := ExecutePipeline(t, env); err != nil {
-		t.Fatalf("pipeline failed: %v", err)
-	}
+    // Execute
+    if err := ExecutePipeline(t, env); err != nil {
+        t.Fatalf("pipeline failed: %v", err)
+    }
 
-	// Validate outputs
-	AssertContextContains(t, env.Context, "parser.models")
-	AssertContextContains(t, env.Context, "generator.output")
-	AssertFileExists(t, filepath.Join(env.Config.Paths.Generated, "models.go"))
-	AssertFileExists(t, filepath.Join(env.Config.Paths.Migrations, "001_create_blogs.sql"))
+    // Validate outputs
+    AssertContextContains(t, env.Context, "parser.models")
+    AssertContextContains(t, env.Context, "generator.output")
+    AssertFileExists(t, filepath.Join(env.Config.Paths.Generated, "models.go"))
+    AssertFileExists(t, filepath.Join(env.Config.Paths.Migrations, "001_create_blogs.sql"))
 }
 ```
 
@@ -500,26 +500,26 @@ func TestPipeline_FullWorkflow(t *testing.T) {
 
 ```go
 func TestPipeline_WithFileSystemValidation(t *testing.T) {
-	t.Parallel()
-	env := NewIntegrationEnvironment(t)
-	defer env.Cleanup()
+    t.Parallel()
+    env := NewIntegrationEnvironment(t)
+    defer env.Cleanup()
 
-	env.CreateModelFile("blog.go", GenerateBlogModel())
+    env.CreateModelFile("blog.go", GenerateBlogModel())
 
-	RegisterTestModules(t, env.Runtime,
-		parser.New(),
-		generator.New(),
-	)
+    RegisterTestModules(t, env.Runtime,
+        parser.New(),
+        generator.New(),
+    )
 
-	if err := ExecutePipeline(t, env); err != nil {
-		t.Fatalf("pipeline failed: %v", err)
-	}
+    if err := ExecutePipeline(t, env); err != nil {
+        t.Fatalf("pipeline failed: %v", err)
+    }
 
-	// Validate file contents
-	generatedFile := filepath.Join(env.Config.Paths.Generated, "models.go")
-	AssertFileExists(t, generatedFile)
-	AssertFileContains(t, generatedFile, "type Blog struct")
-	AssertFileContains(t, generatedFile, "package models")
+    // Validate file contents
+    generatedFile := filepath.Join(env.Config.Paths.Generated, "models.go")
+    AssertFileExists(t, generatedFile)
+    AssertFileContains(t, generatedFile, "type Blog struct")
+    AssertFileContains(t, generatedFile, "package models")
 }
 ```
 
@@ -536,28 +536,28 @@ func TestPipeline_WithFileSystemValidation(t *testing.T) {
 
 ```go
 func TestPipeline_MultiModelScenario(t *testing.T) {
-	t.Parallel()
-	env := NewIntegrationEnvironment(t)
-	defer env.Cleanup()
+    t.Parallel()
+    env := NewIntegrationEnvironment(t)
+    defer env.Cleanup()
 
-	// Create 5 models
-	models := []string{"blog.go", "comment.go", "user.go", "tag.go", "category.go"}
-	for _, model := range models {
-		env.CreateModelFile(model, GenerateBlogModel()) // Simplified
-	}
+    // Create 5 models
+    models := []string{"blog.go", "comment.go", "user.go", "tag.go", "category.go"}
+    for _, model := range models {
+        env.CreateModelFile(model, GenerateBlogModel()) // Simplified
+    }
 
-	RegisterTestModules(t, env.Runtime, parser.New())
+    RegisterTestModules(t, env.Runtime, parser.New())
 
-	if err := ExecutePipeline(t, env); err != nil {
-		t.Fatalf("pipeline failed: %v", err)
-	}
+    if err := ExecutePipeline(t, env); err != nil {
+        t.Fatalf("pipeline failed: %v", err)
+    }
 
-	// Validate all models parsed
-	parsedModels, _ := env.Context.Get("parser.models")
-	if parsedModels == nil {
-		t.Fatal("no models parsed")
-	}
-	// Additional validation based on parser output structure
+    // Validate all models parsed
+    parsedModels, _ := env.Context.Get("parser.models")
+    if parsedModels == nil {
+        t.Fatal("no models parsed")
+    }
+    // Additional validation based on parser output structure
 }
 ```
 
@@ -573,25 +573,25 @@ func TestPipeline_MultiModelScenario(t *testing.T) {
 
 ```go
 func TestPipeline_IncrementalExecution(t *testing.T) {
-	t.Parallel()
-	env := NewIntegrationEnvironment(t)
-	defer env.Cleanup()
+    t.Parallel()
+    env := NewIntegrationEnvironment(t)
+    defer env.Cleanup()
 
-	env.CreateModelFile("blog.go", GenerateBlogModel())
-	RegisterTestModules(t, env.Runtime, parser.New())
+    env.CreateModelFile("blog.go", GenerateBlogModel())
+    RegisterTestModules(t, env.Runtime, parser.New())
 
-	// First execution
-	if err := ExecutePipeline(t, env); err != nil {
-		t.Fatalf("first pipeline failed: %v", err)
-	}
+    // First execution
+    if err := ExecutePipeline(t, env); err != nil {
+        t.Fatalf("first pipeline failed: %v", err)
+    }
 
-	// Second execution (should handle already-parsed state)
-	if err := ExecutePipeline(t, env); err != nil {
-		t.Fatalf("second pipeline failed: %v", err)
-	}
+    // Second execution (should handle already-parsed state)
+    if err := ExecutePipeline(t, env); err != nil {
+        t.Fatalf("second pipeline failed: %v", err)
+    }
 
-	// Validate idempotency
-	AssertContextContains(t, env.Context, "parser.models")
+    // Validate idempotency
+    AssertContextContains(t, env.Context, "parser.models")
 }
 ```
 
@@ -607,23 +607,23 @@ func TestPipeline_IncrementalExecution(t *testing.T) {
 
 ```go
 func TestPipeline_EmptyModelDirectory(t *testing.T) {
-	t.Parallel()
-	env := NewIntegrationEnvironment(t)
-	defer env.Cleanup()
+    t.Parallel()
+    env := NewIntegrationEnvironment(t)
+    defer env.Cleanup()
 
-	// No models created
+    // No models created
 
-	RegisterTestModules(t, env.Runtime, parser.New())
+    RegisterTestModules(t, env.Runtime, parser.New())
 
-	err := ExecutePipeline(t, env)
-	if err == nil {
-		t.Fatal("expected error for empty model directory, got nil")
-	}
+    err := ExecutePipeline(t, env)
+    if err == nil {
+        t.Fatal("expected error for empty model directory, got nil")
+    }
 
-	// Validate error message
-	if !containsString(err.Error(), "no models found") {
-		t.Fatalf("unexpected error message: %v", err)
-	}
+    // Validate error message
+    if !containsString(err.Error(), "no models found") {
+        t.Fatalf("unexpected error message: %v", err)
+    }
 }
 ```
 
@@ -639,34 +639,34 @@ func TestPipeline_EmptyModelDirectory(t *testing.T) {
 
 ```go
 func TestPipeline_LargeModelSet(t *testing.T) {
-	if testing.Short() {
-		t.Skip("skipping large model test in short mode")
-	}
+    if testing.Short() {
+        t.Skip("skipping large model test in short mode")
+    }
 
-	t.Parallel()
-	env := NewIntegrationEnvironment(t)
-	defer env.Cleanup()
+    t.Parallel()
+    env := NewIntegrationEnvironment(t)
+    defer env.Cleanup()
 
-	// Create 25 models
-	for i := 0; i < 25; i++ {
-		filename := fmt.Sprintf("model_%02d.go", i)
-		env.CreateModelFile(filename, GenerateBlogModel())
-	}
+    // Create 25 models
+    for i := 0; i < 25; i++ {
+        filename := fmt.Sprintf("model_%02d.go", i)
+        env.CreateModelFile(filename, GenerateBlogModel())
+    }
 
-	RegisterTestModules(t, env.Runtime, parser.New())
+    RegisterTestModules(t, env.Runtime, parser.New())
 
-	start := time.Now()
-	if err := ExecutePipeline(t, env); err != nil {
-		t.Fatalf("pipeline failed: %v", err)
-	}
-	elapsed := time.Since(start)
+    start := time.Now()
+    if err := ExecutePipeline(t, env); err != nil {
+        t.Fatalf("pipeline failed: %v", err)
+    }
+    elapsed := time.Since(start)
 
-	t.Logf("Parsed 25 models in %v", elapsed)
+    t.Logf("Parsed 25 models in %v", elapsed)
 
-	// Validate performance (should complete in <5s)
-	if elapsed > 5*time.Second {
-		t.Fatalf("performance issue: took %v to parse 25 models", elapsed)
-	}
+    // Validate performance (should complete in <5s)
+    if elapsed > 5*time.Second {
+        t.Fatalf("performance issue: took %v to parse 25 models", elapsed)
+    }
 }
 ```
 
@@ -682,30 +682,30 @@ func TestPipeline_LargeModelSet(t *testing.T) {
 
 ```go
 func TestPipeline_PartialRegeneration(t *testing.T) {
-	t.Parallel()
-	env := NewIntegrationEnvironment(t)
-	defer env.Cleanup()
+    t.Parallel()
+    env := NewIntegrationEnvironment(t)
+    defer env.Cleanup()
 
-	// Create initial model
-	env.CreateModelFile("blog.go", GenerateBlogModel())
-	RegisterTestModules(t, env.Runtime, parser.New(), generator.New())
+    // Create initial model
+    env.CreateModelFile("blog.go", GenerateBlogModel())
+    RegisterTestModules(t, env.Runtime, parser.New(), generator.New())
 
-	// First generation
-	if err := ExecutePipeline(t, env); err != nil {
-		t.Fatalf("first pipeline failed: %v", err)
-	}
+    // First generation
+    if err := ExecutePipeline(t, env); err != nil {
+        t.Fatalf("first pipeline failed: %v", err)
+    }
 
-	// Add new model
-	env.CreateModelFile("comment.go", GenerateCommentModel())
+    // Add new model
+    env.CreateModelFile("comment.go", GenerateCommentModel())
 
-	// Regenerate (should handle incremental update)
-	if err := ExecutePipeline(t, env); err != nil {
-		t.Fatalf("second pipeline failed: %v", err)
-	}
+    // Regenerate (should handle incremental update)
+    if err := ExecutePipeline(t, env); err != nil {
+        t.Fatalf("second pipeline failed: %v", err)
+    }
 
-	// Validate both models processed
-	AssertFileExists(t, filepath.Join(env.Config.Paths.Generated, "blog.go"))
-	AssertFileExists(t, filepath.Join(env.Config.Paths.Generated, "comment.go"))
+    // Validate both models processed
+    AssertFileExists(t, filepath.Join(env.Config.Paths.Generated, "blog.go"))
+    AssertFileExists(t, filepath.Join(env.Config.Paths.Generated, "comment.go"))
 }
 ```
 
@@ -735,27 +735,27 @@ func TestPipeline_PartialRegeneration(t *testing.T) {
 
 ```go
 func TestModuleLifecycle_CompleteSequence(t *testing.T) {
-	t.Parallel()
-	env := NewIntegrationEnvironment(t)
-	defer env.Cleanup()
+    t.Parallel()
+    env := NewIntegrationEnvironment(t)
+    defer env.Cleanup()
 
-	module := NewTestModule("test", []string{}, core.PriorityNormal)
+    module := NewTestModule("test", []string{}, core.PriorityNormal)
 
-	RegisterTestModules(t, env.Runtime, module)
+    RegisterTestModules(t, env.Runtime, module)
 
-	// Execute
-	if err := ExecutePipeline(t, env); err != nil {
-		t.Fatalf("pipeline failed: %v", err)
-	}
+    // Execute
+    if err := ExecutePipeline(t, env); err != nil {
+        t.Fatalf("pipeline failed: %v", err)
+    }
 
-	// Validate lifecycle
-	if !module.initCalled {
-		t.Fatal("Init() was not called")
-	}
-	if !module.executed {
-		t.Fatal("Process() was not called")
-	}
-	// Shutdown called by runtime cleanup
+    // Validate lifecycle
+    if !module.initCalled {
+        t.Fatal("Init() was not called")
+    }
+    if !module.executed {
+        t.Fatal("Process() was not called")
+    }
+    // Shutdown called by runtime cleanup
 }
 ```
 
@@ -771,32 +771,32 @@ func TestModuleLifecycle_CompleteSequence(t *testing.T) {
 
 ```go
 func TestModuleLifecycle_DependencyOrdering(t *testing.T) {
-	t.Parallel()
-	env := NewIntegrationEnvironment(t)
-	defer env.Cleanup()
+    t.Parallel()
+    env := NewIntegrationEnvironment(t)
+    defer env.Cleanup()
 
-	// Create dependency chain: A → B → C
-	moduleA := NewTestModule("A", []string{}, core.PriorityNormal)
-	moduleB := NewTestModule("B", []string{"A"}, core.PriorityNormal)
-	moduleC := NewTestModule("C", []string{"B"}, core.PriorityNormal)
+    // Create dependency chain: A → B → C
+    moduleA := NewTestModule("A", []string{}, core.PriorityNormal)
+    moduleB := NewTestModule("B", []string{"A"}, core.PriorityNormal)
+    moduleC := NewTestModule("C", []string{"B"}, core.PriorityNormal)
 
-	RegisterTestModules(t, env.Runtime, moduleC, moduleA, moduleB) // Random order
+    RegisterTestModules(t, env.Runtime, moduleC, moduleA, moduleB) // Random order
 
-	if err := ExecutePipeline(t, env); err != nil {
-		t.Fatalf("pipeline failed: %v", err)
-	}
+    if err := ExecutePipeline(t, env); err != nil {
+        t.Fatalf("pipeline failed: %v", err)
+    }
 
-	// Validate execution order: A before B before C
-	timeA, _ := env.Context.Get("A.time")
-	timeB, _ := env.Context.Get("B.time")
-	timeC, _ := env.Context.Get("C.time")
+    // Validate execution order: A before B before C
+    timeA, _ := env.Context.Get("A.time")
+    timeB, _ := env.Context.Get("B.time")
+    timeC, _ := env.Context.Get("C.time")
 
-	if timeA.(time.Time).After(timeB.(time.Time)) {
-		t.Fatal("A did not execute before B")
-	}
-	if timeB.(time.Time).After(timeC.(time.Time)) {
-		t.Fatal("B did not execute before C")
-	}
+    if timeA.(time.Time).After(timeB.(time.Time)) {
+        t.Fatal("A did not execute before B")
+    }
+    if timeB.(time.Time).After(timeC.(time.Time)) {
+        t.Fatal("B did not execute before C")
+    }
 }
 ```
 
@@ -812,40 +812,40 @@ func TestModuleLifecycle_DependencyOrdering(t *testing.T) {
 
 ```go
 func TestModuleLifecycle_PriorityResolution(t *testing.T) {
-	t.Parallel()
-	env := NewIntegrationEnvironment(t)
-	defer env.Cleanup()
+    t.Parallel()
+    env := NewIntegrationEnvironment(t)
+    defer env.Cleanup()
 
-	// Create modules with different priorities (no dependencies)
-	moduleP0 := NewTestModule("P0", []string{}, core.PriorityCritical)
-	moduleP1 := NewTestModule("P1", []string{}, core.PriorityHigh)
-	moduleP2 := NewTestModule("P2", []string{}, core.PriorityNormal)
-	moduleP3 := NewTestModule("P3", []string{}, core.PriorityLow)
+    // Create modules with different priorities (no dependencies)
+    moduleP0 := NewTestModule("P0", []string{}, core.PriorityCritical)
+    moduleP1 := NewTestModule("P1", []string{}, core.PriorityHigh)
+    moduleP2 := NewTestModule("P2", []string{}, core.PriorityNormal)
+    moduleP3 := NewTestModule("P3", []string{}, core.PriorityLow)
 
-	RegisterTestModules(t, env.Runtime, moduleP3, moduleP1, moduleP2, moduleP0)
+    RegisterTestModules(t, env.Runtime, moduleP3, moduleP1, moduleP2, moduleP0)
 
-	if err := ExecutePipeline(t, env); err != nil {
-		t.Fatalf("pipeline failed: %v", err)
-	}
+    if err := ExecutePipeline(t, env); err != nil {
+        t.Fatalf("pipeline failed: %v", err)
+    }
 
-	// Validate priority order: P0 → P1 → P2 → P3
-	timeP0, _ := env.Context.Get("P0.time")
-	timeP1, _ := env.Context.Get("P1.time")
-	timeP2, _ := env.Context.Get("P2.time")
-	timeP3, _ := env.Context.Get("P3.time")
+    // Validate priority order: P0 → P1 → P2 → P3
+    timeP0, _ := env.Context.Get("P0.time")
+    timeP1, _ := env.Context.Get("P1.time")
+    timeP2, _ := env.Context.Get("P2.time")
+    timeP3, _ := env.Context.Get("P3.time")
 
-	times := []time.Time{
-		timeP0.(time.Time),
-		timeP1.(time.Time),
-		timeP2.(time.Time),
-		timeP3.(time.Time),
-	}
+    times := []time.Time{
+        timeP0.(time.Time),
+        timeP1.(time.Time),
+        timeP2.(time.Time),
+        timeP3.(time.Time),
+    }
 
-	for i := 0; i < len(times)-1; i++ {
-		if times[i].After(times[i+1]) {
-			t.Fatalf("Priority order violated: P%d executed after P%d", i, i+1)
-		}
-	}
+    for i := 0; i < len(times)-1; i++ {
+        if times[i].After(times[i+1]) {
+            t.Fatalf("Priority order violated: P%d executed after P%d", i, i+1)
+        }
+    }
 }
 ```
 
@@ -861,41 +861,41 @@ func TestModuleLifecycle_PriorityResolution(t *testing.T) {
 
 ```go
 func TestModuleLifecycle_CircularDependencyDetection(t *testing.T) {
-	t.Parallel()
-	env := NewIntegrationEnvironment(t)
-	defer env.Cleanup()
+    t.Parallel()
+    env := NewIntegrationEnvironment(t)
+    defer env.Cleanup()
 
-	// Create circular dependency: A → B → C → A
-	moduleA := NewTestModule("A", []string{"C"}, core.PriorityNormal)
-	moduleB := NewTestModule("B", []string{"A"}, core.PriorityNormal)
-	moduleC := NewTestModule("C", []string{"B"}, core.PriorityNormal)
+    // Create circular dependency: A → B → C → A
+    moduleA := NewTestModule("A", []string{"C"}, core.PriorityNormal)
+    moduleB := NewTestModule("B", []string{"A"}, core.PriorityNormal)
+    moduleC := NewTestModule("C", []string{"B"}, core.PriorityNormal)
 
-	// Registration should fail
-	err := env.Runtime.Register(moduleA)
-	if err != nil {
-		t.Fatalf("failed to register A: %v", err)
-	}
+    // Registration should fail
+    err := env.Runtime.Register(moduleA)
+    if err != nil {
+        t.Fatalf("failed to register A: %v", err)
+    }
 
-	err = env.Runtime.Register(moduleB)
-	if err != nil {
-		t.Fatalf("failed to register B: %v", err)
-	}
+    err = env.Runtime.Register(moduleB)
+    if err != nil {
+        t.Fatalf("failed to register B: %v", err)
+    }
 
-	err = env.Runtime.Register(moduleC)
-	if err != nil {
-		t.Fatalf("failed to register C: %v", err)
-	}
+    err = env.Runtime.Register(moduleC)
+    if err != nil {
+        t.Fatalf("failed to register C: %v", err)
+    }
 
-	// Validation should detect cycle
-	err = env.Runtime.Validate()
-	if err == nil {
-		t.Fatal("expected circular dependency error, got nil")
-	}
+    // Validation should detect cycle
+    err = env.Runtime.Validate()
+    if err == nil {
+        t.Fatal("expected circular dependency error, got nil")
+    }
 
-	if !containsString(err.Error(), "circular dependency") &&
-		!containsString(err.Error(), "cycle") {
-		t.Fatalf("unexpected error message: %v", err)
-	}
+    if !containsString(err.Error(), "circular dependency") &&
+        !containsString(err.Error(), "cycle") {
+        t.Fatalf("unexpected error message: %v", err)
+    }
 }
 ```
 
@@ -911,27 +911,27 @@ func TestModuleLifecycle_CircularDependencyDetection(t *testing.T) {
 
 ```go
 func TestModuleLifecycle_SelfDependencyDetection(t *testing.T) {
-	t.Parallel()
-	env := NewIntegrationEnvironment(t)
-	defer env.Cleanup()
+    t.Parallel()
+    env := NewIntegrationEnvironment(t)
+    defer env.Cleanup()
 
-	// Create self-referencing module: A → A
-	moduleA := NewTestModule("A", []string{"A"}, core.PriorityNormal)
+    // Create self-referencing module: A → A
+    moduleA := NewTestModule("A", []string{"A"}, core.PriorityNormal)
 
-	err := env.Runtime.Register(moduleA)
-	if err != nil {
-		t.Fatalf("failed to register A: %v", err)
-	}
+    err := env.Runtime.Register(moduleA)
+    if err != nil {
+        t.Fatalf("failed to register A: %v", err)
+    }
 
-	// Validation should detect self-reference
-	err = env.Runtime.Validate()
-	if err == nil {
-		t.Fatal("expected self-dependency error, got nil")
-	}
+    // Validation should detect self-reference
+    err = env.Runtime.Validate()
+    if err == nil {
+        t.Fatal("expected self-dependency error, got nil")
+    }
 
-	if !containsString(err.Error(), "self") || !containsString(err.Error(), "dependency") {
-		t.Fatalf("unexpected error message: %v", err)
-	}
+    if !containsString(err.Error(), "self") || !containsString(err.Error(), "dependency") {
+        t.Fatalf("unexpected error message: %v", err)
+    }
 }
 ```
 
@@ -947,34 +947,34 @@ func TestModuleLifecycle_SelfDependencyDetection(t *testing.T) {
 
 ```go
 func TestModuleLifecycle_ParallelExecution(t *testing.T) {
-	t.Parallel()
-	env := NewIntegrationEnvironment(t)
-	defer env.Cleanup()
+    t.Parallel()
+    env := NewIntegrationEnvironment(t)
+    defer env.Cleanup()
 
-	// Create 10 independent modules (no dependencies)
-	modules := make([]core.Module, 10)
-	for i := 0; i < 10; i++ {
-		name := fmt.Sprintf("Module%d", i)
-		modules[i] = NewTestModule(name, []string{}, core.PriorityNormal)
-	}
+    // Create 10 independent modules (no dependencies)
+    modules := make([]core.Module, 10)
+    for i := 0; i < 10; i++ {
+        name := fmt.Sprintf("Module%d", i)
+        modules[i] = NewTestModule(name, []string{}, core.PriorityNormal)
+    }
 
-	RegisterTestModules(t, env.Runtime, modules...)
+    RegisterTestModules(t, env.Runtime, modules...)
 
-	start := time.Now()
-	if err := ExecutePipeline(t, env); err != nil {
-		t.Fatalf("pipeline failed: %v", err)
-	}
-	elapsed := time.Since(start)
+    start := time.Now()
+    if err := ExecutePipeline(t, env); err != nil {
+        t.Fatalf("pipeline failed: %v", err)
+    }
+    elapsed := time.Since(start)
 
-	// If parallel, should be faster than sequential
-	// (This is a weak test since modules are lightweight)
-	t.Logf("Executed 10 independent modules in %v", elapsed)
+    // If parallel, should be faster than sequential
+    // (This is a weak test since modules are lightweight)
+    t.Logf("Executed 10 independent modules in %v", elapsed)
 
-	// All modules should have executed
-	for i := 0; i < 10; i++ {
-		key := fmt.Sprintf("Module%d.executed", i)
-		AssertContextContains(t, env.Context, key)
-	}
+    // All modules should have executed
+    for i := 0; i < 10; i++ {
+        key := fmt.Sprintf("Module%d.executed", i)
+        AssertContextContains(t, env.Context, key)
+    }
 }
 ```
 
@@ -1004,25 +1004,25 @@ func TestModuleLifecycle_ParallelExecution(t *testing.T) {
 
 ```go
 func TestConfig_DefaultValues(t *testing.T) {
-	t.Parallel()
+    t.Parallel()
 
-	cfg := core.DefaultConfig()
+    cfg := core.DefaultConfig()
 
-	// Validate default values
-	if cfg.Project.Name == "" {
-		t.Error("default project name is empty")
-	}
-	if cfg.Paths.Models == "" {
-		t.Error("default models path is empty")
-	}
-	if cfg.Logging.Level == "" {
-		t.Error("default logging level is empty")
-	}
+    // Validate default values
+    if cfg.Project.Name == "" {
+        t.Error("default project name is empty")
+    }
+    if cfg.Paths.Models == "" {
+        t.Error("default models path is empty")
+    }
+    if cfg.Logging.Level == "" {
+        t.Error("default logging level is empty")
+    }
 
-	// Validate sensible defaults
-	if cfg.Logging.Level != "info" && cfg.Logging.Level != "debug" {
-		t.Errorf("unexpected default logging level: %s", cfg.Logging.Level)
-	}
+    // Validate sensible defaults
+    if cfg.Logging.Level != "info" && cfg.Logging.Level != "debug" {
+        t.Errorf("unexpected default logging level: %s", cfg.Logging.Level)
+    }
 }
 ```
 
@@ -1039,10 +1039,10 @@ func TestConfig_DefaultValues(t *testing.T) {
 
 ```go
 func TestConfig_CustomYAMLOverride(t *testing.T) {
-	t.Parallel()
+    t.Parallel()
 
-	tmpDir := t.TempDir()
-	configContent := `
+    tmpDir := t.TempDir()
+    configContent := `
 project:
   name: "customapp"
   module: "github.com/test/customapp"
@@ -1055,23 +1055,23 @@ logging:
   level: "debug"
   format: "json"
 `
-	configPath := filepath.Join(tmpDir, "gometa.yaml")
-	if err := os.WriteFile(configPath, []byte(configContent), 0644); err != nil {
-		t.Fatalf("failed to write config: %v", err)
-	}
+    configPath := filepath.Join(tmpDir, "gometa.yaml")
+    if err := os.WriteFile(configPath, []byte(configContent), 0644); err != nil {
+        t.Fatalf("failed to write config: %v", err)
+    }
 
-	cfg, err := core.LoadConfig(configPath)
-	if err != nil {
-		t.Fatalf("failed to load config: %v", err)
-	}
+    cfg, err := core.LoadConfig(configPath)
+    if err != nil {
+        t.Fatalf("failed to load config: %v", err)
+    }
 
-	// Validate custom values
-	if cfg.Project.Name != "customapp" {
-		t.Errorf("expected project name 'customapp', got '%s'", cfg.Project.Name)
-	}
-	if cfg.Logging.Level != "debug" {
-		t.Errorf("expected logging level 'debug', got '%s'", cfg.Logging.Level)
-	}
+    // Validate custom values
+    if cfg.Project.Name != "customapp" {
+        t.Errorf("expected project name 'customapp', got '%s'", cfg.Project.Name)
+    }
+    if cfg.Logging.Level != "debug" {
+        t.Errorf("expected logging level 'debug', got '%s'", cfg.Logging.Level)
+    }
 }
 ```
 
@@ -1087,22 +1087,22 @@ logging:
 
 ```go
 func TestConfig_EnvironmentVariables(t *testing.T) {
-	t.Parallel()
+    t.Parallel()
 
-	// Set environment variables
-	os.Setenv("GOMETA_PROJECT_NAME", "envapp")
-	os.Setenv("GOMETA_LOGGING_LEVEL", "error")
-	defer func() {
-		os.Unsetenv("GOMETA_PROJECT_NAME")
-		os.Unsetenv("GOMETA_LOGGING_LEVEL")
-	}()
+    // Set environment variables
+    os.Setenv("GOMETA_PROJECT_NAME", "envapp")
+    os.Setenv("GOMETA_LOGGING_LEVEL", "error")
+    defer func() {
+        os.Unsetenv("GOMETA_PROJECT_NAME")
+        os.Unsetenv("GOMETA_LOGGING_LEVEL")
+    }()
 
-	cfg := core.DefaultConfig()
-	// LoadConfigWithEnv() or similar method
+    cfg := core.DefaultConfig()
+    // LoadConfigWithEnv() or similar method
 
-	// Validate environment variable precedence
-	// (Implementation depends on how env vars are handled)
-	// Placeholder for actual validation
+    // Validate environment variable precedence
+    // (Implementation depends on how env vars are handled)
+    // Placeholder for actual validation
 }
 ```
 
@@ -1118,63 +1118,63 @@ func TestConfig_EnvironmentVariables(t *testing.T) {
 
 ```go
 func TestConfig_InvalidMissingRequiredFields(t *testing.T) {
-	t.Parallel()
+    t.Parallel()
 
-	tests := []struct {
-		name          string
-		configYAML    string
-		expectedError string
-	}{
-		{
-			name: "missing project name",
-			configYAML: `
+    tests := []struct {
+        name          string
+        configYAML    string
+        expectedError string
+    }{
+        {
+            name: "missing project name",
+            configYAML: `
 project:
   module: "test"
 paths:
   models: "/tmp/models"
 `,
-			expectedError: "project.name",
-		},
-		{
-			name: "missing project module",
-			configYAML: `
+            expectedError: "project.name",
+        },
+        {
+            name: "missing project module",
+            configYAML: `
 project:
   name: "test"
 paths:
   models: "/tmp/models"
 `,
-			expectedError: "project.module",
-		},
-		{
-			name: "missing paths.models",
-			configYAML: `
+            expectedError: "project.module",
+        },
+        {
+            name: "missing paths.models",
+            configYAML: `
 project:
   name: "test"
   module: "test"
 `,
-			expectedError: "paths.models",
-		},
-	}
+            expectedError: "paths.models",
+        },
+    }
 
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			tmpDir := t.TempDir()
-			configPath := filepath.Join(tmpDir, "gometa.yaml")
-			if err := os.WriteFile(configPath, []byte(tt.configYAML), 0644); err != nil {
-				t.Fatalf("failed to write config: %v", err)
-			}
+    for _, tt := range tests {
+        t.Run(tt.name, func(t *testing.T) {
+            tmpDir := t.TempDir()
+            configPath := filepath.Join(tmpDir, "gometa.yaml")
+            if err := os.WriteFile(configPath, []byte(tt.configYAML), 0644); err != nil {
+                t.Fatalf("failed to write config: %v", err)
+            }
 
-			_, err := core.LoadConfig(configPath)
-			if err == nil {
-				t.Fatal("expected error but got nil")
-			}
+            _, err := core.LoadConfig(configPath)
+            if err == nil {
+                t.Fatal("expected error but got nil")
+            }
 
-			if !containsString(err.Error(), tt.expectedError) {
-				t.Fatalf("expected error containing %q, got: %v",
-					tt.expectedError, err)
-			}
-		})
-	}
+            if !containsString(err.Error(), tt.expectedError) {
+                t.Fatalf("expected error containing %q, got: %v",
+                    tt.expectedError, err)
+            }
+        })
+    }
 }
 ```
 
@@ -1190,30 +1190,30 @@ project:
 
 ```go
 func TestConfig_InvalidMalformedYAML(t *testing.T) {
-	t.Parallel()
+    t.Parallel()
 
-	tmpDir := t.TempDir()
-	configContent := `
+    tmpDir := t.TempDir()
+    configContent := `
 project:
   name: "test
   module: unclosed string
 paths
   models: invalid yaml
 `
-	configPath := filepath.Join(tmpDir, "gometa.yaml")
-	if err := os.WriteFile(configPath, []byte(configContent), 0644); err != nil {
-		t.Fatalf("failed to write config: %v", err)
-	}
+    configPath := filepath.Join(tmpDir, "gometa.yaml")
+    if err := os.WriteFile(configPath, []byte(configContent), 0644); err != nil {
+        t.Fatalf("failed to write config: %v", err)
+    }
 
-	_, err := core.LoadConfig(configPath)
-	if err == nil {
-		t.Fatal("expected YAML parsing error, got nil")
-	}
+    _, err := core.LoadConfig(configPath)
+    if err == nil {
+        t.Fatal("expected YAML parsing error, got nil")
+    }
 
-	// Validate error mentions YAML or parsing
-	if !containsString(err.Error(), "yaml") && !containsString(err.Error(), "parse") {
-		t.Fatalf("unexpected error message: %v", err)
-	}
+    // Validate error mentions YAML or parsing
+    if !containsString(err.Error(), "yaml") && !containsString(err.Error(), "parse") {
+        t.Fatalf("unexpected error message: %v", err)
+    }
 }
 ```
 
@@ -1229,46 +1229,46 @@ paths
 
 ```go
 func TestConfig_ValidationRules(t *testing.T) {
-	t.Parallel()
+    t.Parallel()
 
-	tests := []struct {
-		name          string
-		setupConfig   func(*core.Config)
-		expectedError string
-	}{
-		{
-			name: "generated equals models",
-			setupConfig: func(cfg *core.Config) {
-				cfg.Paths.Models = "/tmp/same"
-				cfg.Paths.Generated = "/tmp/same"
-			},
-			expectedError: "generated and models directories cannot be the same",
-		},
-		{
-			name: "invalid logging level",
-			setupConfig: func(cfg *core.Config) {
-				cfg.Logging.Level = "invalid"
-			},
-			expectedError: "invalid logging level",
-		},
-	}
+    tests := []struct {
+        name          string
+        setupConfig   func(*core.Config)
+        expectedError string
+    }{
+        {
+            name: "generated equals models",
+            setupConfig: func(cfg *core.Config) {
+                cfg.Paths.Models = "/tmp/same"
+                cfg.Paths.Generated = "/tmp/same"
+            },
+            expectedError: "generated and models directories cannot be the same",
+        },
+        {
+            name: "invalid logging level",
+            setupConfig: func(cfg *core.Config) {
+                cfg.Logging.Level = "invalid"
+            },
+            expectedError: "invalid logging level",
+        },
+    }
 
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			cfg := core.DefaultConfig()
-			tt.setupConfig(cfg)
+    for _, tt := range tests {
+        t.Run(tt.name, func(t *testing.T) {
+            cfg := core.DefaultConfig()
+            tt.setupConfig(cfg)
 
-			err := core.ValidateConfig(cfg)
-			if err == nil {
-				t.Fatal("expected validation error, got nil")
-			}
+            err := core.ValidateConfig(cfg)
+            if err == nil {
+                t.Fatal("expected validation error, got nil")
+            }
 
-			if !containsString(err.Error(), tt.expectedError) {
-				t.Fatalf("expected error containing %q, got: %v",
-					tt.expectedError, err)
-			}
-		})
-	}
+            if !containsString(err.Error(), tt.expectedError) {
+                t.Fatalf("expected error containing %q, got: %v",
+                    tt.expectedError, err)
+            }
+        })
+    }
 }
 ```
 
@@ -1284,38 +1284,38 @@ func TestConfig_ValidationRules(t *testing.T) {
 
 ```go
 func TestConfig_MergePrecedence(t *testing.T) {
-	t.Parallel()
+    t.Parallel()
 
-	// Create config file with custom values
-	tmpDir := t.TempDir()
-	configContent := `
+    // Create config file with custom values
+    tmpDir := t.TempDir()
+    configContent := `
 project:
   name: "fileapp"
 
 logging:
   level: "info"
 `
-	configPath := filepath.Join(tmpDir, "gometa.yaml")
-	if err := os.WriteFile(configPath, []byte(configContent), 0644); err != nil {
-		t.Fatalf("failed to write config: %v", err)
-	}
+    configPath := filepath.Join(tmpDir, "gometa.yaml")
+    if err := os.WriteFile(configPath, []byte(configContent), 0644); err != nil {
+        t.Fatalf("failed to write config: %v", err)
+    }
 
-	// Set environment variable (should override file)
-	os.Setenv("GOMETA_PROJECT_NAME", "envapp")
-	defer os.Unsetenv("GOMETA_PROJECT_NAME")
+    // Set environment variable (should override file)
+    os.Setenv("GOMETA_PROJECT_NAME", "envapp")
+    defer os.Unsetenv("GOMETA_PROJECT_NAME")
 
-	cfg, err := core.LoadConfigWithEnv(configPath)
-	if err != nil {
-		t.Fatalf("failed to load config: %v", err)
-	}
+    cfg, err := core.LoadConfigWithEnv(configPath)
+    if err != nil {
+        t.Fatalf("failed to load config: %v", err)
+    }
 
-	// Validate precedence: env > file > defaults
-	if cfg.Project.Name != "envapp" {
-		t.Errorf("expected project name from env 'envapp', got '%s'", cfg.Project.Name)
-	}
-	if cfg.Logging.Level != "info" {
-		t.Errorf("expected logging level from file 'info', got '%s'", cfg.Logging.Level)
-	}
+    // Validate precedence: env > file > defaults
+    if cfg.Project.Name != "envapp" {
+        t.Errorf("expected project name from env 'envapp', got '%s'", cfg.Project.Name)
+    }
+    if cfg.Logging.Level != "info" {
+        t.Errorf("expected logging level from file 'info', got '%s'", cfg.Logging.Level)
+    }
 }
 ```
 
@@ -1345,37 +1345,37 @@ logging:
 
 ```go
 func TestErrorHandling_ModuleFailureIsolation(t *testing.T) {
-	t.Parallel()
-	env := NewIntegrationEnvironment(t)
-	defer env.Cleanup()
+    t.Parallel()
+    env := NewIntegrationEnvironment(t)
+    defer env.Cleanup()
 
-	// Create modules: A (success) → B (fail) → C (success)
-	moduleA := NewTestModule("A", []string{}, core.PriorityNormal)
-	moduleB := NewFailingTestModule("B", "process")
-	moduleB.deps = []string{"A"}
-	moduleC := NewTestModule("C", []string{"B"}, core.PriorityNormal)
+    // Create modules: A (success) → B (fail) → C (success)
+    moduleA := NewTestModule("A", []string{}, core.PriorityNormal)
+    moduleB := NewFailingTestModule("B", "process")
+    moduleB.deps = []string{"A"}
+    moduleC := NewTestModule("C", []string{"B"}, core.PriorityNormal)
 
-	RegisterTestModules(t, env.Runtime, moduleA, moduleB, moduleC)
+    RegisterTestModules(t, env.Runtime, moduleA, moduleB, moduleC)
 
-	// Execute - should fail at B
-	err := ExecutePipeline(t, env)
-	if err == nil {
-		t.Fatal("expected pipeline failure, got nil")
-	}
+    // Execute - should fail at B
+    err := ExecutePipeline(t, env)
+    if err == nil {
+        t.Fatal("expected pipeline failure, got nil")
+    }
 
-	// Validate:
-	// - A executed successfully
-	// - B failed
-	// - C did not execute (depends on B)
-	if !moduleA.executed {
-		t.Error("moduleA should have executed")
-	}
-	if moduleB.executed {
-		t.Error("moduleB should have failed before completion")
-	}
-	if moduleC.executed {
-		t.Error("moduleC should not execute after B failure")
-	}
+    // Validate:
+    // - A executed successfully
+    // - B failed
+    // - C did not execute (depends on B)
+    if !moduleA.executed {
+        t.Error("moduleA should have executed")
+    }
+    if moduleB.executed {
+        t.Error("moduleB should have failed before completion")
+    }
+    if moduleC.executed {
+        t.Error("moduleC should not execute after B failure")
+    }
 }
 ```
 
@@ -1392,33 +1392,33 @@ func TestErrorHandling_ModuleFailureIsolation(t *testing.T) {
 
 ```go
 func TestErrorHandling_TransactionRollback(t *testing.T) {
-	t.Parallel()
-	env := NewIntegrationEnvironment(t)
-	defer env.Cleanup()
+    t.Parallel()
+    env := NewIntegrationEnvironment(t)
+    defer env.Cleanup()
 
-	// Begin transaction
-	tx := env.Context.BeginTransaction()
+    // Begin transaction
+    tx := env.Context.BeginTransaction()
 
-	// Set multiple values
-	tx.Set("key1", "value1")
-	tx.Set("key2", "value2")
-	tx.Set("key3", "value3")
+    // Set multiple values
+    tx.Set("key1", "value1")
+    tx.Set("key2", "value2")
+    tx.Set("key3", "value3")
 
-	// Simulate validation failure
-	if true { // Validation fails
-		tx.Rollback()
-	}
+    // Simulate validation failure
+    if true { // Validation fails
+        tx.Rollback()
+    }
 
-	// Verify rollback: none of the keys should exist
-	if _, ok := env.Context.Get("key1"); ok {
-		t.Error("key1 should not exist after rollback")
-	}
-	if _, ok := env.Context.Get("key2"); ok {
-		t.Error("key2 should not exist after rollback")
-	}
-	if _, ok := env.Context.Get("key3"); ok {
-		t.Error("key3 should not exist after rollback")
-	}
+    // Verify rollback: none of the keys should exist
+    if _, ok := env.Context.Get("key1"); ok {
+        t.Error("key1 should not exist after rollback")
+    }
+    if _, ok := env.Context.Get("key2"); ok {
+        t.Error("key2 should not exist after rollback")
+    }
+    if _, ok := env.Context.Get("key3"); ok {
+        t.Error("key3 should not exist after rollback")
+    }
 }
 ```
 
@@ -1434,44 +1434,44 @@ func TestErrorHandling_TransactionRollback(t *testing.T) {
 
 ```go
 func TestErrorHandling_EventBusErrorIsolation(t *testing.T) {
-	t.Parallel()
-	env := NewIntegrationEnvironment(t)
-	defer env.Cleanup()
+    t.Parallel()
+    env := NewIntegrationEnvironment(t)
+    defer env.Cleanup()
 
-	// Subscribe multiple handlers, one will fail
-	received1 := false
-	received2 := false
-	received3 := false
+    // Subscribe multiple handlers, one will fail
+    received1 := false
+    received2 := false
+    received3 := false
 
-	env.Context.EventBus.Subscribe("test.event", func(data interface{}) {
-		received1 = true
-	})
+    env.Context.EventBus.Subscribe("test.event", func(data interface{}) {
+        received1 = true
+    })
 
-	env.Context.EventBus.Subscribe("test.event", func(data interface{}) {
-		received2 = true
-		panic("subscriber failure") // Simulate error
-	})
+    env.Context.EventBus.Subscribe("test.event", func(data interface{}) {
+        received2 = true
+        panic("subscriber failure") // Simulate error
+    })
 
-	env.Context.EventBus.Subscribe("test.event", func(data interface{}) {
-		received3 = true
-	})
+    env.Context.EventBus.Subscribe("test.event", func(data interface{}) {
+        received3 = true
+    })
 
-	// Publish event
-	env.Context.EventBus.Publish("test.event", "test data")
+    // Publish event
+    env.Context.EventBus.Publish("test.event", "test data")
 
-	// Wait for async processing
-	time.Sleep(100 * time.Millisecond)
+    // Wait for async processing
+    time.Sleep(100 * time.Millisecond)
 
-	// Validate:
-	// - Subscriber 1 received event
-	// - Subscriber 2 failed (but didn't crash)
-	// - Subscriber 3 still received event
-	if !received1 {
-		t.Error("subscriber 1 should have received event")
-	}
-	if !received3 {
-		t.Error("subscriber 3 should have received event despite subscriber 2 failure")
-	}
+    // Validate:
+    // - Subscriber 1 received event
+    // - Subscriber 2 failed (but didn't crash)
+    // - Subscriber 3 still received event
+    if !received1 {
+        t.Error("subscriber 1 should have received event")
+    }
+    if !received3 {
+        t.Error("subscriber 3 should have received event despite subscriber 2 failure")
+    }
 }
 ```
 
@@ -1487,29 +1487,29 @@ func TestErrorHandling_EventBusErrorIsolation(t *testing.T) {
 
 ```go
 func TestErrorHandling_ResourceExhaustion(t *testing.T) {
-	t.Parallel()
-	env := NewIntegrationEnvironment(t)
-	defer env.Cleanup()
+    t.Parallel()
+    env := NewIntegrationEnvironment(t)
+    defer env.Cleanup()
 
-	// Simulate disk full by making directory read-only
-	readOnlyDir := filepath.Join(env.TmpDir, "readonly")
-	if err := os.MkdirAll(readOnlyDir, 0555); err != nil {
-		t.Fatalf("failed to create readonly dir: %v", err)
-	}
+    // Simulate disk full by making directory read-only
+    readOnlyDir := filepath.Join(env.TmpDir, "readonly")
+    if err := os.MkdirAll(readOnlyDir, 0555); err != nil {
+        t.Fatalf("failed to create readonly dir: %v", err)
+    }
 
-	// Try to write to read-only directory
-	filePath := filepath.Join(readOnlyDir, "test.txt")
-	err := os.WriteFile(filePath, []byte("test"), 0644)
+    // Try to write to read-only directory
+    filePath := filepath.Join(readOnlyDir, "test.txt")
+    err := os.WriteFile(filePath, []byte("test"), 0644)
 
-	// Validate error handling
-	if err == nil {
-		t.Fatal("expected write error for readonly directory, got nil")
-	}
+    // Validate error handling
+    if err == nil {
+        t.Fatal("expected write error for readonly directory, got nil")
+    }
 
-	// Error message should be descriptive
-	if !containsString(err.Error(), "permission") {
-		t.Fatalf("unexpected error message: %v", err)
-	}
+    // Error message should be descriptive
+    if !containsString(err.Error(), "permission") {
+        t.Fatalf("unexpected error message: %v", err)
+    }
 }
 ```
 
@@ -1525,29 +1525,29 @@ func TestErrorHandling_ResourceExhaustion(t *testing.T) {
 
 ```go
 func TestErrorHandling_ParserInvalidSyntax(t *testing.T) {
-	t.Parallel()
-	env := NewIntegrationEnvironment(t)
-	defer env.Cleanup()
+    t.Parallel()
+    env := NewIntegrationEnvironment(t)
+    defer env.Cleanup()
 
-	// Create invalid Go file
-	invalidGo := `package models
+    // Create invalid Go file
+    invalidGo := `package models
 
 type Blog struct {
-	ID uint // Missing closing brace
+    ID uint // Missing closing brace
 `
-	env.CreateModelFile("invalid.go", invalidGo)
+    env.CreateModelFile("invalid.go", invalidGo)
 
-	RegisterTestModules(t, env.Runtime, parser.New())
+    RegisterTestModules(t, env.Runtime, parser.New())
 
-	err := ExecutePipeline(t, env)
-	if err == nil {
-		t.Fatal("expected parser error for invalid syntax, got nil")
-	}
+    err := ExecutePipeline(t, env)
+    if err == nil {
+        t.Fatal("expected parser error for invalid syntax, got nil")
+    }
 
-	// Validate error mentions syntax or parsing
-	if !containsString(err.Error(), "syntax") && !containsString(err.Error(), "parse") {
-		t.Fatalf("unexpected error message: %v", err)
-	}
+    // Validate error mentions syntax or parsing
+    if !containsString(err.Error(), "syntax") && !containsString(err.Error(), "parse") {
+        t.Fatalf("unexpected error message: %v", err)
+    }
 }
 ```
 
@@ -1563,13 +1563,13 @@ type Blog struct {
 
 ```go
 func TestErrorHandling_GeneratorTemplateError(t *testing.T) {
-	t.Parallel()
-	env := NewIntegrationEnvironment(t)
-	defer env.Cleanup()
+    t.Parallel()
+    env := NewIntegrationEnvironment(t)
+    defer env.Cleanup()
 
-	// Setup scenario that causes template error
-	// (Implementation depends on generator internals)
-	// Placeholder for actual test
+    // Setup scenario that causes template error
+    // (Implementation depends on generator internals)
+    // Placeholder for actual test
 }
 ```
 
@@ -1585,13 +1585,13 @@ func TestErrorHandling_GeneratorTemplateError(t *testing.T) {
 
 ```go
 func TestErrorHandling_MigrationSQLError(t *testing.T) {
-	t.Parallel()
-	env := NewIntegrationEnvironment(t)
-	defer env.Cleanup()
+    t.Parallel()
+    env := NewIntegrationEnvironment(t)
+    defer env.Cleanup()
 
-	// Create model with invalid SQL syntax in migration
-	// (Implementation depends on migration module)
-	// Placeholder for actual test
+    // Create model with invalid SQL syntax in migration
+    // (Implementation depends on migration module)
+    // Placeholder for actual test
 }
 ```
 
@@ -1607,31 +1607,31 @@ func TestErrorHandling_MigrationSQLError(t *testing.T) {
 
 ```go
 func TestErrorHandling_GracefulDegradation(t *testing.T) {
-	t.Parallel()
-	env := NewIntegrationEnvironment(t)
-	defer env.Cleanup()
+    t.Parallel()
+    env := NewIntegrationEnvironment(t)
+    defer env.Cleanup()
 
-	// Create pipeline with optional module that fails
-	moduleRequired := NewTestModule("required", []string{}, core.PriorityCritical)
-	moduleOptional := NewFailingTestModule("optional", "process")
-	moduleOptional.priority = core.PriorityLow
+    // Create pipeline with optional module that fails
+    moduleRequired := NewTestModule("required", []string{}, core.PriorityCritical)
+    moduleOptional := NewFailingTestModule("optional", "process")
+    moduleOptional.priority = core.PriorityLow
 
-	RegisterTestModules(t, env.Runtime, moduleRequired, moduleOptional)
+    RegisterTestModules(t, env.Runtime, moduleRequired, moduleOptional)
 
-	// Execute - required should succeed, optional can fail
-	err := ExecutePipeline(t, env)
+    // Execute - required should succeed, optional can fail
+    err := ExecutePipeline(t, env)
 
-	// Validate:
-	// - If optional modules can fail gracefully, err might be nil
-	// - Or error indicates which module failed
-	if err != nil && !containsString(err.Error(), "optional") {
-		t.Fatalf("unexpected error: %v", err)
-	}
+    // Validate:
+    // - If optional modules can fail gracefully, err might be nil
+    // - Or error indicates which module failed
+    if err != nil && !containsString(err.Error(), "optional") {
+        t.Fatalf("unexpected error: %v", err)
+    }
 
-	// Required module should have executed
-	if !moduleRequired.executed {
-		t.Error("required module should have executed")
-	}
+    // Required module should have executed
+    if !moduleRequired.executed {
+        t.Error("required module should have executed")
+    }
 }
 ```
 
@@ -1661,43 +1661,43 @@ func TestErrorHandling_GracefulDegradation(t *testing.T) {
 
 ```go
 func TestConcurrency_ContextThreadSafety(t *testing.T) {
-	t.Parallel()
-	env := NewIntegrationEnvironment(t)
-	defer env.Cleanup()
+    t.Parallel()
+    env := NewIntegrationEnvironment(t)
+    defer env.Cleanup()
 
-	const goroutines = 100
-	const operations = 1000
+    const goroutines = 100
+    const operations = 1000
 
-	var wg sync.WaitGroup
+    var wg sync.WaitGroup
 
-	// Concurrent writers
-	for i := 0; i < goroutines; i++ {
-		wg.Add(1)
-		go func(id int) {
-			defer wg.Done()
-			for j := 0; j < operations; j++ {
-				key := fmt.Sprintf("key_%d_%d", id, j)
-				env.Context.Set(key, j)
-			}
-		}(i)
-	}
+    // Concurrent writers
+    for i := 0; i < goroutines; i++ {
+        wg.Add(1)
+        go func(id int) {
+            defer wg.Done()
+            for j := 0; j < operations; j++ {
+                key := fmt.Sprintf("key_%d_%d", id, j)
+                env.Context.Set(key, j)
+            }
+        }(i)
+    }
 
-	// Concurrent readers
-	for i := 0; i < goroutines; i++ {
-		wg.Add(1)
-		go func(id int) {
-			defer wg.Done()
-			for j := 0; j < operations; j++ {
-				key := fmt.Sprintf("key_%d_%d", id%10, j)
-				_, _ = env.Context.Get(key)
-			}
-		}(i)
-	}
+    // Concurrent readers
+    for i := 0; i < goroutines; i++ {
+        wg.Add(1)
+        go func(id int) {
+            defer wg.Done()
+            for j := 0; j < operations; j++ {
+                key := fmt.Sprintf("key_%d_%d", id%10, j)
+                _, _ = env.Context.Get(key)
+            }
+        }(i)
+    }
 
-	wg.Wait()
+    wg.Wait()
 
-	// If we get here without -race flag errors, test passes
-	t.Log("Context operations completed successfully under concurrency")
+    // If we get here without -race flag errors, test passes
+    t.Log("Context operations completed successfully under concurrency")
 }
 ```
 
@@ -1715,51 +1715,51 @@ func TestConcurrency_ContextThreadSafety(t *testing.T) {
 
 ```go
 func TestConcurrency_EventBusHighVolume(t *testing.T) {
-	t.Parallel()
-	env := NewIntegrationEnvironment(t)
-	defer env.Cleanup()
+    t.Parallel()
+    env := NewIntegrationEnvironment(t)
+    defer env.Cleanup()
 
-	const publishers = 50
-	const subscribers = 50
-	const messagesPerPublisher = 100
+    const publishers = 50
+    const subscribers = 50
+    const messagesPerPublisher = 100
 
-	var receivedCount int32 // atomic counter
+    var receivedCount int32 // atomic counter
 
-	// Setup subscribers
-	for i := 0; i < subscribers; i++ {
-		env.Context.EventBus.Subscribe("high.volume", func(data interface{}) {
-			atomic.AddInt32(&receivedCount, 1)
-		})
-	}
+    // Setup subscribers
+    for i := 0; i < subscribers; i++ {
+        env.Context.EventBus.Subscribe("high.volume", func(data interface{}) {
+            atomic.AddInt32(&receivedCount, 1)
+        })
+    }
 
-	var wg sync.WaitGroup
+    var wg sync.WaitGroup
 
-	// Concurrent publishers
-	for i := 0; i < publishers; i++ {
-		wg.Add(1)
-		go func(id int) {
-			defer wg.Done()
-			for j := 0; j < messagesPerPublisher; j++ {
-				env.Context.EventBus.Publish("high.volume", fmt.Sprintf("msg_%d_%d", id, j))
-			}
-		}(i)
-	}
+    // Concurrent publishers
+    for i := 0; i < publishers; i++ {
+        wg.Add(1)
+        go func(id int) {
+            defer wg.Done()
+            for j := 0; j < messagesPerPublisher; j++ {
+                env.Context.EventBus.Publish("high.volume", fmt.Sprintf("msg_%d_%d", id, j))
+            }
+        }(i)
+    }
 
-	wg.Wait()
+    wg.Wait()
 
-	// Wait for async processing
-	time.Sleep(500 * time.Millisecond)
+    // Wait for async processing
+    time.Sleep(500 * time.Millisecond)
 
-	// Validate: all messages received by all subscribers
-	expectedCount := publishers * messagesPerPublisher * subscribers
-	actualCount := atomic.LoadInt32(&receivedCount)
+    // Validate: all messages received by all subscribers
+    expectedCount := publishers * messagesPerPublisher * subscribers
+    actualCount := atomic.LoadInt32(&receivedCount)
 
-	t.Logf("Expected: %d, Actual: %d", expectedCount, actualCount)
+    t.Logf("Expected: %d, Actual: %d", expectedCount, actualCount)
 
-	// Allow small tolerance due to async nature
-	if actualCount < int32(float64(expectedCount)*0.95) {
-		t.Errorf("message loss detected: expected ~%d, got %d", expectedCount, actualCount)
-	}
+    // Allow small tolerance due to async nature
+    if actualCount < int32(float64(expectedCount)*0.95) {
+        t.Errorf("message loss detected: expected ~%d, got %d", expectedCount, actualCount)
+    }
 }
 ```
 
@@ -1778,45 +1778,45 @@ func TestConcurrency_EventBusHighVolume(t *testing.T) {
 
 ```go
 func TestConcurrency_TransactionIsolation(t *testing.T) {
-	t.Parallel()
-	env := NewIntegrationEnvironment(t)
-	defer env.Cleanup()
+    t.Parallel()
+    env := NewIntegrationEnvironment(t)
+    defer env.Cleanup()
 
-	const goroutines = 50
+    const goroutines = 50
 
-	var wg sync.WaitGroup
+    var wg sync.WaitGroup
 
-	// Concurrent transactions
-	for i := 0; i < goroutines; i++ {
-		wg.Add(1)
-		go func(id int) {
-			defer wg.Done()
+    // Concurrent transactions
+    for i := 0; i < goroutines; i++ {
+        wg.Add(1)
+        go func(id int) {
+            defer wg.Done()
 
-			tx := env.Context.BeginTransaction()
-			tx.Set(fmt.Sprintf("tx_%d_key1", id), "value1")
-			tx.Set(fmt.Sprintf("tx_%d_key2", id), "value2")
+            tx := env.Context.BeginTransaction()
+            tx.Set(fmt.Sprintf("tx_%d_key1", id), "value1")
+            tx.Set(fmt.Sprintf("tx_%d_key2", id), "value2")
 
-			// Simulate work
-			time.Sleep(time.Millisecond)
+            // Simulate work
+            time.Sleep(time.Millisecond)
 
-			tx.Commit()
-		}(i)
-	}
+            tx.Commit()
+        }(i)
+    }
 
-	wg.Wait()
+    wg.Wait()
 
-	// Validate: all transactions committed successfully
-	for i := 0; i < goroutines; i++ {
-		key1 := fmt.Sprintf("tx_%d_key1", i)
-		key2 := fmt.Sprintf("tx_%d_key2", i)
+    // Validate: all transactions committed successfully
+    for i := 0; i < goroutines; i++ {
+        key1 := fmt.Sprintf("tx_%d_key1", i)
+        key2 := fmt.Sprintf("tx_%d_key2", i)
 
-		if _, ok := env.Context.Get(key1); !ok {
-			t.Errorf("transaction %d key1 missing", i)
-		}
-		if _, ok := env.Context.Get(key2); !ok {
-			t.Errorf("transaction %d key2 missing", i)
-		}
-	}
+        if _, ok := env.Context.Get(key1); !ok {
+            t.Errorf("transaction %d key1 missing", i)
+        }
+        if _, ok := env.Context.Get(key2); !ok {
+            t.Errorf("transaction %d key2 missing", i)
+        }
+    }
 }
 ```
 
@@ -1834,32 +1834,32 @@ func TestConcurrency_TransactionIsolation(t *testing.T) {
 
 ```go
 func TestConcurrency_ParallelModuleExecution(t *testing.T) {
-	t.Parallel()
-	env := NewIntegrationEnvironment(t)
-	defer env.Cleanup()
+    t.Parallel()
+    env := NewIntegrationEnvironment(t)
+    defer env.Cleanup()
 
-	// Create 20 independent modules
-	modules := make([]core.Module, 20)
-	for i := 0; i < 20; i++ {
-		name := fmt.Sprintf("Module%d", i)
-		modules[i] = NewTestModule(name, []string{}, core.PriorityNormal)
-	}
+    // Create 20 independent modules
+    modules := make([]core.Module, 20)
+    for i := 0; i < 20; i++ {
+        name := fmt.Sprintf("Module%d", i)
+        modules[i] = NewTestModule(name, []string{}, core.PriorityNormal)
+    }
 
-	RegisterTestModules(t, env.Runtime, modules...)
+    RegisterTestModules(t, env.Runtime, modules...)
 
-	start := time.Now()
-	if err := ExecutePipeline(t, env); err != nil {
-		t.Fatalf("pipeline failed: %v", err)
-	}
-	elapsed := time.Since(start)
+    start := time.Now()
+    if err := ExecutePipeline(t, env); err != nil {
+        t.Fatalf("pipeline failed: %v", err)
+    }
+    elapsed := time.Since(start)
 
-	t.Logf("Executed 20 independent modules in %v", elapsed)
+    t.Logf("Executed 20 independent modules in %v", elapsed)
 
-	// Validate all executed
-	for i := 0; i < 20; i++ {
-		key := fmt.Sprintf("Module%d.executed", i)
-		AssertContextContains(t, env.Context, key)
-	}
+    // Validate all executed
+    for i := 0; i < 20; i++ {
+        key := fmt.Sprintf("Module%d.executed", i)
+        AssertContextContains(t, env.Context, key)
+    }
 }
 ```
 
@@ -1877,44 +1877,44 @@ func TestConcurrency_ParallelModuleExecution(t *testing.T) {
 
 ```go
 func TestConcurrency_RaceConditionDetection(t *testing.T) {
-	t.Parallel()
+    t.Parallel()
 
-	// This test intentionally would fail with -race if not properly synchronized
-	// Demonstrates that -race flag is effective
+    // This test intentionally would fail with -race if not properly synchronized
+    // Demonstrates that -race flag is effective
 
-	type Counter struct {
-		mu    sync.Mutex
-		count int
-	}
+    type Counter struct {
+        mu    sync.Mutex
+        count int
+    }
 
-	counter := &Counter{}
+    counter := &Counter{}
 
-	const goroutines = 100
-	const increments = 1000
+    const goroutines = 100
+    const increments = 1000
 
-	var wg sync.WaitGroup
+    var wg sync.WaitGroup
 
-	// Concurrent increments (with proper synchronization)
-	for i := 0; i < goroutines; i++ {
-		wg.Add(1)
-		go func() {
-			defer wg.Done()
-			for j := 0; j < increments; j++ {
-				counter.mu.Lock()
-				counter.count++
-				counter.mu.Unlock()
-			}
-		}()
-	}
+    // Concurrent increments (with proper synchronization)
+    for i := 0; i < goroutines; i++ {
+        wg.Add(1)
+        go func() {
+            defer wg.Done()
+            for j := 0; j < increments; j++ {
+                counter.mu.Lock()
+                counter.count++
+                counter.mu.Unlock()
+            }
+        }()
+    }
 
-	wg.Wait()
+    wg.Wait()
 
-	expected := goroutines * increments
-	if counter.count != expected {
-		t.Errorf("counter mismatch: expected %d, got %d", expected, counter.count)
-	}
+    expected := goroutines * increments
+    if counter.count != expected {
+        t.Errorf("counter mismatch: expected %d, got %d", expected, counter.count)
+    }
 
-	t.Log("Race detection test passed (proper synchronization)")
+    t.Log("Race detection test passed (proper synchronization)")
 }
 ```
 
@@ -1932,50 +1932,50 @@ func TestConcurrency_RaceConditionDetection(t *testing.T) {
 
 ```go
 func TestConcurrency_StressTesting(t *testing.T) {
-	if testing.Short() {
-		t.Skip("skipping stress test in short mode")
-	}
+    if testing.Short() {
+        t.Skip("skipping stress test in short mode")
+    }
 
-	t.Parallel()
-	env := NewIntegrationEnvironment(t)
-	defer env.Cleanup()
+    t.Parallel()
+    env := NewIntegrationEnvironment(t)
+    defer env.Cleanup()
 
-	const goroutines = 200
-	const operations = 5000
+    const goroutines = 200
+    const operations = 5000
 
-	var wg sync.WaitGroup
+    var wg sync.WaitGroup
 
-	// High-load concurrent operations
-	for i := 0; i < goroutines; i++ {
-		wg.Add(1)
-		go func(id int) {
-			defer wg.Done()
+    // High-load concurrent operations
+    for i := 0; i < goroutines; i++ {
+        wg.Add(1)
+        go func(id int) {
+            defer wg.Done()
 
-			// Mix of operations
-			for j := 0; j < operations; j++ {
-				// Context operations
-				key := fmt.Sprintf("stress_%d_%d", id, j)
-				env.Context.Set(key, j)
-				_, _ = env.Context.Get(key)
+            // Mix of operations
+            for j := 0; j < operations; j++ {
+                // Context operations
+                key := fmt.Sprintf("stress_%d_%d", id, j)
+                env.Context.Set(key, j)
+                _, _ = env.Context.Get(key)
 
-				// Event bus operations
-				if j%10 == 0 {
-					env.Context.EventBus.Publish("stress.event", j)
-				}
+                // Event bus operations
+                if j%10 == 0 {
+                    env.Context.EventBus.Publish("stress.event", j)
+                }
 
-				// Transaction operations
-				if j%50 == 0 {
-					tx := env.Context.BeginTransaction()
-					tx.Set(fmt.Sprintf("tx_%d_%d", id, j), j)
-					tx.Commit()
-				}
-			}
-		}(i)
-	}
+                // Transaction operations
+                if j%50 == 0 {
+                    tx := env.Context.BeginTransaction()
+                    tx.Set(fmt.Sprintf("tx_%d_%d", id, j), j)
+                    tx.Commit()
+                }
+            }
+        }(i)
+    }
 
-	wg.Wait()
+    wg.Wait()
 
-	t.Logf("Stress test completed: %d goroutines × %d operations", goroutines, operations)
+    t.Logf("Stress test completed: %d goroutines × %d operations", goroutines, operations)
 }
 ```
 
@@ -2007,32 +2007,32 @@ func TestConcurrency_StressTesting(t *testing.T) {
 
 ```go
 func TestEventBus_PublishSubscribe(t *testing.T) {
-	t.Parallel()
-	env := NewIntegrationEnvironment(t)
-	defer env.Cleanup()
+    t.Parallel()
+    env := NewIntegrationEnvironment(t)
+    defer env.Cleanup()
 
-	received := false
-	var receivedData string
+    received := false
+    var receivedData string
 
-	// Subscribe
-	env.Context.EventBus.Subscribe("test.event", func(data interface{}) {
-		received = true
-		receivedData = data.(string)
-	})
+    // Subscribe
+    env.Context.EventBus.Subscribe("test.event", func(data interface{}) {
+        received = true
+        receivedData = data.(string)
+    })
 
-	// Publish
-	env.Context.EventBus.Publish("test.event", "test data")
+    // Publish
+    env.Context.EventBus.Publish("test.event", "test data")
 
-	// Wait for async processing
-	WaitForCondition(t, func() bool { return received }, time.Second, "event received")
+    // Wait for async processing
+    WaitForCondition(t, func() bool { return received }, time.Second, "event received")
 
-	// Validate
-	if !received {
-		t.Fatal("event not received")
-	}
-	if receivedData != "test data" {
-		t.Fatalf("unexpected data: %s", receivedData)
-	}
+    // Validate
+    if !received {
+        t.Fatal("event not received")
+    }
+    if receivedData != "test data" {
+        t.Fatalf("unexpected data: %s", receivedData)
+    }
 }
 ```
 
@@ -2048,40 +2048,40 @@ func TestEventBus_PublishSubscribe(t *testing.T) {
 
 ```go
 func TestEventBus_MultipleSubscribers(t *testing.T) {
-	t.Parallel()
-	env := NewIntegrationEnvironment(t)
-	defer env.Cleanup()
+    t.Parallel()
+    env := NewIntegrationEnvironment(t)
+    defer env.Cleanup()
 
-	const subscribers = 10
-	received := make([]bool, subscribers)
+    const subscribers = 10
+    received := make([]bool, subscribers)
 
-	// Subscribe multiple handlers
-	for i := 0; i < subscribers; i++ {
-		idx := i // Capture loop variable
-		env.Context.EventBus.Subscribe("multi.event", func(data interface{}) {
-			received[idx] = true
-		})
-	}
+    // Subscribe multiple handlers
+    for i := 0; i < subscribers; i++ {
+        idx := i // Capture loop variable
+        env.Context.EventBus.Subscribe("multi.event", func(data interface{}) {
+            received[idx] = true
+        })
+    }
 
-	// Publish once
-	env.Context.EventBus.Publish("multi.event", "data")
+    // Publish once
+    env.Context.EventBus.Publish("multi.event", "data")
 
-	// Wait for all subscribers
-	WaitForCondition(t, func() bool {
-		for _, r := range received {
-			if !r {
-				return false
-			}
-		}
-		return true
-	}, time.Second, "all subscribers received event")
+    // Wait for all subscribers
+    WaitForCondition(t, func() bool {
+        for _, r := range received {
+            if !r {
+                return false
+            }
+        }
+        return true
+    }, time.Second, "all subscribers received event")
 
-	// Validate all received
-	for i, r := range received {
-		if !r {
-			t.Errorf("subscriber %d did not receive event", i)
-		}
-	}
+    // Validate all received
+    for i, r := range received {
+        if !r {
+            t.Errorf("subscriber %d did not receive event", i)
+        }
+    }
 }
 ```
 
@@ -2097,40 +2097,40 @@ func TestEventBus_MultipleSubscribers(t *testing.T) {
 
 ```go
 func TestEventBus_EventOrdering(t *testing.T) {
-	t.Parallel()
-	env := NewIntegrationEnvironment(t)
-	defer env.Cleanup()
+    t.Parallel()
+    env := NewIntegrationEnvironment(t)
+    defer env.Cleanup()
 
-	var receivedOrder []int
-	var mu sync.Mutex
+    var receivedOrder []int
+    var mu sync.Mutex
 
-	env.Context.EventBus.Subscribe("order.event", func(data interface{}) {
-		mu.Lock()
-		defer mu.Unlock()
-		receivedOrder = append(receivedOrder, data.(int))
-	})
+    env.Context.EventBus.Subscribe("order.event", func(data interface{}) {
+        mu.Lock()
+        defer mu.Unlock()
+        receivedOrder = append(receivedOrder, data.(int))
+    })
 
-	// Publish in order
-	for i := 0; i < 10; i++ {
-		env.Context.EventBus.Publish("order.event", i)
-	}
+    // Publish in order
+    for i := 0; i < 10; i++ {
+        env.Context.EventBus.Publish("order.event", i)
+    }
 
-	// Wait for processing
-	WaitForCondition(t, func() bool {
-		mu.Lock()
-		defer mu.Unlock()
-		return len(receivedOrder) == 10
-	}, time.Second, "all events received")
+    // Wait for processing
+    WaitForCondition(t, func() bool {
+        mu.Lock()
+        defer mu.Unlock()
+        return len(receivedOrder) == 10
+    }, time.Second, "all events received")
 
-	// Validate order (may or may not be preserved depending on implementation)
-	mu.Lock()
-	defer mu.Unlock()
-	t.Logf("Received order: %v", receivedOrder)
+    // Validate order (may or may not be preserved depending on implementation)
+    mu.Lock()
+    defer mu.Unlock()
+    t.Logf("Received order: %v", receivedOrder)
 
-	// Check all events received (order may vary)
-	if len(receivedOrder) != 10 {
-		t.Fatalf("expected 10 events, got %d", len(receivedOrder))
-	}
+    // Check all events received (order may vary)
+    if len(receivedOrder) != 10 {
+        t.Fatalf("expected 10 events, got %d", len(receivedOrder))
+    }
 }
 ```
 
@@ -2146,41 +2146,41 @@ func TestEventBus_EventOrdering(t *testing.T) {
 
 ```go
 func TestEventBus_SubscriberError(t *testing.T) {
-	t.Parallel()
-	env := NewIntegrationEnvironment(t)
-	defer env.Cleanup()
+    t.Parallel()
+    env := NewIntegrationEnvironment(t)
+    defer env.Cleanup()
 
-	subscriber1Received := false
-	subscriber3Received := false
+    subscriber1Received := false
+    subscriber3Received := false
 
-	// Subscriber 1 (success)
-	env.Context.EventBus.Subscribe("error.event", func(data interface{}) {
-		subscriber1Received = true
-	})
+    // Subscriber 1 (success)
+    env.Context.EventBus.Subscribe("error.event", func(data interface{}) {
+        subscriber1Received = true
+    })
 
-	// Subscriber 2 (fails)
-	env.Context.EventBus.Subscribe("error.event", func(data interface{}) {
-		panic("subscriber error")
-	})
+    // Subscriber 2 (fails)
+    env.Context.EventBus.Subscribe("error.event", func(data interface{}) {
+        panic("subscriber error")
+    })
 
-	// Subscriber 3 (success)
-	env.Context.EventBus.Subscribe("error.event", func(data interface{}) {
-		subscriber3Received = true
-	})
+    // Subscriber 3 (success)
+    env.Context.EventBus.Subscribe("error.event", func(data interface{}) {
+        subscriber3Received = true
+    })
 
-	// Publish
-	env.Context.EventBus.Publish("error.event", "data")
+    // Publish
+    env.Context.EventBus.Publish("error.event", "data")
 
-	// Wait
-	time.Sleep(200 * time.Millisecond)
+    // Wait
+    time.Sleep(200 * time.Millisecond)
 
-	// Validate: subscribers 1 and 3 received despite subscriber 2 error
-	if !subscriber1Received {
-		t.Error("subscriber 1 should have received event")
-	}
-	if !subscriber3Received {
-		t.Error("subscriber 3 should have received event despite subscriber 2 failure")
-	}
+    // Validate: subscribers 1 and 3 received despite subscriber 2 error
+    if !subscriber1Received {
+        t.Error("subscriber 1 should have received event")
+    }
+    if !subscriber3Received {
+        t.Error("subscriber 3 should have received event despite subscriber 2 failure")
+    }
 }
 ```
 
@@ -2196,46 +2196,46 @@ func TestEventBus_SubscriberError(t *testing.T) {
 
 ```go
 func TestEventBus_ConcurrentPublish(t *testing.T) {
-	t.Parallel()
-	env := NewIntegrationEnvironment(t)
-	defer env.Cleanup()
+    t.Parallel()
+    env := NewIntegrationEnvironment(t)
+    defer env.Cleanup()
 
-	var receivedCount int32
+    var receivedCount int32
 
-	env.Context.EventBus.Subscribe("concurrent.event", func(data interface{}) {
-		atomic.AddInt32(&receivedCount, 1)
-	})
+    env.Context.EventBus.Subscribe("concurrent.event", func(data interface{}) {
+        atomic.AddInt32(&receivedCount, 1)
+    })
 
-	const publishers = 50
-	const messagesEach = 100
+    const publishers = 50
+    const messagesEach = 100
 
-	var wg sync.WaitGroup
+    var wg sync.WaitGroup
 
-	// Concurrent publishers
-	for i := 0; i < publishers; i++ {
-		wg.Add(1)
-		go func(id int) {
-			defer wg.Done()
-			for j := 0; j < messagesEach; j++ {
-				env.Context.EventBus.Publish("concurrent.event", fmt.Sprintf("%d:%d", id, j))
-			}
-		}(i)
-	}
+    // Concurrent publishers
+    for i := 0; i < publishers; i++ {
+        wg.Add(1)
+        go func(id int) {
+            defer wg.Done()
+            for j := 0; j < messagesEach; j++ {
+                env.Context.EventBus.Publish("concurrent.event", fmt.Sprintf("%d:%d", id, j))
+            }
+        }(i)
+    }
 
-	wg.Wait()
+    wg.Wait()
 
-	// Wait for processing
-	time.Sleep(500 * time.Millisecond)
+    // Wait for processing
+    time.Sleep(500 * time.Millisecond)
 
-	// Validate
-	expected := publishers * messagesEach
-	actual := atomic.LoadInt32(&receivedCount)
+    // Validate
+    expected := publishers * messagesEach
+    actual := atomic.LoadInt32(&receivedCount)
 
-	if actual < int32(float64(expected)*0.95) {
-		t.Errorf("message loss: expected ~%d, got %d", expected, actual)
-	}
+    if actual < int32(float64(expected)*0.95) {
+        t.Errorf("message loss: expected ~%d, got %d", expected, actual)
+    }
 
-	t.Logf("Received %d of %d messages", actual, expected)
+    t.Logf("Received %d of %d messages", actual, expected)
 }
 ```
 
@@ -2267,25 +2267,25 @@ func TestEventBus_ConcurrentPublish(t *testing.T) {
 
 ```go
 func TestTransaction_AtomicCommit(t *testing.T) {
-	t.Parallel()
-	env := NewIntegrationEnvironment(t)
-	defer env.Cleanup()
+    t.Parallel()
+    env := NewIntegrationEnvironment(t)
+    defer env.Cleanup()
 
-	// Begin transaction
-	tx := env.Context.BeginTransaction()
+    // Begin transaction
+    tx := env.Context.BeginTransaction()
 
-	// Set multiple values
-	tx.Set("key1", "value1")
-	tx.Set("key2", "value2")
-	tx.Set("key3", "value3")
+    // Set multiple values
+    tx.Set("key1", "value1")
+    tx.Set("key2", "value2")
+    tx.Set("key3", "value3")
 
-	// Commit
-	tx.Commit()
+    // Commit
+    tx.Commit()
 
-	// Validate: all values present
-	AssertContextEquals(t, env.Context, "key1", "value1")
-	AssertContextEquals(t, env.Context, "key2", "value2")
-	AssertContextEquals(t, env.Context, "key3", "value3")
+    // Validate: all values present
+    AssertContextEquals(t, env.Context, "key1", "value1")
+    AssertContextEquals(t, env.Context, "key2", "value2")
+    AssertContextEquals(t, env.Context, "key3", "value3")
 }
 ```
 
@@ -2301,27 +2301,27 @@ func TestTransaction_AtomicCommit(t *testing.T) {
 
 ```go
 func TestTransaction_Rollback(t *testing.T) {
-	t.Parallel()
-	env := NewIntegrationEnvironment(t)
-	defer env.Cleanup()
+    t.Parallel()
+    env := NewIntegrationEnvironment(t)
+    defer env.Cleanup()
 
-	// Begin transaction
-	tx := env.Context.BeginTransaction()
+    // Begin transaction
+    tx := env.Context.BeginTransaction()
 
-	// Set values
-	tx.Set("key1", "value1")
-	tx.Set("key2", "value2")
+    // Set values
+    tx.Set("key1", "value1")
+    tx.Set("key2", "value2")
 
-	// Rollback
-	tx.Rollback()
+    // Rollback
+    tx.Rollback()
 
-	// Validate: no values present
-	if _, ok := env.Context.Get("key1"); ok {
-		t.Error("key1 should not exist after rollback")
-	}
-	if _, ok := env.Context.Get("key2"); ok {
-		t.Error("key2 should not exist after rollback")
-	}
+    // Validate: no values present
+    if _, ok := env.Context.Get("key1"); ok {
+        t.Error("key1 should not exist after rollback")
+    }
+    if _, ok := env.Context.Get("key2"); ok {
+        t.Error("key2 should not exist after rollback")
+    }
 }
 ```
 
@@ -2337,29 +2337,29 @@ func TestTransaction_Rollback(t *testing.T) {
 
 ```go
 func TestTransaction_IsolationBetweenTransactions(t *testing.T) {
-	t.Parallel()
-	env := NewIntegrationEnvironment(t)
-	defer env.Cleanup()
+    t.Parallel()
+    env := NewIntegrationEnvironment(t)
+    defer env.Cleanup()
 
-	// Transaction 1
-	tx1 := env.Context.BeginTransaction()
-	tx1.Set("shared_key", "tx1_value")
+    // Transaction 1
+    tx1 := env.Context.BeginTransaction()
+    tx1.Set("shared_key", "tx1_value")
 
-	// Transaction 2 (before tx1 commits)
-	tx2 := env.Context.BeginTransaction()
-	tx2.Set("shared_key", "tx2_value")
+    // Transaction 2 (before tx1 commits)
+    tx2 := env.Context.BeginTransaction()
+    tx2.Set("shared_key", "tx2_value")
 
-	// Commit tx2 first
-	tx2.Commit()
+    // Commit tx2 first
+    tx2.Commit()
 
-	// Validate: tx2 value visible
-	AssertContextEquals(t, env.Context, "shared_key", "tx2_value")
+    // Validate: tx2 value visible
+    AssertContextEquals(t, env.Context, "shared_key", "tx2_value")
 
-	// Commit tx1
-	tx1.Commit()
+    // Commit tx1
+    tx1.Commit()
 
-	// Validate: tx1 overwrites (last commit wins)
-	AssertContextEquals(t, env.Context, "shared_key", "tx1_value")
+    // Validate: tx1 overwrites (last commit wins)
+    AssertContextEquals(t, env.Context, "shared_key", "tx1_value")
 }
 ```
 
@@ -2375,29 +2375,29 @@ func TestTransaction_IsolationBetweenTransactions(t *testing.T) {
 
 ```go
 func TestTransaction_NestedTransactions(t *testing.T) {
-	t.Parallel()
-	env := NewIntegrationEnvironment(t)
-	defer env.Cleanup()
+    t.Parallel()
+    env := NewIntegrationEnvironment(t)
+    defer env.Cleanup()
 
-	// Outer transaction
-	tx1 := env.Context.BeginTransaction()
-	tx1.Set("outer", "value1")
+    // Outer transaction
+    tx1 := env.Context.BeginTransaction()
+    tx1.Set("outer", "value1")
 
-	// Inner transaction
-	tx2 := env.Context.BeginTransaction()
-	tx2.Set("inner", "value2")
+    // Inner transaction
+    tx2 := env.Context.BeginTransaction()
+    tx2.Set("inner", "value2")
 
-	// Commit inner
-	tx2.Commit()
+    // Commit inner
+    tx2.Commit()
 
-	// Rollback outer (should not affect committed inner)
-	tx1.Rollback()
+    // Rollback outer (should not affect committed inner)
+    tx1.Rollback()
 
-	// Validate: inner committed, outer rolled back
-	if _, ok := env.Context.Get("outer"); ok {
-		t.Error("outer key should not exist after rollback")
-	}
-	AssertContextEquals(t, env.Context, "inner", "value2")
+    // Validate: inner committed, outer rolled back
+    if _, ok := env.Context.Get("outer"); ok {
+        t.Error("outer key should not exist after rollback")
+    }
+    AssertContextEquals(t, env.Context, "inner", "value2")
 }
 ```
 
@@ -2413,35 +2413,35 @@ func TestTransaction_NestedTransactions(t *testing.T) {
 
 ```go
 func TestTransaction_ConcurrentTransactions(t *testing.T) {
-	t.Parallel()
-	env := NewIntegrationEnvironment(t)
-	defer env.Cleanup()
+    t.Parallel()
+    env := NewIntegrationEnvironment(t)
+    defer env.Cleanup()
 
-	const goroutines = 50
+    const goroutines = 50
 
-	var wg sync.WaitGroup
+    var wg sync.WaitGroup
 
-	// Concurrent transactions
-	for i := 0; i < goroutines; i++ {
-		wg.Add(1)
-		go func(id int) {
-			defer wg.Done()
+    // Concurrent transactions
+    for i := 0; i < goroutines; i++ {
+        wg.Add(1)
+        go func(id int) {
+            defer wg.Done()
 
-			tx := env.Context.BeginTransaction()
-			key := fmt.Sprintf("concurrent_%d", id)
-			tx.Set(key, fmt.Sprintf("value_%d", id))
-			tx.Commit()
-		}(i)
-	}
+            tx := env.Context.BeginTransaction()
+            key := fmt.Sprintf("concurrent_%d", id)
+            tx.Set(key, fmt.Sprintf("value_%d", id))
+            tx.Commit()
+        }(i)
+    }
 
-	wg.Wait()
+    wg.Wait()
 
-	// Validate: all transactions committed
-	for i := 0; i < goroutines; i++ {
-		key := fmt.Sprintf("concurrent_%d", i)
-		expected := fmt.Sprintf("value_%d", i)
-		AssertContextEquals(t, env.Context, key, expected)
-	}
+    // Validate: all transactions committed
+    for i := 0; i < goroutines; i++ {
+        key := fmt.Sprintf("concurrent_%d", i)
+        expected := fmt.Sprintf("value_%d", i)
+        AssertContextEquals(t, env.Context, key, expected)
+    }
 }
 ```
 

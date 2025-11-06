@@ -208,7 +208,11 @@
     "dckr",
     "codeql",
     "vulns",
-    "iraveniok"
+    "iraveniok",
+    "syft",
+    "Setenv",
+    "Unsetenv",
+    "envapp"
   ],
   "ignoreWords": [],
   "import": [],

@@ -38,38 +38,38 @@ status: "partial_complete"
 package core
 
 import (
-	"fmt"
-	"runtime"
+    "fmt"
+    "runtime"
 )
 
 // Version information constants
 const (
-	Version      = "1.0.0"
-	VersionMajor = 1
-	VersionMinor = 0
-	VersionPatch = 0
+    Version      = "1.0.0"
+    VersionMajor = 1
+    VersionMinor = 0
+    VersionPatch = 0
 )
 
 // Build-time variables (set via -ldflags during build)
 var (
-	GitCommit string = "dev"
-	BuildDate string = "unknown"
+    GitCommit string = "dev"
+    BuildDate string = "unknown"
 )
 
 // FullVersion returns the complete version string with build information
 func FullVersion() string {
-	return fmt.Sprintf("v%s (commit: %s, built: %s, go: %s)",
-		Version, GitCommit, BuildDate, runtime.Version())
+    return fmt.Sprintf("v%s (commit: %s, built: %s, go: %s)",
+        Version, GitCommit, BuildDate, runtime.Version())
 }
 
 // ShortVersion returns the semantic version only
 func ShortVersion() string {
-	return fmt.Sprintf("v%s", Version)
+    return fmt.Sprintf("v%s", Version)
 }
 
 // ValidateMinGoVersion checks if the runtime Go version meets minimum requirements
 func ValidateMinGoVersion() error {
-	return nil // Placeholder - build will fail if Go version too old
+    return nil // Placeholder - build will fail if Go version too old
 }
 ```
 
@@ -97,7 +97,7 @@ $ cd GoMeta-HTTP && go test -v ./core -run TestVersion
 === RUN   TestVersionExportedAPI
 --- PASS: TestVersionExportedAPI (0.00s)
 PASS
-ok  	github.com/kousha/gometa/core	0.454s
+ok      github.com/kousha/gometa/core    0.454s
 ```
 
 **Coverage:** 100% of core/version.go
