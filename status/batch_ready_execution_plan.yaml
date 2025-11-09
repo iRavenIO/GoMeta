@@ -1,0 +1,29 @@
+batch_id: batch-ready-20251108-context-310
+execution_date: 2025-11-08T21:10:00Z
+source: github_project_ready_column
+
+batches:
+  - batch_number: 1
+    name: "Context Package (duplicate of #598-#607)"
+    tasks: [310, 311, 312, 313, 314, 315, 316, 317, 318, 319]
+    count: 10
+    priority: P0
+    series: "1.6"
+    note: "Same as #598-#607 already completed in PR #609"
+
+  - batch_number: 2
+    name: "Registry Package"
+    tasks: [320, 321, 322, 323, 324, 325, 326, 327]
+    count: 8
+    priority: P0
+    series: "1.7"
+
+  - batch_number: 3
+    name: "Pipeline Package"
+    tasks: [328, 329, 330, 331, 332]
+    count: 5
+    priority: P0
+    series: "1.8"
+
+total_tasks: 23
+execution_order: priority_then_issue_number

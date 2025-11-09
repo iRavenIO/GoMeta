@@ -1,0 +1,292 @@
+---
+task_id: "PO-305"
+issue_number: 305
+title: "[Phase 1] Task 1.5.8: Move config code from core/config.go"
+priority: P0
+size: S
+effort: "8-16 hours (2 days)"
+phase: "Phase 1 - Core Foundation Refactoring"
+milestone: "Phase 1: Core Foundation (Due: Dec 18, 2025)"
+batch_context: "Task 7 of 12 in batch-release-20251108"
+
+analysis_summary: |
+  This task completes the configuration package migration by moving all config-related
+  code from core/config.go to internal/config/ package. The internal/config package
+  is already fully implemented with schema, loader, defaults, and validation.
+
+  The migration involves:
+  1. Identifying all config code in core/config.go (375 lines)
+  2. Verifying what's already in internal/config/ (complete implementation exists)
+  3. Creating backward-compatible facade in core/config.go
+  4. Updating all imports to use internal/config (20+ files)
+  5. Ensuring zero breaking changes for existing code
+
+current_state:
+  core_config_go:
+    location: "/Users/kousha/Sites/Local/GoMeta/GoMeta-HTTP/core/config.go"
+    size: "375 lines"
+    contains:
+      - "Config struct and all sub-structs (AppConfig, ProjectConfig, etc.)"
+      - "DefaultConfig() function"
+      - "LoadConfig() and LoadConfigWithDefaults() functions"
+      - "Validation logic (Validate(), validateBusinessRules())"
+      - "Viper integration (setViperDefaults())"
+    dependencies:
+      imports:
+        - "github.com/go-playground/validator/v10"
+        - "github.com/spf13/viper"
+      used_by: "20+ files across tests, examples, and integration tests"
+
+  internal_config_package:
+    location: "/Users/kousha/Sites/Local/GoMeta/GoMeta-HTTP/internal/config/"
+    status: "Fully implemented in previous tasks"
+    files:
+      - "config.go (53 lines) - Config struct definition"
+      - "schema.go (201 lines) - Validation logic"
+      - "loader.go (145 lines) - Load() and LoadWithDefaults()"
+      - "defaults.go (237 lines) - DefaultConfig() and setViperDefaults()"
+      - "config_test.go - Unit tests"
+      - "schema_test.go - Validation tests"
+      - "loader_test.go - Loader tests"
+      - "defaults_test.go - Defaults tests"
+      - "config_integration_test.go - Integration tests"
+      - "example_test.go - Example tests"
+
+    implementation_notes:
+      schema_differences:
+        - "internal/config uses yaml tags instead of mapstructure"
+        - "Some fields are pointers (*string, *PluginsConfig) for omitempty"
+        - "Missing: AppConfig, DatabaseConfig structs"
+        - "Missing: Watch() method"
+      validation_differences:
+        - "Custom validators: paths_differ, valid_path_format"
+        - "No validateBusinessRules() function"
+        - "Uses formatValidationError() instead of formatValidationErrors()"
+        - "Simpler error formatting approach"
+
+requirements:
+  must_have_p0:
+    - id: "REQ-1"
+      description: "Identify all config code in core/config.go"
+      acceptance_criteria: "Complete inventory of structs, functions, and validators"
+
+    - id: "REQ-2"
+      description: "Move missing structs to internal/config"
+      acceptance_criteria: "AppConfig, DatabaseConfig exist in internal/config/schema.go"
+      details:
+        - "Add AppConfig struct (name, path, description, domains)"
+        - "Add DatabaseConfig struct (dialect)"
+        - "Update Config struct to include these fields"
+
+    - id: "REQ-3"
+      description: "Move missing validation logic"
+      acceptance_criteria: "Business rules validation exists in internal/config"
+      details:
+        - "Port validateBusinessRules() to internal/config/schema.go"
+        - "Update Validate() to call business rules validation"
+        - "Maintain error formatting consistency"
+
+    - id: "REQ-4"
+      description: "Create backward-compatible facade in core/config.go"
+      acceptance_criteria: "All existing code continues to work without changes"
+      details:
+        - "Type aliases: type Config = config.Config"
+        - "Function wrappers: func DefaultConfig() *config.Config { return config.DefaultConfig() }"
+        - "All public APIs preserved"
+
+    - id: "REQ-5"
+      description: "Verify no functionality lost"
+      acceptance_criteria: "All tests pass, coverage maintained at 90%+"
+
+  should_have_p1:
+    - id: "REQ-6"
+      description: "Clean up dead code in core/config.go"
+      acceptance_criteria: "Only facade code remains in core/config.go"
+
+    - id: "REQ-7"
+      description: "Add deprecation notices"
+      acceptance_criteria: "Godoc comments indicate core.Config is deprecated"
+
+dependencies:
+  depends_on:
+    - "Task 1.5.1 - internal/version package created"
+    - "Task 1.5.2 - internal/output package created"
+    - "Task 1.5.3 - internal/events package created"
+    - "Task 1.5.4 - internal/dag package created"
+    - "Task 1.5.5 - internal/logger package created"
+    - "Task 1.5.6 - internal/config package created (COMPLETE)"
+
+  blocks:
+    - "Task 1.5.9 - Update all imports to use internal/config"
+
+test_scenarios:
+  unit_tests:
+    - scenario: "Config struct instantiation"
+      description: "Verify all fields accessible via core.Config alias"
+
+    - scenario: "DefaultConfig() function"
+      description: "Verify returns same defaults as before"
+
+    - scenario: "LoadConfig() function"
+      description: "Verify loads YAML correctly with all fields"
+
+    - scenario: "LoadConfigWithDefaults() function"
+      description: "Verify searches for config files and applies defaults"
+
+    - scenario: "Validation with business rules"
+      description: "Verify all business rules still enforced"
+
+    - scenario: "AppConfig validation"
+      description: "Verify app configuration validates correctly"
+
+    - scenario: "DatabaseConfig validation"
+      description: "Verify database dialect validates correctly"
+
+  integration_tests:
+    - scenario: "Existing code compatibility"
+      description: "All 20+ files importing core continue to work"
+      test_files:
+        - "tests/integration/config_test.go"
+        - "tests/integration/helpers.go"
+        - "internal/config/config_integration_test.go"
+
+    - scenario: "Configuration loading end-to-end"
+      description: "Load real YAML files and verify all sections parse"
+
+success_criteria:
+  - "All config code moved to internal/config/"
+  - "core/config.go contains only backward-compatible facade"
+  - "Package compiles without errors"
+  - "All tests pass (unit + integration)"
+  - "Test coverage maintained at 90%+"
+  - "Zero breaking changes for existing code"
+  - "Ready for import updates in Task 1.5.9"
+
+migration_strategy:
+  phase_1_add_missing_code:
+    description: "Add missing structs and validation to internal/config"
+    steps:
+      - "Add AppConfig to internal/config/schema.go"
+      - "Add DatabaseConfig to internal/config/schema.go"
+      - "Update Config struct to include Apps []AppConfig and Database DatabaseConfig"
+      - "Port validateBusinessRules() from core to internal/config/schema.go"
+      - "Update Validate() in schema.go to call business rules"
+      - "Update DefaultConfig() in defaults.go to include app and database defaults"
+      - "Update setViperDefaults() in defaults.go for app and database fields"
+
+  phase_2_create_facade:
+    description: "Replace core/config.go with facade to internal/config"
+    steps:
+      - "Create type aliases for all public types"
+      - "Create function wrappers for all public functions"
+      - "Add deprecation notices in godoc"
+      - "Keep only backward compatibility code"
+
+  phase_3_test_verification:
+    description: "Verify zero breaking changes"
+    steps:
+      - "Run all unit tests: go test ./core/..."
+      - "Run all integration tests: go test ./tests/integration/..."
+      - "Run with race detector: go test -race ./..."
+      - "Check coverage: go test -coverprofile=coverage.out ./..."
+      - "Verify coverage >= 90%"
+
+implementation_notes:
+  backward_compatibility_approach:
+    type_aliases:
+      - "type Config = config.Config"
+      - "type AppConfig = config.AppConfig"
+      - "type ProjectConfig = config.ProjectConfig"
+      - "type PathsConfig = config.PathsConfig"
+      - "type ModulesConfig = config.ModulesConfig"
+      - "type ModuleConfig = config.ModuleConfig"
+      - "type LoggingConfig = config.LoggingConfig"
+      - "type PluginsConfig = config.PluginsConfig"
+      - "type DatabaseConfig = config.DatabaseConfig"
+
+    function_wrappers:
+      - "func DefaultConfig() *config.Config"
+      - "func LoadConfig(path string) (*config.Config, error)"
+      - "func LoadConfigWithDefaults() (*config.Config, error)"
+
+    method_wrappers:
+      - "Watch() method - forward to underlying implementation when ready"
+
+  schema_reconciliation:
+    mapstructure_vs_yaml:
+      issue: "core uses mapstructure tags, internal uses yaml tags"
+      resolution: "Update internal/config to support both tags for compatibility"
+
+    pointer_fields:
+      issue: "internal uses pointers for optional fields, core doesn't"
+      resolution: "Keep internal approach (better for omitempty), facade handles conversion"
+
+  validation_reconciliation:
+    business_rules:
+      issue: "core has validateBusinessRules(), internal doesn't"
+      resolution: "Port business rules to internal/config/schema.go"
+      rules_to_port:
+        - "Templates directory must exist if specified"
+        - "Plugins directory must exist if plugins enabled"
+        - "Project root must exist and be a directory"
+
+    custom_validators:
+      core_validators:
+        - "loglevel (removed in internal)"
+        - "logformat (removed in internal)"
+        - "logoutput (removed in internal)"
+        - "alphanum_dash (not in internal)"
+        - "direxists (not in internal)"
+      internal_validators:
+        - "paths_differ"
+        - "valid_path_format"
+      resolution: "Port missing validators or replace with oneof/built-in validators"
+
+risks_and_mitigation:
+  risk_1_breaking_changes:
+    risk: "Type aliases or function wrappers introduce subtle incompatibilities"
+    mitigation: "Comprehensive test suite verifies all existing code works"
+    verification: "Run all 20+ files that import core as integration test"
+
+  risk_2_validation_differences:
+    risk: "Business rules validation behaves differently in internal/config"
+    mitigation: "Port exact logic from core, maintain error messages"
+    verification: "Test cases for all business rules with same inputs/outputs"
+
+  risk_3_incomplete_migration:
+    risk: "Missing structs or methods prevent full migration"
+    mitigation: "Inventory all public APIs before migration, verify all exist after"
+    verification: "Compare godoc output before/after migration"
+
+documentation_requirements:
+  code_comments:
+    - "Deprecation notices in core/config.go godoc"
+    - "Migration guide in internal/config/config.go godoc"
+    - "Backward compatibility notes for maintainers"
+
+  architecture_docs:
+    - "Update ARCHITECTURE.md to reflect config package location"
+    - "Document facade pattern used for backward compatibility"
+
+  migration_guide:
+    - "Create MIGRATION_GUIDE.md for users updating imports"
+    - "Include before/after examples"
+    - "Document timeline for facade deprecation (Phase 2)"
+
+quality_metrics:
+  code_review_target: "10.0/10.0"
+  test_coverage_target: "90%+"
+  zero_race_conditions: true
+  zero_breaking_changes: true
+  all_ci_checks_pass: true
+
+agent_coordination_notes:
+  task_reader_complete: true
+  next_agent: "architect-a"
+  handoff_context:
+    - "Complete analysis of core/config.go (375 lines)"
+    - "Complete analysis of internal/config/ (10 files)"
+    - "Identified missing: AppConfig, DatabaseConfig, validateBusinessRules()"
+    - "Identified approach: Facade pattern with type aliases and function wrappers"
+    - "20+ files depend on core.Config, all must continue working"
+    - "Ready for architect-a to design detailed migration architecture"

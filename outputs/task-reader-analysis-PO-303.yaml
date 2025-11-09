@@ -1,0 +1,221 @@
+---
+task_id: "PO-303"
+github_issue: 303
+title: "[Phase 1] Task 1.5.6: Implement Config.Watch() for hot reload"
+phase: "Phase 1 - Core Foundation Refactoring"
+priority: "P1"
+size: "M"
+effort_estimate: "8-16 hours (2 days)"
+
+# Task Reader Agent Analysis
+
+## Core Requirements
+
+### Primary Goal
+Implement configuration file watching for hot reload in Config.Watch() method to enable runtime configuration updates without restart.
+
+### Acceptance Criteria
+
+#### Must Have (P0)
+1. Implement `(c *Config) Watch(ctx context.Context, onChange func(*Config)) error` method
+2. Use file watcher library (fsnotify or similar)
+3. Reload configuration on file change detection
+4. Validate new configuration before applying
+5. Call onChange callback with new validated config
+
+#### Should Have (P1)
+1. Debounce rapid file changes (prevent reload storms)
+2. Handle file deletion and recreation gracefully
+3. Rollback on validation failure
+4. Log configuration reload events with structured logging
+
+### Success Metrics
+- Config reloads automatically on file change
+- Invalid configuration changes are rejected
+- onChange callback is called only with valid configs
+- Ready for integration testing (Task 1.5.7)
+
+## Dependencies Analysis
+
+### DependsOn
+- **Task 1.5.2**: YAML loader (must be complete)
+  - Reason: Watch() needs Load() functionality
+  - Impact: Cannot implement without Load() working
+
+### Blocks
+- **Task 1.5.7**: Config testing
+- **Task 1.5.8**: Config integration
+- **Task 1.5.11**: Documentation (needs implementation first)
+
+### Module Dependencies
+```
+Config.Watch() module will depend on:
+- internal/config (Load, Validate methods)
+- github.com/fsnotify/fsnotify (file watching)
+- context (cancellation support)
+- core/logger (structured logging)
+```
+
+## Test Scenarios Required
+
+### Unit Tests
+1. **Test_ConfigWatch_FileChange**
+   - Setup: Create config file, start watcher
+   - Action: Modify config file
+   - Verify: onChange callback called with new config
+
+2. **Test_ConfigWatch_InvalidConfig**
+   - Setup: Create valid config, start watcher
+   - Action: Write invalid YAML to file
+   - Verify: onChange NOT called, error logged, old config retained
+
+3. **Test_ConfigWatch_RapidChanges**
+   - Setup: Start watcher with debounce
+   - Action: Write to file 10 times in 100ms
+   - Verify: onChange called once (debounced)
+
+4. **Test_ConfigWatch_FileDeleted**
+   - Setup: Start watcher
+   - Action: Delete config file
+   - Verify: Watcher handles gracefully, no panic
+
+5. **Test_ConfigWatch_FileRecreated**
+   - Setup: Start watcher, delete file
+   - Action: Recreate file with new config
+   - Verify: onChange called with new config
+
+6. **Test_ConfigWatch_ContextCancellation**
+   - Setup: Start watcher
+   - Action: Cancel context
+   - Verify: Watch() returns, resources cleaned up
+
+7. **Test_ConfigWatch_ValidationFailure**
+   - Setup: Start watcher
+   - Action: Write config that fails Validate()
+   - Verify: onChange NOT called, rollback occurs
+
+### Integration Tests
+1. Test with real config file and fsnotify
+2. Test concurrent watchers (multiple goroutines)
+3. Test with production-sized config files
+
+### Edge Cases
+1. Config file doesn't exist when Watch() starts
+2. Config file permissions change during watch
+3. Config file replaced via atomic rename (common editor pattern)
+4. Symlink target changes
+5. Network filesystem (NFS) edge cases
+
+## Documentation Requirements
+
+### Code Documentation
+- Godoc for Watch() method explaining:
+  - Parameters: ctx (cancellation), onChange (callback signature)
+  - Return value: error conditions
+  - Behavior: debouncing, validation, rollback
+  - Example usage
+
+### User Documentation
+- README.md section on hot reload
+- Example code showing Watch() usage
+- Configuration for debounce timing
+- Troubleshooting guide for common issues
+
+## Implementation Considerations
+
+### Technical Decisions Needed
+1. **Debounce timing**: How long to wait? (suggest 200ms-500ms)
+2. **Error handling**: Continue watching after error or stop?
+3. **Callback errors**: What if onChange() returns error?
+4. **Thread safety**: Mutex for config updates?
+5. **Resource cleanup**: Defer vs. explicit Close()?
+
+### GoMeta Patterns to Follow
+- Use `ctx.Logger` for all logging (not fmt.Println)
+- Return wrapped errors: `fmt.Errorf("failed to watch config: %w", err)`
+- Follow Config interface patterns from existing methods
+- Use transactions if updating multiple config fields
+- Emit events on successful reload: `eventbus.Publish("config.reloaded", newConfig)`
+
+### Library Selection
+- **Recommended**: `github.com/fsnotify/fsnotify`
+  - Pros: Cross-platform, well-maintained, simple API
+  - Cons: Low-level (need to implement debouncing)
+- **Alternative**: `github.com/radovskyb/watcher`
+  - Pros: Built-in filtering, recursive watching
+  - Cons: Heavier dependency
+
+**Decision**: Use fsnotify (simpler, more control)
+
+## Risk Analysis
+
+### High Risk
+- **Race conditions**: Config access during reload
+  - Mitigation: Use sync.RWMutex for config updates
+
+- **File system events variability**: Different OSes send different events
+  - Mitigation: Test on macOS (target platform), handle Write and Rename events
+
+### Medium Risk
+- **Debounce complexity**: Getting timing right
+  - Mitigation: Make debounce duration configurable
+
+- **Validation failure handling**: Partial config state
+  - Mitigation: Validate before applying, rollback on failure
+
+### Low Risk
+- **Performance**: File watching overhead
+  - Mitigation: Single watcher per config instance
+
+## Estimated Breakdown
+
+### Architecture & Design (2 hours)
+- Design Watch() method signature
+- Plan debouncing strategy
+- Design validation and rollback flow
+
+### Test Development (4 hours)
+- Write 7 unit tests
+- Write 3 integration tests
+- Write edge case tests
+
+### Implementation (6 hours)
+- Implement Watch() method
+- Implement debouncing logic
+- Implement validation and rollback
+- Add structured logging
+
+### Quality Assurance (2 hours)
+- Run tests with -race flag
+- Verify 90%+ coverage
+- Manual testing with real config files
+
+### Documentation (2 hours)
+- Add godoc comments
+- Create usage examples
+- Update MODULES.md
+
+**Total Estimate**: 16 hours (2 days) - matches task size M
+
+## Next Steps for Architect
+
+### Design Focus Areas
+1. Watch() method signature and contract
+2. Debouncing mechanism design
+3. Validation and rollback flow
+4. Thread-safety strategy
+5. Event emission pattern
+6. Error handling strategy
+
+### Architecture Constraints
+- Must not block onChange callback execution
+- Must handle context cancellation gracefully
+- Must be safe for concurrent use
+- Must integrate with existing Config struct
+- Must follow GoMeta module patterns
+
+---
+
+**Analysis Completed**: 2025-11-08
+**Confidence Level**: High (requirements clear, dependencies identified)
+**Recommended Next Agent**: architect-a (initial design)

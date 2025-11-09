@@ -1,0 +1,155 @@
+---
+task_id: "PO-298"
+github_issue: 298
+title: "Create internal/config/config.go (Config struct)"
+priority: "P0"
+size: "M"
+phase: "Phase 1 - Core Foundation Refactoring"
+analysis_date: "2025-11-08"
+agent: "task-reader"
+
+requirements:
+  core_objective: |
+    Create the Config struct in internal/config/config.go to define the complete
+    configuration schema for GoMeta. This provides type-safe configuration access
+    and serves as the foundation for YAML loading and validation.
+
+  must_have:
+    - id: "REQ-001"
+      description: "Create internal/config/config.go file"
+      priority: "P0"
+
+    - id: "REQ-002"
+      description: "Define Config struct with all configuration sections"
+      priority: "P0"
+
+    - id: "REQ-003"
+      description: "Include Project configuration section (name, module, root)"
+      priority: "P0"
+
+    - id: "REQ-004"
+      description: "Include Paths configuration section (models, generated, templates, plugins)"
+      priority: "P0"
+
+    - id: "REQ-005"
+      description: "Include Logging configuration section (level, format)"
+      priority: "P0"
+
+    - id: "REQ-006"
+      description: "Include Modules configuration section (parser, generator, builder)"
+      priority: "P0"
+
+    - id: "REQ-007"
+      description: "Add struct tags for YAML mapping (yaml:\"field_name\")"
+      priority: "P0"
+
+    - id: "REQ-008"
+      description: "Add validation tags where applicable (validate:\"required\")"
+      priority: "P0"
+
+  should_have:
+    - id: "REQ-009"
+      description: "Add comprehensive godoc comments for each field"
+      priority: "P1"
+
+    - id: "REQ-010"
+      description: "Group related fields logically in nested structs"
+      priority: "P1"
+
+    - id: "REQ-011"
+      description: "Use pointer types for optional fields to distinguish zero values from unset"
+      priority: "P1"
+
+acceptance_criteria:
+  - criterion: "Config struct defined with complete schema matching gometa.example.yaml"
+    verification: "Struct fields map to all YAML configuration keys"
+
+  - criterion: "All configuration sections included (Project, Paths, Logging, Modules)"
+    verification: "Each section has corresponding nested struct"
+
+  - criterion: "YAML tags properly set on all struct fields"
+    verification: "All fields have yaml:\"field_name\" tags"
+
+  - criterion: "Code compiles without errors"
+    verification: "go build ./internal/config passes"
+
+  - criterion: "Ready for loader implementation (Task 1.5.2)"
+    verification: "Config struct is exported and can be imported by other packages"
+
+dependencies:
+  depends_on:
+    - task_id: "1.1.3"
+      description: "Create internal/ directory structure"
+      status: "completed"
+
+  blocks:
+    - task_id: "1.5.2"
+      description: "Create internal/config/loader.go (Load configuration)"
+
+    - task_id: "1.5.3"
+      description: "Create internal/config/defaults.go (Default values)"
+
+    - task_id: "1.5.4"
+      description: "Create internal/config/validation.go (Validation logic)"
+
+test_scenarios:
+  - scenario: "Struct compiles successfully"
+    input: "Config struct definition"
+    expected: "go build ./internal/config completes without errors"
+
+  - scenario: "YAML tags match configuration file structure"
+    input: "gometa.example.yaml structure"
+    expected: "All YAML keys have corresponding struct fields with correct tags"
+
+  - scenario: "Nested structs properly organized"
+    input: "Config struct definition"
+    expected: "ProjectConfig, PathsConfig, LoggingConfig, ModulesConfig defined"
+
+documentation_requirements:
+  - type: "godoc"
+    target: "Config struct and all nested structs"
+    content: "Purpose, fields, and usage examples"
+
+  - type: "godoc"
+    target: "Package comment"
+    content: "Overview of config package and configuration loading"
+
+  - type: "inline"
+    target: "Each struct field"
+    content: "Field purpose and acceptable values"
+
+technical_notes:
+  - "Follow logger.Config pattern from internal/logger/logger.go"
+  - "Use yaml struct tags from gopkg.in/yaml.v3 library"
+  - "Use validate struct tags from go-playground/validator/v10"
+  - "Keep Config struct flat where possible, nest only for logical grouping"
+  - "Optional fields should use pointer types (*string, *bool, etc.)"
+  - "Required fields should be non-pointer types"
+  - "Follow GoMeta coding standards from CLAUDE.md"
+
+estimated_effort:
+  original: "8-16 hours (2 days)"
+  realistic: "4-6 hours (0.5 day)"
+  rationale: "Straightforward struct definition based on existing YAML schema"
+
+risk_assessment:
+  level: "low"
+  risks:
+    - description: "YAML tag mismatch with existing config files"
+      mitigation: "Cross-reference with gometa.example.yaml during implementation"
+
+    - description: "Missing configuration sections"
+      mitigation: "Review all three example YAML files (example, dev, prod)"
+
+success_metrics:
+  - metric: "Code compiles"
+    target: "100%"
+
+  - metric: "Struct fields match YAML schema"
+    target: "100%"
+
+  - metric: "Godoc coverage"
+    target: "100% of exported types and fields"
+
+  - metric: "Ready for next task"
+    target: "Config struct importable and usable"

@@ -1,0 +1,399 @@
+---
+# Task Reader Analysis: PO-071 - Blog Example Project
+# Agent: task-reader
+# Issue: #194
+# Generated: 2025-11-07
+---
+
+task_id: PO-071
+issue_number: 194
+title: "Example Project - Blog"
+priority: P1
+phase: "5 - Polish & Testing"
+estimated_effort: "2 days"
+status: "NOT STARTED"
+
+## Requirements Analysis
+
+### Core Objective
+Create a comprehensive Blog example project that demonstrates GoMeta's code generation capabilities for building a production-ready blog application. This example serves as:
+1. **Showcase** - Demonstrates GoMeta's capabilities to potential users
+2. **Tutorial** - Teaches users how to build real applications with GoMeta
+3. **Validation** - Proves GoMeta can handle complex, real-world scenarios
+4. **Release Artifact** - Critical component for v1.0.0 production readiness
+
+### Functional Requirements
+
+#### 1. Blog Domain Model
+- **Post** entity with standard blog fields:
+  - ID (unique identifier)
+  - Title (string, required)
+  - Content (text, required)
+  - Author (string, required)
+  - PublishedAt (timestamp, nullable)
+  - CreatedAt (timestamp, auto)
+  - UpdatedAt (timestamp, auto)
+  - Status (draft/published)
+  - Tags (array of strings)
+  - Slug (URL-friendly identifier)
+
+- **Author** entity:
+  - ID (unique identifier)
+  - Name (string, required)
+  - Email (string, unique)
+  - Bio (text, optional)
+  - CreatedAt (timestamp)
+
+- **Tag** entity:
+  - ID (unique identifier)
+  - Name (string, unique)
+  - Slug (string, unique)
+
+- **Comment** entity:
+  - ID (unique identifier)
+  - PostID (foreign key)
+  - AuthorName (string)
+  - AuthorEmail (string)
+  - Content (text)
+  - CreatedAt (timestamp)
+  - Status (pending/approved/spam)
+
+#### 2. Generated Components
+Must demonstrate all GoMeta capabilities:
+
+**API Layer:**
+- REST API endpoints for all CRUD operations
+- POST /api/posts (create post)
+- GET /api/posts (list posts with pagination)
+- GET /api/posts/:id (get single post)
+- PUT /api/posts/:id (update post)
+- DELETE /api/posts/:id (delete post)
+- POST /api/posts/:id/publish (publish draft)
+- GET /api/authors (list authors)
+- POST /api/authors (create author)
+- GET /api/tags (list tags)
+- POST /api/comments (create comment)
+- GET /api/posts/:id/comments (get post comments)
+
+**Database Layer:**
+- Migration files for all entities
+- SQL schema with proper indexes
+- Foreign key constraints
+- Database connection handling
+
+**CLI Layer:**
+- `blog posts list` (list all posts)
+- `blog posts create` (create new post)
+- `blog posts publish <id>` (publish a draft)
+- `blog authors list` (list authors)
+- `blog authors create` (create author)
+- `blog serve` (start API server)
+
+**Dashboard/UI (optional but recommended):**
+- Simple web interface for blog management
+- Post listing and creation forms
+- Author management
+- Tag management
+
+#### 3. Code Quality Requirements
+- All generated code must follow GoMeta patterns
+- Proper error handling with wrapped errors
+- Context-aware logging (ctx.Logger)
+- Thread-safe operations
+- No race conditions
+- Input validation
+- SQL injection protection
+- XSS protection for any HTML output
+
+### Technical Requirements
+
+#### 1. Project Structure
+```
+examples/blog/
+├── models/           # GoMeta model definitions
+│   ├── post.go
+│   ├── author.go
+│   ├── tag.go
+│   └── comment.go
+├── generated/        # Generated code (gitignored)
+│   ├── api/
+│   ├── cli/
+│   ├── migrations/
+│   └── handlers/
+├── gometa.yaml       # GoMeta configuration
+├── README.md         # Usage guide
+├── Makefile         # Build commands
+└── .gitignore       # Ignore generated code
+```
+
+#### 2. Configuration
+- gometa.yaml with all generators enabled:
+  - API generator (REST endpoints)
+  - CLI generator (commands)
+  - Migration generator (database schema)
+  - Handler generator (business logic)
+  - Validation generator (input validation)
+
+#### 3. Test Coverage
+- Unit tests for model definitions
+- Integration tests for generated API
+- CLI command tests
+- Migration tests
+- Coverage target: 90%+
+
+#### 4. Documentation Requirements
+- README.md with:
+  - Quick start guide
+  - How to run the example
+  - Generated code overview
+  - API endpoint documentation
+  - CLI command reference
+  - Database schema diagram
+  - Customization guide
+- Inline code comments explaining GoMeta annotations
+- Architecture documentation
+
+### Acceptance Criteria
+
+#### Implementation Complete
+✅ All 4 domain models defined with proper GoMeta annotations
+✅ gometa.yaml configuration file created
+✅ All generators successfully generate code
+✅ Generated code compiles without errors
+✅ Database migrations can be applied successfully
+✅ API server starts and responds to requests
+✅ CLI commands execute without errors
+
+#### All Tests Passing
+✅ go test ./... passes with 90%+ coverage
+✅ go test -race ./... passes (zero race conditions)
+✅ API integration tests pass
+✅ CLI command tests pass
+✅ Migration tests pass
+✅ Generated code passes lint checks
+
+#### Documentation Complete
+✅ README.md with comprehensive usage guide
+✅ API endpoint documentation
+✅ CLI command reference
+✅ Code examples and tutorials
+✅ Troubleshooting section
+✅ CHANGELOG entry for v1.0.0
+✅ MODULES.md updated if new modules added
+
+### Dependencies
+
+**Blocked By:**
+- PO-066 (Documentation) - Must be complete to ensure consistent docs
+
+**Blocks:**
+- PO-074 (depends on this task)
+
+**Related:**
+- PO-072 (related task in Phase 5)
+- PO-073 (related task in Phase 5)
+
+### Test Scenarios
+
+#### Scenario 1: Basic Blog Post Creation
+```
+Given: Blog example is set up
+When: User runs `blog posts create --title "My First Post" --content "Hello World"`
+Then: Post is created in database with draft status
+And: Post can be retrieved via API GET /api/posts/:id
+```
+
+#### Scenario 2: Post Publishing Workflow
+```
+Given: A draft post exists with ID 123
+When: User runs `blog posts publish 123`
+Then: Post status changes to "published"
+And: PublishedAt timestamp is set to current time
+And: Published post appears in public API listing
+```
+
+#### Scenario 3: API CRUD Operations
+```
+Given: API server is running on localhost:8080
+When: Client POSTs to /api/posts with valid JSON
+Then: Post is created and returns 201 status
+And: Location header contains new post URL
+And: GET request to new URL returns the post data
+```
+
+#### Scenario 4: Database Migration
+```
+Given: Clean database with no schema
+When: User runs migrations with `gometa migrate up`
+Then: All tables are created (posts, authors, tags, comments)
+And: Indexes are created
+And: Foreign key constraints are applied
+And: Migration history is recorded
+```
+
+#### Scenario 5: Tag Associations
+```
+Given: Post with tags ["golang", "tutorial"]
+When: Post is created via API
+Then: Tags are created if they don't exist
+And: Post-tag relationships are stored
+And: GET /api/posts/:id includes tag array
+```
+
+### Edge Cases & Error Handling
+
+1. **Empty Title:** Reject posts with empty titles
+2. **Duplicate Slug:** Auto-generate unique slug if conflict
+3. **Missing Author:** Reject posts without valid author ID
+4. **Invalid Status:** Only allow "draft" or "published"
+5. **SQL Injection:** Sanitize all inputs
+6. **XSS Attack:** Escape HTML in content display
+7. **Concurrent Updates:** Handle optimistic locking
+8. **Database Connection Loss:** Graceful error handling
+9. **Invalid JSON:** Return 400 Bad Request with details
+10. **Missing Required Fields:** Validation errors with field names
+
+### Performance Requirements
+
+1. **API Response Time:** < 100ms for single post retrieval
+2. **List Pagination:** Support for 100+ posts without slowdown
+3. **Database Queries:** Optimized with proper indexes
+4. **Memory Usage:** < 50MB for typical operation
+5. **Concurrent Requests:** Handle 100 concurrent API requests
+
+### Security Requirements
+
+1. **Input Validation:** All user inputs validated
+2. **SQL Injection:** Use parameterized queries
+3. **XSS Protection:** Escape all HTML output
+4. **CSRF Protection:** (if web UI included)
+5. **Rate Limiting:** Prevent abuse
+6. **Error Messages:** Don't leak sensitive info
+
+### Documentation Artifacts Required
+
+1. **examples/blog/README.md** - Main usage guide
+2. **examples/blog/ARCHITECTURE.md** - Design explanation
+3. **examples/blog/API.md** - API endpoint reference
+4. **examples/blog/CLI.md** - CLI command reference
+5. **CHANGELOG.md** - Add Blog example entry
+6. **README.md (root)** - Update with Blog example link
+7. **docs/EXAMPLES.md** - Add Blog to examples list
+
+### Success Metrics
+
+**Code Quality:**
+- Test coverage: 90%+ (target: 95%)
+- Code review score: 10.0/10.0
+- Zero race conditions
+- Zero security vulnerabilities
+- All linters pass
+
+**Documentation Quality:**
+- Complete README with runnable examples
+- All API endpoints documented
+- All CLI commands documented
+- Troubleshooting guide included
+- Code comments explain GoMeta usage
+
+**Functional Completeness:**
+- All CRUD operations work
+- All generators produce valid code
+- Migrations apply cleanly
+- CLI commands execute successfully
+- API handles errors gracefully
+
+### Implementation Notes
+
+**For Architect:**
+- Follow GoMeta module patterns from CLAUDE.md
+- Use existing parser/generator modules
+- May need new "example" module for orchestration
+- Consider example-specific configuration validation
+
+**For Test Generator:**
+- Table-driven tests for all scenarios
+- Integration tests for full workflow
+- Mock database for unit tests
+- Real database for integration tests
+
+**For Developer:**
+- Start with model definitions
+- Create gometa.yaml configuration
+- Run generators to produce code
+- Test each component incrementally
+- Add documentation inline
+
+**For Documenter:**
+- Screenshot examples helpful
+- Step-by-step tutorials
+- Copy-paste ready commands
+- Expected output examples
+- Troubleshooting common issues
+
+### Risk Assessment
+
+**Low Risk:**
+- Model definition (standard Go structs)
+- Database migrations (well-tested generator)
+- CLI commands (existing generator)
+
+**Medium Risk:**
+- API endpoint generation (complex logic)
+- Input validation (many edge cases)
+- Error handling (must be comprehensive)
+
+**High Risk:**
+- Performance under load (needs validation)
+- Security vulnerabilities (needs audit)
+- Documentation completeness (time-consuming)
+
+### Estimated Breakdown
+
+**Day 1 (8 hours):**
+- Architecture design: 1 hour
+- Model definitions: 2 hours
+- Generator configuration: 1 hour
+- Code generation and fixes: 3 hours
+- Basic testing: 1 hour
+
+**Day 2 (8 hours):**
+- Integration tests: 2 hours
+- Documentation writing: 4 hours
+- Edge case handling: 1 hour
+- Final validation: 1 hour
+
+**Total:** 16 hours (2 days)
+
+---
+
+## Analysis Summary
+
+This task requires creating a **production-quality example project** that demonstrates GoMeta's full capabilities. It's critical for v1.0.0 release as it:
+
+1. **Validates** GoMeta can handle real-world applications
+2. **Showcases** all generation capabilities
+3. **Educates** users through practical example
+4. **Proves** production readiness
+
+The Blog domain is ideal because:
+- Familiar to all developers
+- Complex enough to demonstrate features
+- Simple enough to understand quickly
+- Real-world use case
+
+**Key Success Factor:** Documentation quality. Users will judge GoMeta by this example.
+
+**Recommended Approach:** TDD - write tests for expected generated code first, then implement generators to pass tests.
+
+---
+
+**Analysis Complete**
+**Confidence Level:** High (95%)
+**Ready for Architecture Phase:** Yes
+**Blockers Identified:** None
+**Risk Level:** Medium (documentation scope, testing completeness)
+
+Generated by: task-reader agent
+Autonomous Workflow: PO-071
+Phase: 1/8 Complete

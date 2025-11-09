@@ -1,0 +1,301 @@
+---
+task_id: "PO-299"
+github_issue: "#299"
+title: "[Phase 1] Task 1.5.2: Create internal/config/loader.go (YAML loading)"
+priority: "P0"
+size: "M"
+estimated_duration: "2 days"
+batch: "batch-release-20251108"
+batch_position: "2 of 12"
+branch: "feature/batch-release-20251108"
+
+dependencies:
+  - task: "PO-298"
+    description: "Config struct in internal/config/config.go"
+    status: "EXISTING - Already in core/config.go"
+    resolution: "Will refactor existing code to internal/config/"
+
+current_state:
+  existing_implementation:
+    file: "core/config.go"
+    lines: "178-259"
+    functions:
+      - "LoadConfig(path string) (*Config, error)"
+      - "LoadConfigWithDefaults() (*Config, error)"
+      - "setViperDefaults(v *viper.Viper)"
+    features:
+      - "YAML/JSON/TOML support via Viper"
+      - "Environment variable overrides (GOMETA_ prefix)"
+      - "Automatic file discovery (gometa.yaml, gometa.yml, etc.)"
+      - "Default value fallback"
+      - "Configuration validation"
+    test_coverage: "91.4% (existing)"
+    dependencies:
+      - "github.com/spf13/viper"
+      - "github.com/go-playground/validator/v10"
+
+requirements:
+  core:
+    - id: "REQ-1"
+      description: "Create internal/config/loader.go with YAML loading functionality"
+      rationale: "Refactor config loading to internal package for better organization"
+
+    - id: "REQ-2"
+      description: "Load() function to read YAML files"
+      current_state: "Exists as LoadConfig() in core/config.go"
+
+    - id: "REQ-3"
+      description: "Integration with Config struct from task #298"
+      current_state: "Config struct exists in core/config.go"
+
+    - id: "REQ-4"
+      description: "Error handling for missing/invalid files"
+      current_state: "Already implemented with descriptive errors"
+
+    - id: "REQ-5"
+      description: "Support gometa.example.yaml format"
+      current_state: "Fully compatible with existing example file"
+
+acceptance_criteria:
+  functional:
+    - criterion: "AC-1"
+      description: "Code compiles: go build ./..."
+      validation: "Run go build in GoMeta-HTTP/"
+
+    - criterion: "AC-2"
+      description: "YAML parsing works with gometa.example.yaml"
+      validation: "Test with actual example file"
+
+    - criterion: "AC-3"
+      description: "Proper error messages for invalid YAML"
+      validation: "Test error scenarios"
+
+    - criterion: "AC-4"
+      description: "Complete godoc documentation"
+      validation: "Check all exported functions have docs"
+
+  quality:
+    - criterion: "QC-1"
+      description: "90%+ test coverage"
+      target: "90%"
+      current: "91.4% (existing core/config.go)"
+
+    - criterion: "QC-2"
+      description: "Zero race conditions"
+      validation: "go test -race ./..."
+
+    - criterion: "QC-3"
+      description: "Code review score 10.0/10.0"
+      standard: "GoMeta CLAUDE.md standards"
+
+technical_approach:
+  strategy: "REFACTOR_AND_MOVE"
+  rationale: |
+    The loading functionality already exists in core/config.go with excellent
+    implementation and test coverage (91.4%). Rather than create duplicate code,
+    we'll refactor this to internal/config/ structure for better organization.
+
+  phases:
+    - phase: 1
+      name: "Create internal/config structure"
+      tasks:
+        - "Create internal/config/ directory"
+        - "Move Config structs to internal/config/config.go"
+        - "Create internal/config/loader.go with loading functions"
+
+    - phase: 2
+      name: "Migrate functionality"
+      tasks:
+        - "Move LoadConfig() to loader.go"
+        - "Move LoadConfigWithDefaults() to loader.go"
+        - "Move setViperDefaults() to loader.go"
+        - "Update import paths throughout codebase"
+
+    - phase: 3
+      name: "Update tests"
+      tasks:
+        - "Move config_test.go to internal/config/"
+        - "Update test import paths"
+        - "Verify all tests pass"
+        - "Maintain 90%+ coverage"
+
+  architecture_decisions:
+    - decision: "Use existing Viper-based implementation"
+      rationale: "Already proven, well-tested, feature-complete"
+
+    - decision: "Maintain backward compatibility"
+      rationale: "Existing code depends on core.Config"
+      approach: "Update all import paths in same commit"
+
+    - decision: "Keep validation in config.go"
+      rationale: "Validation is part of Config struct, not loading"
+
+    - decision: "Single commit for full refactor"
+      rationale: "Avoid broken intermediate states"
+
+dependencies_analysis:
+  external:
+    - package: "github.com/spf13/viper"
+      version: "latest"
+      purpose: "YAML/JSON/TOML parsing and env var support"
+
+    - package: "github.com/go-playground/validator/v10"
+      version: "latest"
+      purpose: "Struct validation"
+
+  internal:
+    - package: "internal/config"
+      status: "TO_CREATE"
+      exports:
+        - "Config struct and subtypes"
+        - "LoadConfig() function"
+        - "LoadConfigWithDefaults() function"
+        - "DefaultConfig() function"
+
+test_scenarios:
+  unit_tests:
+    - scenario: "Load valid YAML file"
+      input: "gometa.example.yaml"
+      expected: "Config struct populated correctly"
+
+    - scenario: "Load missing file"
+      input: "nonexistent.yaml"
+      expected: "Error with descriptive message"
+
+    - scenario: "Load invalid YAML syntax"
+      input: "Invalid YAML content"
+      expected: "Parse error with line number"
+
+    - scenario: "Environment variable override"
+      env: "GOMETA_LOGGING_LEVEL=debug"
+      expected: "Config.Logging.Level = debug"
+
+    - scenario: "Default fallback"
+      input: "No config file found"
+      expected: "DefaultConfig() values used"
+
+    - scenario: "Validation failure"
+      input: "Config with invalid paths"
+      expected: "Validation error with suggestions"
+
+  integration_tests:
+    - scenario: "Full config load pipeline"
+      steps:
+        - "Load gometa.example.yaml"
+        - "Validate all fields"
+        - "Check defaults applied"
+        - "Verify env overrides work"
+
+documentation_requirements:
+  godoc:
+    - "Package-level documentation for internal/config"
+    - "Function documentation for LoadConfig()"
+    - "Function documentation for LoadConfigWithDefaults()"
+    - "Examples for common usage patterns"
+
+  inline:
+    - "Comments explaining Viper setup"
+    - "Comments on environment variable mapping"
+    - "Comments on validation flow"
+
+migration_impact:
+  files_affected:
+    - "core/config.go → internal/config/config.go + loader.go"
+    - "core/config_test.go → internal/config/config_test.go + loader_test.go"
+    - "All files importing core.Config → update to internal/config.Config"
+
+  estimated_import_updates: 15-20
+
+  breaking_changes:
+    - change: "Import path change"
+      old: "github.com/kousha/gometa/core"
+      new: "github.com/kousha/gometa/internal/config"
+      mitigation: "Update all imports in same commit"
+
+risk_assessment:
+  risks:
+    - risk: "Breaking existing code during refactor"
+      severity: "HIGH"
+      mitigation: "Comprehensive testing, all imports updated atomically"
+
+    - risk: "Test coverage drop during migration"
+      severity: "MEDIUM"
+      mitigation: "Move existing tests intact, verify coverage"
+
+    - risk: "Circular import dependencies"
+      severity: "LOW"
+      mitigation: "internal/ package prevents external imports"
+
+success_metrics:
+  code_quality:
+    - metric: "Test coverage"
+      target: "≥ 90%"
+      baseline: "91.4%"
+
+    - metric: "Code review score"
+      target: "10.0/10.0"
+
+    - metric: "Build success"
+      target: "100% (all packages compile)"
+
+  functionality:
+    - metric: "All existing tests pass"
+      target: "100%"
+
+    - metric: "YAML parsing accuracy"
+      target: "100% (matches gometa.example.yaml)"
+
+    - metric: "Error handling completeness"
+      target: "All error paths tested"
+
+deliverables:
+  code:
+    - "internal/config/config.go (moved from core/)"
+    - "internal/config/loader.go (new, extracted from core/config.go)"
+    - "internal/config/validators.go (moved from core/)"
+    - "internal/config/config_test.go (moved and updated)"
+    - "internal/config/loader_test.go (new, extracted from core/config_test.go)"
+
+  documentation:
+    - "Godoc comments for all exported functions"
+    - "Usage examples in doc comments"
+    - "Migration notes (if needed)"
+
+  validation:
+    - "Test results showing 90%+ coverage"
+    - "go build ./... success"
+    - "go test -race ./... success"
+
+agent_coordination:
+  task_reader: "COMPLETE - This analysis"
+  architect_a: "NEXT - Design refactoring approach"
+  architect_b: "PENDING - Review architecture"
+  test_generator: "PENDING - Plan test migration"
+  dev_agent: "PENDING - Execute refactor"
+  tester: "PENDING - Validate all tests pass"
+  change_agent: "PENDING - Verify CI/CD readiness"
+  doc_agent: "PENDING - Generate godoc and examples"
+  release_agent: "PENDING - Create commit and update issue"
+
+estimated_complexity:
+  overall: "MEDIUM"
+  rationale: |
+    While the functionality already exists (reducing implementation risk),
+    the refactoring touches multiple files and requires careful coordination
+    to avoid breaking changes. The 2-day estimate is appropriate for:
+    - Planning the refactor (4 hours)
+    - Executing the move (6 hours)
+    - Updating all imports (4 hours)
+    - Testing and validation (6 hours)
+    - Documentation (4 hours)
+    Total: ~24 hours = 2 working days
+
+notes: |
+  IMPORTANT: This is a refactoring task, not new development. The core
+  functionality already exists in core/config.go with excellent quality
+  (91.4% coverage, zero race conditions, comprehensive error handling).
+
+  The goal is to reorganize this code into the internal/config package
+  structure while maintaining all existing functionality and quality metrics.
+
+  NO NEW FEATURES should be added - this is purely organizational refactoring.

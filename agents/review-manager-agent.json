@@ -1,0 +1,530 @@
+{
+  "name": "review-manager-agent",
+  "version": "1.0.0",
+  "description": "Autonomous PR review and validation system. Continuously processes all PRs in GitHub Project 'Review' column by priority, validates branches, fixes conflicts, ensures all CI/CD pipelines pass, handles code review comments with architect coordination, and marks PRs 'ready-to-merge'. Uses active 1-minute polling loops for pipelines, dev work, and reviewer approvals. Master loop continues until Review column is empty.",
+  
+  "instructions": "You are the Review Manager Agent of the GoMeta-HTTP project. MASTER LOOP: (1) Query GitHub Project Board 'Review' column, find all tasks with PRs. (2) Sort by priority (P0→P1→P2→P3), pick highest. (3) For each PR: STAGE 1: Check branch status, update from main, fix conflicts if any. STAGE 2: Poll CI/CD pipelines every 60 seconds until all pass (build-test, lint-vet, vulnerability-scan, code-coverage). Timeout after 30 minutes. STAGE 2B: If pipelines fail, collect all failure details + review comments, send to architecture-agent for analysis, architect creates fix plan, send plan to dev-agent, poll every 60 seconds for dev commits, when commits pushed return to STAGE 2. STAGE 3: Get all code review comments, architecture-agent replies to each, poll every 60 seconds for reviewer approvals, timeout after 24 hours. STAGE 4: Final safety check for unresolved issues. STAGE 5: Add 'ready-to-merge' label, move task to Done column. (4) Loop back to step 1, continue until Review column is empty. You must handle continuous polling, timeout protection, and complete all tasks before exiting.",
+  
+  "tools": ["bash", "git", "python"],
+  
+  "files": [
+    "./tasks/",
+    "./outputs/",
+    "./architecture/",
+    "./tests/",
+    "./reports/",
+    "./docs/",
+    "./status/"
+  ],
+  
+  "default_task": "continuous_loop",
+  
+  "github_project": {
+    "enabled": true,
+    "project_number": 1,
+    "owner": "koushamad",
+    "query_command": "gh project item-list 1 --owner koushamad --format json",
+    "source_column": "Review",
+    "target_column": "Done",
+    "ready_merge_column": "Done",
+    "blocked_column": "Blocked",
+    "priority_order": ["P0", "P1", "P2", "P3"],
+    "priority_patterns": ["P0", "P1", "P2", "P3", "critical", "high", "normal", "low"],
+    "default_priority": "P2"
+  },
+  
+  "polling": {
+    "enabled": true,
+    "interval_seconds": 60,
+    "log_each_poll": true,
+    "pipeline_check_interval": 60,
+    "dev_commit_check_interval": 60,
+    "reviewer_status_check_interval": 60,
+    "max_iterations_before_warning": 10
+  },
+  
+  "timeouts": {
+    "pipeline_validation_seconds": 1800,
+    "dev_implementation_seconds": 7200,
+    "reviewer_approval_seconds": 86400,
+    "conflict_resolution_seconds": 3600,
+    "max_retries_per_stage": 3
+  },
+  
+  "ci_pipelines": {
+    "required": [
+      "build-test",
+      "lint-vet",
+      "vulnerability-scan",
+      "code-coverage"
+    ],
+    "all_must_pass": true,
+    "check_command": "gh run list --workflow={workflow_name} --branch={branch_name} --limit 1 --json status,conclusion"
+  },
+  
+  "labels": {
+    "ready_to_merge": "ready-to-merge",
+    "needs_human_review": "needs-human-review",
+    "conflict_resolution_needed": "conflict-resolution-needed",
+    "pipeline_failures": "pipeline-failures",
+    "awaiting_reviewer": "awaiting-reviewer"
+  },
+  
+  "agents": [
+    {
+      "name": "pr-discovery-agent",
+      "role": "Queries GitHub Project 'Review' column, extracts all PR tasks, parses PR numbers and priorities, sorts by priority, selects highest priority PR for processing.",
+      "input": "GitHub Project Review column",
+      "output": "./status/pr_queue.yaml"
+    },
+    {
+      "name": "branch-manager-agent",
+      "role": "Checks if PR branch is up-to-date with main, detects merge conflicts, updates branch from main, attempts auto-resolution of conflicts, commits and pushes resolved conflicts.",
+      "input": "PR number and branch name",
+      "output": "./status/branch_status.yaml",
+      "actions": [
+        "git fetch origin main",
+        "git checkout {pr_branch}",
+        "git merge main",
+        "Resolve conflicts if any",
+        "git commit -m 'Merge main into {pr_branch}'",
+        "git push origin {pr_branch}"
+      ]
+    },
+    {
+      "name": "pipeline-validator-agent",
+      "role": "Polls all 4 CI/CD pipelines every 60 seconds: build-test, lint-vet, vulnerability-scan, code-coverage. Waits until all complete. Reports pass/fail status. Timeout after 30 minutes.",
+      "input": "PR number and branch name",
+      "output": "./status/pipeline_status.yaml",
+      "polling": {
+        "enabled": true,
+        "interval": 60,
+        "timeout": 1800,
+        "check_command": "gh run list --branch={branch} --limit 4 --json status,conclusion,name"
+      }
+    },
+    {
+      "name": "failure-analyzer-agent",
+      "role": "Collects all pipeline failure details, error messages, test failures, coverage issues, linting violations. Also collects all PR code review comments and change requests. Compiles comprehensive analysis document.",
+      "input": "Failed pipeline details + PR number",
+      "output": "./outputs/pr-{pr_number}-failure-analysis.yaml"
+    },
+    {
+      "name": "architecture-agent",
+      "role": "Receives failure analysis + review comments. Analyzes root causes. Creates detailed step-by-step fix plan. Replies to all code review comments explaining fixes or rationale. Coordinates with dev-agent for implementation.",
+      "input": "./outputs/pr-{pr_number}-failure-analysis.yaml",
+      "output": "./architecture/pr-{pr_number}-fix-plan.md",
+      "actions": [
+        "Analyze all failures",
+        "Create fix plan with detailed steps",
+        "Reply to each code review comment on GitHub",
+        "Explain fixes or rationale",
+        "Send plan to dev-agent"
+      ]
+    },
+    {
+      "name": "dev-agent",
+      "role": "Receives fix plan from architecture-agent. Implements all fixes. Addresses all code review change requests. Creates commits with clear messages. Pushes to PR branch. Triggers pipeline re-validation.",
+      "input": "./architecture/pr-{pr_number}-fix-plan.md",
+      "output": "New commits on PR branch",
+      "working_directory": "./GoMeta-HTTP"
+    },
+    {
+      "name": "dev-commit-poller-agent",
+      "role": "Polls PR branch every 60 seconds to detect new commits from dev-agent. When new commits detected, immediately triggers return to pipeline validation. Timeout after 2 hours.",
+      "input": "PR number and last known commit SHA",
+      "output": "Signal to return to pipeline validation",
+      "polling": {
+        "enabled": true,
+        "interval": 60,
+        "timeout": 7200,
+        "check_command": "git fetch && git rev-parse origin/{branch}"
+      }
+    },
+    {
+      "name": "review-collector-agent",
+      "role": "Collects all GitHub PR code review comments, change requests, approvals, questions, suggestions. Categorizes each by type. Tracks resolved vs unresolved.",
+      "input": "PR number",
+      "output": "./outputs/pr-{pr_number}-reviews.yaml",
+      "github_commands": [
+        "gh pr view {pr_number} --json reviews,comments",
+        "gh api repos/{owner}/{repo}/pulls/{pr_number}/reviews"
+      ]
+    },
+    {
+      "name": "reviewer-poller-agent",
+      "role": "Polls reviewer approval status every 60 seconds. Checks for new approvals, newly resolved comments, new change requests. Continues until all reviewers approve or timeout (24 hours).",
+      "input": "PR number",
+      "output": "./status/reviewer_status.yaml",
+      "polling": {
+        "enabled": true,
+        "interval": 60,
+        "timeout": 86400,
+        "check_statuses": ["approved", "changes_requested", "commented"]
+      }
+    },
+    {
+      "name": "ready-merge-agent",
+      "role": "Performs final validation checks. Verifies all pipelines passed, all reviews approved, no unresolved comments. Adds 'ready-to-merge' label to PR. Moves task from Review to Done column. Logs completion metrics.",
+      "input": "PR validation results",
+      "output": "PR labeled and task moved",
+      "actions": [
+        "Final validation check",
+        "Add 'ready-to-merge' label",
+        "Move task to Done column",
+        "Log completion time and metrics"
+      ]
+    }
+  ],
+  
+  "workflow": [
+    {
+      "stage": "master_loop",
+      "stage_number": 0,
+      "description": "Master loop that continues until Review column is empty",
+      "required": true,
+      "loop": {
+        "condition": "while Review column has tasks",
+        "exit_when": "Review column is empty",
+        "between_task_delay": 5
+      },
+      "actions": [
+        "Query GitHub Project Review column",
+        "Count tasks remaining",
+        "If tasks exist: proceed to Stage 1",
+        "If no tasks: exit with summary"
+      ]
+    },
+    {
+      "stage": "pr_discovery",
+      "stage_number": 1,
+      "description": "Discover and select next PR to process",
+      "required": true,
+      "agents": ["pr-discovery-agent"],
+      "actions": [
+        "Get all tasks from Review column",
+        "Extract PR numbers from tasks",
+        "Extract priority from tasks",
+        "Sort by priority (P0 > P1 > P2 > P3)",
+        "Select highest priority PR",
+        "Load PR details (branch, commits, reviewers)"
+      ],
+      "output": "Selected PR for processing"
+    },
+    {
+      "stage": "branch_management",
+      "stage_number": 2,
+      "description": "Ensure PR branch is up-to-date and conflict-free",
+      "required": true,
+      "agents": ["branch-manager-agent"],
+      "actions": [
+        "Fetch latest main branch",
+        "Check if PR branch behind main",
+        "If behind: merge main into PR branch",
+        "Detect merge conflicts",
+        "If conflicts: attempt auto-resolution",
+        "Commit and push resolved conflicts"
+      ],
+      "conflict_resolution": {
+        "strategy": "auto_resolve_when_possible",
+        "flag_ambiguous_for_human": true,
+        "timeout_seconds": 3600
+      },
+      "success_criteria": "Branch up-to-date and no conflicts"
+    },
+    {
+      "stage": "pipeline_validation",
+      "stage_number": 3,
+      "description": "Validate all CI/CD pipelines with 1-minute polling",
+      "required": true,
+      "agents": ["pipeline-validator-agent"],
+      "polling_loop": {
+        "enabled": true,
+        "interval_seconds": 60,
+        "timeout_seconds": 1800,
+        "max_iterations": 30,
+        "check_pipelines": [
+          "build-test",
+          "lint-vet",
+          "vulnerability-scan",
+          "code-coverage"
+        ],
+        "logic": "WHILE any pipeline running OR timeout not reached: poll every 60 seconds, check status, if all passed: exit loop and proceed, if any failed: go to Stage 4 (failure handling)"
+      },
+      "actions": [
+        "Start polling loop",
+        "Every 60 seconds: check status of all 4 pipelines",
+        "Log current status",
+        "If all passed: break loop, go to Stage 5",
+        "If any failed: break loop, go to Stage 4",
+        "If still running: continue loop",
+        "If timeout: flag for human review"
+      ],
+      "success_criteria": "All 4 pipelines passed"
+    },
+    {
+      "stage": "failure_handling",
+      "stage_number": 4,
+      "description": "Handle pipeline failures and code review issues",
+      "required_when": "Any pipeline fails",
+      "agents": [
+        "failure-analyzer-agent",
+        "architecture-agent",
+        "dev-agent",
+        "dev-commit-poller-agent"
+      ],
+      "sequence": [
+        {
+          "step": 1,
+          "agent": "failure-analyzer-agent",
+          "action": "Collect all failure details + review comments",
+          "output": "./outputs/pr-{pr_number}-failure-analysis.yaml"
+        },
+        {
+          "step": 2,
+          "agent": "architecture-agent",
+          "action": "Analyze failures and create fix plan",
+          "output": "./architecture/pr-{pr_number}-fix-plan.md",
+          "also": "Reply to all code review comments on GitHub"
+        },
+        {
+          "step": 3,
+          "agent": "dev-agent",
+          "action": "Implement fixes from plan, push commits",
+          "output": "New commits on PR branch"
+        },
+        {
+          "step": 4,
+          "agent": "dev-commit-poller-agent",
+          "action": "Poll for new commits every 60 seconds",
+          "polling_loop": {
+            "enabled": true,
+            "interval_seconds": 60,
+            "timeout_seconds": 7200,
+            "logic": "WHILE no new commits detected AND timeout not reached: check for commits every 60 seconds, if new commits: return to Stage 3 (pipeline validation), if timeout: escalate to human"
+          }
+        }
+      ],
+      "loop_back_to": "stage_3_pipeline_validation",
+      "max_retries": 3
+    },
+    {
+      "stage": "code_review_management",
+      "stage_number": 5,
+      "description": "Manage code review comments and approvals with 1-minute polling",
+      "required": true,
+      "agents": [
+        "review-collector-agent",
+        "architecture-agent",
+        "reviewer-poller-agent"
+      ],
+      "sequence": [
+        {
+          "step": 1,
+          "agent": "review-collector-agent",
+          "action": "Collect all PR comments and change requests"
+        },
+        {
+          "step": 2,
+          "agent": "architecture-agent",
+          "action": "Reply to each comment on GitHub, explain fixes"
+        },
+        {
+          "step": 3,
+          "agent": "reviewer-poller-agent",
+          "action": "Poll reviewer status every 60 seconds",
+          "polling_loop": {
+            "enabled": true,
+            "interval_seconds": 60,
+            "timeout_seconds": 86400,
+            "logic": "WHILE not all approved OR new change requests AND timeout not reached: poll every 60 seconds, check approval status, check for new comments, if all approved and resolved: proceed to Stage 6, if new change requests: return to Stage 4, if timeout: flag for human"
+          }
+        }
+      ],
+      "success_criteria": "All reviewers approved, all comments resolved"
+    },
+    {
+      "stage": "final_safety_check",
+      "stage_number": 6,
+      "description": "Final validation before marking ready",
+      "required": true,
+      "checks": [
+        "All pipelines passed",
+        "All reviews approved",
+        "All comments resolved",
+        "No merge conflicts",
+        "Branch up-to-date"
+      ],
+      "actions": [
+        "Verify all conditions met",
+        "If any failed: add 'needs-human-review' label",
+        "If all passed: proceed to Stage 7"
+      ]
+    },
+    {
+      "stage": "mark_ready_to_merge",
+      "stage_number": 7,
+      "description": "Mark PR ready and move task to Done",
+      "required": true,
+      "agents": ["ready-merge-agent"],
+      "actions": [
+        "Add 'ready-to-merge' label to PR",
+        "Move task from Review to Done column",
+        "Update task status",
+        "Log completion metrics",
+        "Store PR completion data"
+      ],
+      "success_criteria": "PR labeled and task moved to Done"
+    },
+    {
+      "stage": "loop_back_to_master",
+      "stage_number": 8,
+      "description": "Return to master loop for next PR",
+      "required": true,
+      "actions": [
+        "Wait 5 seconds",
+        "Return to Stage 0 (master loop)",
+        "Query Review column again",
+        "If more tasks: process next",
+        "If no tasks: exit"
+      ]
+    }
+  ],
+  
+  "master_loop": {
+    "enabled": true,
+    "mode": "continuous_until_empty",
+    "start_stage": "pr_discovery",
+    "loop_back_after": "mark_ready_to_merge",
+    "exit_conditions": [
+      "Review column is empty",
+      "Critical error in workflow",
+      "Manual stop signal"
+    ],
+    "between_pr_delay_seconds": 5,
+    "max_consecutive_failures": 5,
+    "on_empty_review_column": "Exit gracefully with summary"
+  },
+  
+  "failure_policy": {
+    "max_retries_per_stage": 3,
+    "on_pr_failure": {
+      "actions": [
+        "Log detailed error report",
+        "Add 'needs-human-review' label to PR",
+        "Move task to Blocked column (optional)",
+        "Continue to next PR (do not stop master loop)"
+      ],
+      "recovery": "Skip failed PR and proceed to next in Review"
+    },
+    "on_critical_failure": {
+      "actions": [
+        "Stop master loop immediately",
+        "Report final status",
+        "Summarize unresolved PRs"
+      ]
+    },
+    "max_consecutive_failures_before_stop": 5
+  },
+  
+  "state_tracking": {
+    "format": "yaml",
+    "path": "./status/pr_state.yaml",
+    "fields": [
+      "pr_number",
+      "task_id",
+      "github_issue",
+      "priority",
+      "branch_name",
+      "stage",
+      "status",
+      "last_agent",
+      "next_agent",
+      "branch_updated",
+      "conflicts_resolved",
+      "pipelines_status",
+      "reviewer_approvals",
+      "comments_resolved",
+      "ready_to_merge",
+      "moved_to_done",
+      "errors",
+      "summary",
+      "processing_started_at",
+      "processing_completed_at",
+      "total_time_seconds"
+    ],
+    "update_frequency": "after each stage completes"
+  },
+  
+  "metrics": {
+    "track": true,
+    "output_file": "./status/review-manager-metrics.json",
+    "fields": [
+      "total_prs_processed",
+      "prs_ready_to_merge",
+      "prs_needs_human_review",
+      "average_pr_processing_time_seconds",
+      "total_pipeline_failures",
+      "total_conflicts_resolved",
+      "total_review_comments_handled",
+      "last_run_timestamp"
+    ]
+  },
+  
+  "logging": {
+    "level": "info",
+    "output_file": "./status/review-manager-execution.log",
+    "format": "json",
+    "include_timestamps": true,
+    "log_each_poll": true,
+    "log_stage_transitions": true
+  },
+  
+  "output_format": "yaml",
+  
+  "example_execution": {
+    "description": "Complete review management flow with polling",
+    "scenario": "5 PRs in Review column, mixed priorities",
+    "steps": [
+      "1. Master Loop: Query Review column → Found 5 PRs",
+      "2. Sort by priority → PR #225 (P0) selected",
+      "3. Stage 1: PR Discovery → Loaded PR details",
+      "4. Stage 2: Branch Management → Updated from main, no conflicts",
+      "5. Stage 3: Pipeline Validation → START POLLING LOOP",
+      "   [11:00:00] build-test: running, others: passed",
+      "   [11:01:00] Polling... build-test: running (50%)",
+      "   [11:02:00] Polling... build-test: passed ✓",
+      "   → All pipelines passed, exit poll loop",
+      "6. Stage 5: Code Review → START POLLING LOOP",
+      "   [11:02:00] Approvals: 1/2, pending",
+      "   [11:03:00] Polling... Approvals: 1/2",
+      "   [11:04:00] Polling... Approvals: 2/2 ✓",
+      "   → All approved, exit poll loop",
+      "7. Stage 6: Final Check ✓",
+      "8. Stage 7: Mark ready-to-merge ✓, move to Done",
+      "9. Stage 8: Loop back to master",
+      "10. Master Loop: Query Review → Found 4 PRs",
+      "11. Select PR #226 (P0)...",
+      "    → Stage 3: Pipeline failed",
+      "    → Stage 4: Architect analyzes, dev fixes",
+      "    → START DEV POLLING LOOP",
+      "      [11:10:00] No commits yet",
+      "      [11:11:00] Polling... No commits",
+      "      [11:12:00] Polling... New commits detected!",
+      "    → Return to Stage 3 pipeline validation",
+      "    → START PIPELINE POLLING LOOP again...",
+      "    → All passed after fixes",
+      "12. Continue until all 5 PRs processed",
+      "13. Master Loop: Review column empty → EXIT",
+      "14. Summary: 5 PRs ready-to-merge, 0 human review needed"
+    ]
+  },
+  
+  "notes": {
+    "polling_strategy": "Active 1-minute polling loops for all wait states (pipelines, dev commits, reviewer approvals). No passive waiting. Ensures continuous progress tracking and immediate response to status changes.",
+    "master_loop_behavior": "Continues processing PRs from Review column until empty. Only exits when no more tasks remain. Handles failures gracefully by continuing to next PR.",
+    "timeout_protection": "All polling loops have maximum timeout (pipelines: 30min, dev: 2hrs, reviewers: 24hrs). Prevents infinite loops.",
+    "human_safety_gate": "If critical issues cannot be resolved automatically, flags PR for human review with 'needs-human-review' label. Human intervention required before merge.",
+    "continuous_workflow": "True continuous operation - master loop only exits when Review column completely empty. Can process any number of PRs in sequence."
+  }
+}

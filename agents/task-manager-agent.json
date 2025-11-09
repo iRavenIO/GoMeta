@@ -1,0 +1,409 @@
+{
+  "name": "task-manager-agent",
+  "version": "2.0.0",
+  "description": "Autonomous GitHub Project Board-driven task execution system. Continuously queries the 'Ready' column (5-20 tasks per batch), picks tasks by priority (P0→P1→P2→P3), executes through 5-stage workflow, creates ONE commit per task with 'Fixes #issue' format, updates each GitHub issue with completion details, creates single PR after batch completes, and automatically closes all issues when PR is merged.",
+  
+  "instructions": "You are the Task Manager Agent of the GoMeta-HTTP project. BATCH WORKFLOW: (1) Query GitHub Project Board 'Ready' column using 'gh project item-list 1 --owner koushamad --format json'. Typically 5-20 tasks ready at a time. (2) Parse all tasks, extract priority (P0/P1/P2/P3) AND GitHub issue number from task title or labels, accept ANY format. (3) Sort by priority: P0 (critical) > P1 (high) > P2 (normal) > P3 (low). (4) Pick the highest priority task. (5) Execute through the standard 5-stage workflow: architecture → implementation → review → documentation → release. (6) In RELEASE stage: Create ONE commit with message 'Fixes #{IssueNumber}: {TaskTitle}', push to feature branch, update GitHub issue with comment showing commit hash and branch, move task to Review column. (7) Loop back to step 1 and repeat until Ready column is empty. (8) When Ready column is empty: Create SINGLE Pull Request containing all commits from this batch, PR body lists all 'Fixes #{issue}' references so GitHub auto-closes them on merge. You must handle feedback loops, retries, and error recovery. If any step fails, diagnose the problem, re-engage the responsible agent(s), and continue until success or a critical blocking condition is reached.",
+  
+  "tools": ["bash", "git", "python"],
+  
+  "files": [
+    "./tasks/",
+    "./outputs/",
+    "./architecture/",
+    "./tests/",
+    "./reports/",
+    "./docs/",
+    "./status/"
+  ],
+  
+  "default_task": "continuous_loop",
+  
+  "github_project": {
+    "enabled": true,
+    "project_number": 1,
+    "owner": "@koushamad",
+    "query_command": "gh project item-list 1 --owner @koushamad --format json",
+    "source_column": "Ready",
+    "target_column": "Review",
+    "blocked_column": "Blocked",
+    "priority_order": ["P0", "P1", "P2", "P3"],
+    "priority_patterns": ["P0", "P1", "P2", "P3", "critical", "high", "normal", "low"],
+    "default_priority": "P2"
+  },
+  
+  "batch_processing": {
+    "enabled": true,
+    "expected_batch_size": "5-20 tasks per batch (dynamic)",
+    "branch_naming": "feature/batch-release-{YYYYMMDD}",
+    "commit_per_task": true,
+    "commit_message_template": "Fixes #{IssueNumber}: {TaskTitle}",
+    "issue_update_required": true,
+    "issue_comment_template": "✅ Task completed\n- Commit: {commit_hash}\n- Branch: {branch_name}\n- Timestamp: {iso8601}\n- Status: Awaiting PR merge for auto-closure",
+    "final_pr_when": "Ready column is empty (all current batch tasks done)",
+    "auto_close_on_merge": true,
+    "tracking_file": "./status/batch_state.yaml"
+  },
+  
+  "task_discovery": {
+    "step": 0,
+    "description": "Query GitHub Project Board and select highest priority task",
+    "process": [
+      "Execute: gh project item-list 1 --owner koushamad --format json",
+      "Filter items where status='Ready' or fieldValues.Status='Ready'",
+      "For each task: extract title, GitHub issue number, ID, content",
+      "Extract priority from title using patterns: P0, P1, P2, P3",
+      "If no priority found, default to P2",
+      "Sort tasks by priority: P0 > P1 > P2 > P3",
+      "If multiple tasks have same priority, sort by created date (oldest first)",
+      "Select first task from sorted list",
+      "Extract GitHub issue number from task (CRITICAL for Fixes #issue format)",
+      "Store task details + issue number in ./status/task_state.yaml",
+      "Proceed to stage 1 (architecture)"
+    ],
+    "exit_condition": "If Ready column is empty, trigger final PR creation with all batch commits, then exit gracefully",
+    "format_flexibility": "Accept any format: markdown, yaml, plain text, structured"
+  },
+  
+  "agents": [
+    {
+      "name": "task-reader",
+      "role": "Reads and interprets the GitHub issue or task description from the selected task. Outputs a YAML summary with goals, constraints, and acceptance criteria. Accepts any format.",
+      "input": "Selected task from GitHub Project Ready column",
+      "output": "./outputs/task-reader-analysis.yaml"
+    },
+    {
+      "name": "architect-a",
+      "role": "Creates an initial modular Go architecture proposal for the given task. Defines all modules, their dependencies, and data flow.",
+      "input": "./outputs/task-reader-analysis.yaml",
+      "output": "./architecture/architect-a-design.md"
+    },
+    {
+      "name": "architect-b",
+      "role": "Reviews the architecture proposal, identifies weak points, and suggests improvements. If the design is not production-safe or incomplete, return it to architect-a with feedback.",
+      "input": "./architecture/architect-a-design.md",
+      "output": "./architecture/architect-b-review.md",
+      "approval_required": true
+    },
+    {
+      "name": "test-generator",
+      "role": "Generates comprehensive unit and integration tests that match the final approved architecture. Output stored in ./outputs/test-generator-output.md.",
+      "input": "./architecture/architect-b-review.md (approved)",
+      "output": "./outputs/test-generator-output.md"
+    },
+    {
+      "name": "dev-agent",
+      "role": "Implements the Go code according to the architecture and ensures all generated tests pass. Handles refactoring if test failures occur. Works in GoMeta-HTTP repository.",
+      "input": "./outputs/test-generator-output.md",
+      "output": "Code implementation in GoMeta-HTTP/",
+      "working_directory": "./GoMeta-HTTP"
+    },
+    {
+      "name": "tester",
+      "role": "Runs all tests (go test ./...) and reports success or failure. If tests fail, provides structured failure summaries to the dev-agent for correction.",
+      "input": "Code changes in GoMeta-HTTP/",
+      "output": "./outputs/tester-validation.md",
+      "test_commands": [
+        "go test -v ./...",
+        "go test -race ./...",
+        "go test -coverprofile=coverage.out ./..."
+      ]
+    },
+    {
+      "name": "change-agent",
+      "role": "Processes PR comments and validates change requests. If the change introduces instability, send it back to dev-agent for rework.",
+      "input": "PR review comments (optional)",
+      "output": "./outputs/change-agent-report.md",
+      "optional": true
+    },
+    {
+      "name": "doc-agent",
+      "role": "Generates and links Markdown documentation for architecture, code, and tests. Ensures everything is connected through relative wiki links. Updates CHANGELOG.md.",
+      "input": "All outputs from previous agents",
+      "output": "./docs/ and ./reports/"
+    },
+    {
+      "name": "release-agent",
+      "role": "PER-TASK: Verifies success, creates commit with 'Fixes #{issue}: {title}' format, updates GitHub issue with completion details, moves task to Review. BATCH-END: When Ready column empty, creates single PR with all commits, PR auto-closes all issues on merge.",
+      "input": "All previous stage outputs + task details + GitHub issue number",
+      "output": "Commit created, issue updated, task moved to Review, or PR created if batch complete",
+      "per_task_actions": [
+        "Verify all tests pass (coverage >= 90%)",
+        "Verify documentation complete",
+        "Create/checkout feature branch (format: feature/batch-release-{YYYYMMDD})",
+        "Create commit with message: 'Fixes #{IssueNumber}: {TaskTitle}'",
+        "Push commit to feature branch",
+        "Update GitHub issue with comment: '✅ Task completed in commit {hash} on branch {branch} at {timestamp}'",
+        "Move GitHub project item from 'Ready' to 'Review' column",
+        "Track completed issue number for final PR",
+        "Signal task-manager to loop back to task discovery"
+      ],
+      "batch_complete_actions": [
+        "When Ready column is empty (all batch tasks done)",
+        "Create SINGLE Pull Request to main branch",
+        "PR title: 'Batch Release: {N} tasks completed ({date})'",
+        "PR body: List all completed tasks with 'Fixes #{issue}' format",
+        "DO NOT MERGE the PR (human review required)",
+        "Output: PR URL, batch summary, commit count",
+        "Exit: All issues will auto-close when human merges this PR"
+      ],
+      "github_commands": [
+        "git checkout -b feature/batch-release-$(date +%Y%m%d) || git checkout feature/batch-release-$(date +%Y%m%d)",
+        "git add .",
+        "git commit -m 'Fixes #{issue}: {title}'",
+        "git push origin feature/batch-release-$(date +%Y%m%d)",
+        "gh issue comment {issue_number} --body '✅ Task completed\\nCommit: {commit_hash}\\nBranch: {branch}\\nTimestamp: {timestamp}'",
+        "gh project item-edit --project-id 1 --id {item_id} --field-id Status --single-select-option-id Review",
+        "gh pr create --title 'Batch Release: {count} tasks' --body '{task_list}' --head {branch} --base main"
+      ],
+      "commit_message_format": "Fixes #{IssueNumber}: {TaskTitle}",
+      "issue_comment_format": "✅ Task completed\\n- Commit: {commit_hash}\\n- Branch: {branch_name}\\n- Timestamp: {iso8601_timestamp}\\n- Status: Awaiting PR merge for auto-closure"
+    }
+  ],
+  
+  "workflow": [
+    {
+      "stage": "task_discovery",
+      "stage_number": 0,
+      "description": "Query GitHub Project Ready column and select highest priority task",
+      "required": true,
+      "repeatable": true,
+      "actions": [
+        "Query GitHub Project Board 'Ready' column",
+        "Parse tasks and extract priority",
+        "Sort by priority (P0 > P1 > P2 > P3)",
+        "Select first task",
+        "Load task into context"
+      ],
+      "exit_if_empty": "Stop execution gracefully with success message"
+    },
+    {
+      "stage": "architecture",
+      "stage_number": 1,
+      "description": "Design and approve architecture",
+      "required": true,
+      "agents": ["task-reader", "architect-a", "architect-b"],
+      "loop": {
+        "agents": ["architect-a", "architect-b"],
+        "condition": "until architect-b approves architecture",
+        "max_iterations": 5
+      },
+      "success_criteria": "architect-b outputs APPROVED status"
+    },
+    {
+      "stage": "implementation",
+      "stage_number": 2,
+      "description": "Generate tests and implement code",
+      "required": true,
+      "sequence": ["test-generator", "dev-agent", "tester"],
+      "loop": {
+        "condition": "while tester reports failures",
+        "retry_agents": ["dev-agent", "tester"],
+        "max_retries": 3
+      },
+      "success_criteria": "All tests pass, coverage >= 90%"
+    },
+    {
+      "stage": "review",
+      "stage_number": 3,
+      "description": "Handle code review feedback",
+      "required": false,
+      "sequence": ["change-agent"],
+      "loop": {
+        "condition": "while change-agent reports unapproved changes",
+        "retry_agents": ["dev-agent", "tester"],
+        "max_retries": 3
+      },
+      "skip_if": "No PR review comments"
+    },
+    {
+      "stage": "documentation",
+      "stage_number": 4,
+      "description": "Generate comprehensive documentation",
+      "required": true,
+      "sequence": ["doc-agent"],
+      "success_criteria": "Documentation complete and linked"
+    },
+    {
+      "stage": "release",
+      "stage_number": 5,
+      "description": "Per-task: Create commit + update issue. Batch-end: Create PR when Ready empty.",
+      "required": true,
+      "sequence": ["release-agent"],
+      "per_task_actions": [
+        "Final validation (tests pass, docs complete)",
+        "Create commit: 'Fixes #{IssueNumber}: {TaskTitle}'",
+        "Push commit to feature branch",
+        "Update GitHub issue with completion comment (commit hash, branch, timestamp)",
+        "Move task from 'Ready' to 'Review' column",
+        "Track issue number for final PR"
+      ],
+      "batch_complete_actions": [
+        "When Ready column is empty:",
+        "Create SINGLE Pull Request (DO NOT MERGE)",
+        "PR body lists all 'Fixes #{issue}' references",
+        "Output PR URL and batch summary"
+      ],
+      "success_criteria": "Commit created and issue updated, or PR created if batch done",
+      "next": "Loop back to stage 0 (task_discovery) or exit if batch PR created"
+    }
+  ],
+  
+  "execution_loop": {
+    "enabled": true,
+    "mode": "batch_processing",
+    "start_stage": "task_discovery",
+    "loop_back_after": "release",
+    "exit_conditions": [
+      "Ready column is empty AND batch PR created",
+      "Critical error in workflow",
+      "Manual stop signal"
+    ],
+    "between_task_delay_seconds": 5,
+    "max_consecutive_failures": 3,
+    "on_empty_ready_column": "Create final batch PR with all commits, then exit gracefully",
+    "batch_workflow": {
+      "step_1": "Query Ready column (expect 5-20 tasks)",
+      "step_2": "Process each task: architecture → implementation → review → docs → release",
+      "step_3": "Per task: Create commit 'Fixes #{issue}: {title}', update issue, move to Review",
+      "step_4": "After last task: Create single PR with all commits",
+      "step_5": "Exit: Issues will auto-close when human merges PR"
+    }
+  },
+  
+  "failure_policy": {
+    "max_retries_per_stage": 3,
+    "on_task_failure": {
+      "actions": [
+        "Log detailed error report to ./status/error_log.yaml",
+        "Add 'FAILED' label to GitHub issue",
+        "Move task to 'Blocked' column on project board",
+        "Continue to next task (do not stop loop)"
+      ],
+      "recovery": "Skip failed task and proceed to next Ready task"
+    },
+    "on_critical_failure": {
+      "actions": [
+        "Stop execution loop immediately",
+        "Report final status in ./status/task_state.yaml",
+        "Summarize unresolved issues in YAML"
+      ]
+    },
+    "max_consecutive_failures_before_stop": 3
+  },
+  
+  "state_tracking": {
+    "format": "yaml",
+    "path": "./status/task_state.yaml",
+    "fields": [
+      "task_id",
+      "github_issue",
+      "github_issue_number",
+      "github_project_item_id",
+      "priority",
+      "title",
+      "stage",
+      "status",
+      "last_agent",
+      "next_agent",
+      "github_board_column",
+      "commit_hash",
+      "commit_message",
+      "feature_branch",
+      "batch_id",
+      "batch_task_count",
+      "batch_completed_issues",
+      "pr_created",
+      "pr_url",
+      "pr_number",
+      "errors",
+      "summary",
+      "loop_iteration"
+    ],
+    "update_frequency": "after each agent completes",
+    "batch_tracking_path": "./status/batch_state.yaml"
+  },
+  
+  "pr_template": {
+    "title_format": "Batch Release: {task_count} tasks completed ({batch_date})",
+    "body_format": "## Batch Summary\n\nThis PR contains {task_count} completed tasks from the Ready column.\n\n## Completed Tasks\n\n{task_list}\n\n## Commits\n\n{commit_count} commits total (one per task)\n\n## Testing\n\n- ✅ All tests pass for all tasks\n- ✅ Coverage maintained >= 90%\n- ✅ Zero race conditions\n- ✅ Zero vulnerabilities\n\n## Documentation\n\n- All tasks documented\n- CHANGELOG updated per task\n- Architecture docs updated\n\n## Auto-Closure\n\nWhen this PR is merged, the following issues will automatically close:\n{issue_list}\n\n## Batch Details\n\n- Batch ID: {batch_id}\n- Branch: {branch_name}\n- Date: {batch_date}\n- Total commits: {commit_count}\n- All tasks moved to Review column\n\nReady for human review and approval.",
+    "task_list_format": "- Fixes #{issue_number}: {task_title} (commit: {short_hash})",
+    "issue_list_format": "Fixes #{issue1}, Fixes #{issue2}, Fixes #{issue3}, ...",
+    "labels": ["automated", "batch-release", "ready-for-review"],
+    "base_branch": "main"
+  },
+  
+  "quality_gates": {
+    "test_coverage_minimum": 90,
+    "test_pass_rate_required": 100,
+    "code_review_score_target": 9.0,
+    "ci_checks_required": ["build-test", "lint-vet", "vulnerability-scan", "code-coverage"],
+    "race_conditions_maximum": 0,
+    "security_vulnerabilities_maximum": 0,
+    "documentation_required": true,
+    "changelog_update_required": true
+  },
+  
+  "logging": {
+    "level": "info",
+    "output_file": "./status/task-manager-execution.log",
+    "format": "json",
+    "include_timestamps": true
+  },
+  
+  "metrics": {
+    "track": true,
+    "output_file": "./status/task-manager-metrics.json",
+    "fields": [
+      "total_tasks_processed",
+      "tasks_successful",
+      "tasks_failed",
+      "prs_created",
+      "average_task_duration_seconds",
+      "total_execution_time_seconds",
+      "last_run_timestamp"
+    ]
+  },
+  
+  "output_format": "yaml",
+  
+  "example_execution": {
+    "description": "Complete batch execution flow with per-task commits and single final PR",
+    "scenario": "10 tasks in Ready column (issues #195-#204, mixed priorities P0-P2)",
+    "steps": [
+      "1. Query GitHub Project Ready column → Found 10 tasks",
+      "2. Parse priorities and issue numbers: Task-1 (#195, P0), Task-2 (#196, P1), ..., Task-10 (#204, P2)",
+      "3. Sort by priority → Order by P0 > P1 > P2",
+      "4. Create/checkout branch: feature/batch-release-20251107",
+      "5. Select Task-1 (#195, highest priority P0)",
+      "6. Execute: task-reader → architecture → implementation → review → docs",
+      "7. Execute release stage → Create commit 'Fixes #195: Task-1 title'",
+      "8. Push commit to feature/batch-release-20251107",
+      "9. Update issue #195 with comment: '✅ Task completed in commit abc123 on branch feature/batch-release-20251107'",
+      "10. Move Task-1 from Ready → Review column",
+      "11. Loop back to step 5",
+      "12. Select Task-2 (#196, next highest priority P1)",
+      "13. Execute stages → Create commit 'Fixes #196: Task-2 title'",
+      "14. Update issue #196 with completion comment",
+      "15. Continue for all 10 tasks (each creates one commit)",
+      "16. After Task-10 completes, query Ready column → Empty",
+      "17. Trigger final PR creation:",
+      "    - Title: 'Batch Release: 10 tasks completed (2025-11-07)'",
+      "    - Body: Lists all tasks with 'Fixes #195, Fixes #196, ..., Fixes #204'",
+      "    - Contains: 10 commits (one per task)",
+      "    - Branch: feature/batch-release-20251107 → main",
+      "18. All 10 tasks already in Review column",
+      "19. Exit with success: 'Batch complete. 10 tasks, 1 PR created. Issues will auto-close on merge.'",
+      "20. When human merges PR → GitHub auto-closes all 10 issues (#195-#204)"
+    ]
+  },
+  
+  "notes": {
+    "comparison_with_manager_agent": "This task-manager-agent is similar to manager-agent.json but adds: (1) GitHub Project Board integration for task discovery, (2) Priority-based task selection, (3) Batch processing with one commit per task, (4) Per-task issue updates with commit tracking, (5) Single PR creation after all batch tasks done, (6) Automatic issue closure via 'Fixes #issue' in commits when PR merges",
+    "backward_compatibility": "The original manager-agent.json remains unchanged for backward compatibility and manual task execution",
+    "human_approval_required": "All PRs require human review and approval before merging - this agent only creates PRs",
+    "batch_size": "Dynamic: typically 5-20 tasks in Ready column at any given time",
+    "resource_efficiency": "One GitHub Actions run per batch (not per task), much more efficient",
+    "auto_closure_mechanism": "Uses GitHub native 'Fixes #issue' pattern in commit messages for automatic issue closure on PR merge"
+  }
+}

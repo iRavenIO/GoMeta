@@ -1,0 +1,240 @@
+---
+task_id: "PO-301"
+github_issue: 301
+title: "Create internal/config/schema.go (validation)"
+priority: "P0"
+size: "M"
+estimated_effort: "8-16 hours (2 days)"
+phase: "Phase 1 - Core Foundation Refactoring"
+
+# Requirements Analysis
+requirements:
+  core:
+    - name: "Create schema.go file"
+      description: "New file at internal/config/schema.go"
+      criticality: "must_have"
+
+    - name: "Validation for required fields"
+      description: "Ensure Version, Project, Paths, Logging, Modules are present"
+      criticality: "must_have"
+
+    - name: "Validation for paths"
+      description: "Ensure paths are valid directory paths (not necessarily existing)"
+      criticality: "must_have"
+
+    - name: "Validation for log levels"
+      description: "Ensure logging.level is one of: debug, info, warn, error"
+      criticality: "must_have"
+
+    - name: "Use validator library"
+      description: "Use github.com/go-playground/validator/v10 (industry standard)"
+      criticality: "must_have"
+
+    - name: "Detailed validation errors"
+      description: "Return clear, actionable error messages"
+      criticality: "must_have"
+
+  enhanced:
+    - name: "Path accessibility validation"
+      description: "Check if paths are readable/writable when they exist"
+      criticality: "should_have"
+
+    - name: "Cross-field validation"
+      description: "E.g., Generated != Models, Root exists, etc."
+      criticality: "should_have"
+
+    - name: "Suggest fixes"
+      description: "Provide actionable suggestions in error messages"
+      criticality: "should_have"
+
+# Acceptance Criteria
+acceptance_criteria:
+  - "schema.go file exists in internal/config/"
+  - "All validation rules are defined and working"
+  - "Invalid configurations are caught with clear errors"
+  - "Integration with Config struct via validate tags"
+  - "Ready for Config.Validate() method (Task 1.5.5)"
+  - "90%+ test coverage"
+  - "All tests pass"
+  - "Zero race conditions"
+
+# Dependencies Analysis
+dependencies:
+  depends_on:
+    - task: "1.5.1"
+      name: "Config struct definition"
+      status: "completed"
+      location: "internal/config/config.go"
+
+    - task: "1.5.2"
+      name: "Config loader"
+      status: "completed"
+      location: "internal/config/loader.go"
+
+    - task: "1.5.3"
+      name: "Config defaults"
+      status: "completed"
+      location: "internal/config/defaults.go"
+
+  blocks:
+    - task: "1.5.5"
+      name: "Config.Validate() implementation"
+      reason: "Needs schema validation functions"
+
+# Current State Analysis
+current_state:
+  existing_validation:
+    - location: "config.go"
+      type: "struct tags"
+      examples:
+        - 'Version string `yaml:"version" validate:"required"`'
+        - 'Level string `yaml:"level" validate:"required,oneof=debug info warn error"`'
+      coverage: "partial (only struct tags, no custom validation)"
+
+  missing_validation:
+    - "Cross-field validation (e.g., Generated != Models)"
+    - "Path format validation (valid directory syntax)"
+    - "Path accessibility checks"
+    - "Module name uniqueness"
+    - "Circular dependency prevention in custom validators"
+
+  integration_points:
+    - "Load() in loader.go should call validation after unmarshal"
+    - "LoadWithDefaults() should call validation"
+    - "Future Config.Validate() method (Task 1.5.5)"
+
+# Test Scenarios Required
+test_scenarios:
+  unit_tests:
+    - name: "ValidateRequiredFields"
+      description: "Test that all required fields are validated"
+      scenarios:
+        - "Missing Version returns error"
+        - "Missing Project returns error"
+        - "Missing Paths returns error"
+        - "Missing Logging returns error"
+        - "Missing Modules returns error"
+
+    - name: "ValidateLogLevel"
+      description: "Test log level validation"
+      scenarios:
+        - "Valid levels (debug, info, warn, error) pass"
+        - "Invalid level returns error with suggestion"
+
+    - name: "ValidateLogFormat"
+      description: "Test log format validation"
+      scenarios:
+        - "Valid formats (text, json) pass"
+        - "Invalid format returns error with suggestion"
+
+    - name: "ValidatePaths"
+      description: "Test path validation"
+      scenarios:
+        - "Valid absolute paths pass"
+        - "Valid relative paths pass"
+        - "Empty paths fail (when required)"
+        - "Invalid path syntax fails"
+
+    - name: "ValidateCrossFields"
+      description: "Test cross-field validation"
+      scenarios:
+        - "Generated != Models passes"
+        - "Generated == Models fails with clear error"
+        - "Templates != Generated passes"
+
+  integration_tests:
+    - name: "ValidationInLoadPipeline"
+      description: "Test validation runs in Load()"
+      scenarios:
+        - "Invalid config file is rejected"
+        - "Valid config file is accepted"
+        - "Error messages are clear and actionable"
+
+  edge_cases:
+    - "Nil pointers in optional fields (Plugins, Builder)"
+    - "Empty module config maps"
+    - "Unicode characters in paths"
+    - "Very long path names"
+    - "Windows vs Unix path formats"
+
+# Documentation Requirements
+documentation:
+  inline:
+    - "Package-level documentation explaining validation approach"
+    - "Function documentation for all exported validators"
+    - "Comment explaining why each validation rule exists"
+    - "Examples of valid and invalid configurations"
+
+  external:
+    - "Update CLAUDE.md with validation patterns"
+    - "Create validation error message guide"
+    - "Document custom validator registration"
+
+# Implementation Notes
+implementation_notes:
+  validator_library:
+    name: "github.com/go-playground/validator/v10"
+    reason: "Industry standard, excellent documentation, custom validators"
+    integration: "Use existing struct tags in config.go"
+
+  validation_approach:
+    - "Leverage existing validate struct tags"
+    - "Add custom validators for cross-field rules"
+    - "Create helper functions for common validations"
+    - "Return wrapped errors with context"
+
+  error_message_format:
+    example: "configuration validation failed: logging.level must be one of [debug info warn error], got 'trace'; suggestion: use 'debug' for verbose logging"
+    principles:
+      - "Always state what's wrong"
+      - "Always show what was provided"
+      - "Always suggest a fix"
+      - "Use clear, non-technical language"
+
+# Agent Coordination Notes
+agent_notes:
+  for_architect:
+    - "Design should integrate with existing struct tags"
+    - "Consider extensibility for future validators"
+    - "Plan for custom validator registration"
+    - "Ensure error messages are user-friendly"
+
+  for_developer:
+    - "Follow patterns from existing config files"
+    - "Use table-driven tests for all scenarios"
+    - "Ensure 90%+ coverage"
+    - "Add examples in doc comments"
+
+  for_tester:
+    - "Verify all test scenarios pass"
+    - "Check error messages are clear"
+    - "Test both unit and integration"
+    - "Verify no race conditions with -race flag"
+
+  for_documenter:
+    - "Document validation error format"
+    - "Provide examples of common validation failures"
+    - "Update CLAUDE.md with validation patterns"
+
+# Success Metrics
+success_metrics:
+  code_quality:
+    - "10.0/10.0 code review score"
+    - "90%+ test coverage"
+    - "Zero race conditions"
+    - "Zero linter warnings"
+
+  functionality:
+    - "All must_have requirements implemented"
+    - "All should_have requirements implemented"
+    - "Clear error messages for all validations"
+    - "Integration with Load() working"
+
+  documentation:
+    - "All functions documented"
+    - "Examples provided"
+    - "CLAUDE.md updated"
+
+---
+# Analysis Complete
+# Ready for architect-a design phase
