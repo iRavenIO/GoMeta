@@ -45,8 +45,8 @@ related_documents: []
 quality:
   completeness: 95
   coverage: 90
-  examples_count: 12
-  last_reviewed: "2025-10-30"
+  examples_count: 15
+  last_reviewed: "2025-11-09"
   review_score: 9.5
 
 ai_hints:
@@ -55,6 +55,7 @@ ai_hints:
   key_concepts:
     - "Project structure"
     - "Development patterns"
+    - "Error handling patterns"
     - "Build commands"
     - "Testing strategy"
     - "Import conventions"
@@ -64,11 +65,12 @@ ai_hints:
     - "How do I add a new module?"
     - "How do I run tests?"
     - "What are the import paths?"
+    - "How do I use the errors package?"
 
-version: "1.0"
-semantic_version: "1.0.0"
-last_updated: "2025-10-30"
-next_review_date: "2025-11-15"
+version: "1.1"
+semantic_version: "1.1.0"
+last_updated: "2025-11-09"
+next_review_date: "2025-12-09"
 maintainer: "Claude Code AI"
 
 automation:
@@ -259,16 +261,32 @@ tx.Commit()  // Apply atomically
 
 ### Error Handling Pattern
 
+GoMeta provides a comprehensive errors package with structured error types and recovery patterns. Use these for consistent error handling across modules.
+
 ```go
-// For validation/configuration errors, return with context
-if err != nil {
-    return fmt.Errorf("failed to validate config: %w", err)
+import "github.com/kousha/gometa/errors"
+
+// Use structured error types for common scenarios
+if !fileExists(path) {
+    return errors.NewFileSystem("config file not found", nil).
+        WithContext("path", path)
 }
 
-// For missing dependencies
+// For validation/configuration errors
+if err != nil {
+    return errors.NewInvalidConfig("failed to validate config", err)
+}
+
+// For missing dependencies in context
 data, ok := ctx.Get("expected_key")
 if !ok {
-    return fmt.Errorf("required data 'expected_key' not found in context")
+    return errors.NewNotFound("required data not found in context", nil).
+        WithContext("key", "expected_key")
+}
+
+// Use standard error wrapping for generic cases
+if err != nil {
+    return fmt.Errorf("failed to process: %w", err)
 }
 
 // For module dependencies (declare in DependsOn() instead)
@@ -278,6 +296,10 @@ if !ok {
 // For circular dependencies, they're detected automatically
 // by Registry - no need to handle manually
 ```
+
+**Available error types**: InvalidConfig, ModuleNotFound, ModuleLoadFailed, NotFound, InvalidInput, Internal, Database, FileSystem, Unauthorized, DependencyFailed, CircularDependency, ValidationFailed
+
+See [errors/README.md](GoMeta-HTTP/errors/README.md) for complete documentation.
 
 ### Testing Pattern
 
@@ -661,7 +683,15 @@ import (
 ### Error Wrapping Convention
 
 ```go
-// DO: Wrap errors with context
+import "github.com/kousha/gometa/errors"
+
+// BEST: Use errors package for structured errors with context
+if err != nil {
+    return errors.NewInvalidInput("failed to parse model", err).
+        WithContext("filename", filename)
+}
+
+// GOOD: Wrap errors with context using standard library
 if err != nil {
     return fmt.Errorf("failed to parse model '%s': %w", filename, err)
 }
@@ -671,11 +701,24 @@ if err != nil {
     return err  // Lost context about what failed
 }
 
-// DON'T: Return error string
+// DON'T: Return error string without wrapping
 if err != nil {
     return fmt.Errorf("parse failed")  // Lost original error
 }
+
+// DON'T: Ignore errors
+if err != nil {
+    ctx.Logger.Error("parse failed", err)
+    return nil  // Error silently ignored!
+}
 ```
+
+**Error wrapping best practices**:
+- Use `errors.New*()` constructors for structured errors
+- Use `WithContext()` to add debugging information
+- Preserve error chains with `%w` in fmt.Errorf
+- Always return errors (don't just log them)
+- Use recovery patterns for graceful degradation (see errors/README.md)
 
 ### Nil Checking Convention
 
@@ -816,20 +859,36 @@ if err != nil {
 
 **Fix:**
 ```go
+import "github.com/kousha/gometa/errors"
+
 // Before (BAD)
 if err != nil {
     ctx.Logger.Error("failed to parse", err)
     return nil  // Hides the error!
 }
 
-// After (GOOD)
+// After (GOOD) - with structured errors
+if err != nil {
+    ctx.Logger.Error("failed to parse", err)
+    return errors.NewInvalidInput("parse failed", err)
+}
+
+// After (GOOD) - with standard wrapping
 if err != nil {
     ctx.Logger.Error("failed to parse", err)
     return fmt.Errorf("parse failed: %w", err)
 }
+
+// Alternative: Use recovery patterns for graceful degradation
+result := errors.HandleWithFallback(
+    func() (Result, error) {
+        return parse(data)
+    },
+    defaultResult,  // Fallback value on error
+)
 ```
 
-**Prevention:** Errors should either be returned or panic, not just logged
+**Prevention:** Errors should either be returned, handled with recovery patterns, or panic, not just logged
 
 ### Pitfall 7: Mutating Shared Data
 
