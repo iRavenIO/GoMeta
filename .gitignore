@@ -45,3 +45,6 @@ modules/builder/main
 # Exclude generated test artifacts but keep directory structure
 modules/generator/generated/*
 !modules/generator/generated/.gitkeep
+
+# GitHub Wiki clone
+wiki/
