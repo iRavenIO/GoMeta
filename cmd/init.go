@@ -10,11 +10,12 @@ import (
 )
 
 var (
-	moduleName string
-	outputDir  string
-	serverPort int
-	serverHost string
-	dbDialect  string
+	moduleName  string
+	outputDir   string
+	serverPort  int
+	serverHost  string
+	dbDialect   string
+	initVerbose bool
 )
 
 // initCmd represents the init command
@@ -41,6 +42,7 @@ func init() {
 	initCmd.Flags().IntVar(&serverPort, "port", 8080, "Default server port")
 	initCmd.Flags().StringVar(&serverHost, "host", "0.0.0.0", "Default server host")
 	initCmd.Flags().StringVarP(&dbDialect, "dialect", "d", "sqlite3", "Database dialect (sqlite3, postgres, mysql)")
+	initCmd.Flags().BoolVarP(&initVerbose, "verbose", "v", false, "Show verbose output with logs")
 }
 
 func runInit(cmd *cobra.Command, args []string) error {
@@ -48,6 +50,18 @@ func runInit(cmd *cobra.Command, args []string) error {
 
 	// Initialize CLI output with logger
 	cfg := config.DefaultConfig()
+
+	// Configure logging based on verbose flag
+	if initVerbose {
+		// Show logs in stdout with colors when verbose
+		stdout := "stdout"
+		cfg.Logging.Output = &stdout
+		cfg.Logging.Format = "text"
+	} else {
+		// When not verbose, leave Output unset (nil) - defaults to stdout with minimal logging
+		cfg.Logging.Output = nil
+	}
+
 	logger := core.NewLogger(cfg.Logging)
 	cli := core.NewCLIOutput(logger)
 

@@ -17,6 +17,7 @@ import (
 var (
 	generateOnly bool
 	noBuild      bool
+	verbose      bool
 )
 
 // compileCmd represents the compile command
@@ -39,6 +40,7 @@ func init() {
 	// Flags
 	compileCmd.Flags().BoolVar(&noBuild, "no-build", false, "Generate code only, don't build executable")
 	compileCmd.Flags().BoolVarP(&generateOnly, "generate-only", "g", false, "Alias for --no-build")
+	compileCmd.Flags().BoolVarP(&verbose, "verbose", "v", false, "Show verbose output with logs")
 }
 
 func runCompile(cmd *cobra.Command, args []string) error {
@@ -47,6 +49,16 @@ func runCompile(cmd *cobra.Command, args []string) error {
 	if err != nil {
 		return fmt.Errorf("failed to load config: %w", err)
 	}
+
+	// Configure logging based on verbose flag
+	if verbose {
+		// Show logs in stdout with colors when verbose
+		stdout := "stdout"
+		config.Logging.Output = &stdout
+		config.Logging.Format = "text" // Use text format for colored output
+	}
+	// When not verbose, use whatever is configured in the config file
+	// This allows users to configure logging to a file if they want
 
 	// Create logger
 	logger := core.NewLogger(config.Logging)
