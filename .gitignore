@@ -1,0 +1,47 @@
+# Binaries
+bin/
+*.exe
+*.dll
+*.so
+*.dylib
+
+# Test binary, built with `go test -c`
+*.test
+
+# Output of the go coverage tool
+*.out
+
+# Go workspace file
+go.work
+
+# IDE
+.idea/
+.vscode/*
+!.vscode/settings.json
+*.swp
+*.swo
+*~
+
+# Generated files
+generated/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Generated test files
+modules/generator/generated/
+
+# Coverage reports
+coverage.html
+coverage.out
+*.coverprofile
+
+# Phase 1 temporary files
+internal/**/*.tmp
+internal/**/.DS_Store
+modules/builder/main
+
+# Exclude generated test artifacts but keep directory structure
+modules/generator/generated/*
+!modules/generator/generated/.gitkeep
