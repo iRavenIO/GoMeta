@@ -1,33 +1,61 @@
 {
+  "go.useLanguageServer": true,
+  "go.lintTool": "golangci-lint",
+  "go.lintOnSave": "workspace",
+  "go.vetOnSave": "workspace",
+  "go.buildOnSave": "workspace",
+  "go.testOnSave": false,
+  "go.coverOnSave": false,
+  "go.formatTool": "goimports",
+  "go.autocompleteUnimportedPackages": true,
+  "go.gotoSymbol.includeImports": true,
+  "go.gotoSymbol.includeGoroot": false,
+  "gopls": {
+    "analyses": {
+      "unusedparams": true,
+      "shadow": true,
+      "nilness": true,
+      "unusedwrite": true,
+      "useany": true
+    },
+    "staticcheck": true,
+    "gofumpt": true,
+    "usePlaceholders": true,
+    "completionDocumentation": true,
+    "deepCompletion": true,
+    "matcher": "fuzzy",
+    "symbolMatcher": "fuzzy"
+  },
   "github.copilot.enable": {
     "*": true,
+    "go": true,
     "markdown": true,
     "yaml": true,
     "json": true
   },
   "github.copilot.advanced": {
     "debug.overrideEngine": "gpt-4",
-    "debug.testOverrideProxyUrl": "",
-    "debug.overrideProxyUrl": ""
+    "inlineSuggestEnable": true
   },
   "files.associations": {
-    "*.md": "markdown",
-    "copilot-instructions.md": "markdown",
-    "llms.txt": "plaintext"
+    "*.go": "go",
+    "*.mod": "go.mod",
+    "*.sum": "go.sum",
+    "*.yml": "yaml",
+    "Dockerfile": "dockerfile"
   },
-  "markdown.validate.enabled": true,
-  "markdown.preview.breaks": true,
-  "editor.formatOnSave": false,
-  "editor.wordWrap": "on",
-  "files.exclude": {
-    "**/.git": true,
-    "**/.DS_Store": true,
-    "**/node_modules": true
+  "editor.formatOnSave": true,
+  "editor.codeActionsOnSave": {
+    "source.organizeImports": "explicit"
   },
-  "search.exclude": {
-    "**/node_modules": true,
-    "**/.git": true,
-    "**/GoMeta-HTTP/vendor": true
+  "[go]": {
+    "editor.defaultFormatter": "golang.go",
+    "editor.formatOnSave": true,
+    "editor.codeActionsOnSave": {
+      "source.organizeImports": "explicit"
+    },
+    "editor.insertSpaces": false,
+    "editor.tabSize": 4
   },
   "[markdown]": {
     "editor.defaultFormatter": "yzhang.markdown-all-in-one",
@@ -38,10 +66,23 @@
       "other": "on"
     }
   },
-  "markdownlint.config": {
-    "default": true,
-    "MD013": false,
-    "MD033": false,
-    "MD041": false
+  "files.exclude": {
+    "**/.git": true,
+    "**/.DS_Store": true,
+    "**/vendor": true
+  },
+  "search.exclude": {
+    "**/vendor": true,
+    "**/.git": true,
+    "**/bin": true,
+    "**/generated": true
+  },
+  "go.toolsManagement.autoUpdate": true,
+  "go.testFlags": ["-v", "-race"],
+  "go.coverageOptions": "showUncoveredCodeOnly",
+  "go.coverageDecorator": {
+    "type": "gutter",
+    "coveredHighlightColor": "rgba(64,128,64,0.5)",
+    "uncoveredHighlightColor": "rgba(128,64,64,0.5)"
   }
 }

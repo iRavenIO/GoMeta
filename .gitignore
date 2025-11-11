@@ -1,7 +1,20 @@
-# Ignore GoMeta-HTTP subdirectory (has its own repository)
-GoMeta-HTTP/
+# Binaries
+bin/
+*.exe
+*.dll
+*.so
+*.dylib
 
-# IDE and editor files
+# Test binary, built with `go test -c`
+*.test
+
+# Output of the go coverage tool
+*.out
+
+# Go workspace file
+go.work
+
+# IDE
 .idea/
 .vscode/*
 !.vscode/settings.json
@@ -9,13 +22,26 @@ GoMeta-HTTP/
 *.swo
 *~
 
-# OS files
+# Generated files
+generated/
+
+# OS
 .DS_Store
 Thumbs.db
 
-# Temporary files
-*.tmp
-*.log
-.tmp/
-.opencode/
-.claude/
+# Generated test files
+modules/generator/generated/
+
+# Coverage reports
+coverage.html
+coverage.out
+*.coverprofile
+
+# Phase 1 temporary files
+internal/**/*.tmp
+internal/**/.DS_Store
+modules/builder/main
+
+# Exclude generated test artifacts but keep directory structure
+modules/generator/generated/*
+!modules/generator/generated/.gitkeep
