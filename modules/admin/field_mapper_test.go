@@ -3,7 +3,7 @@ package admin
 import (
 	"testing"
 
-	"github.com/iRavenIO/GoMeta/modules/parser"
+	"github.com/kousha/gometa/modules/parser"
 )
 
 // Helper function to create test fields

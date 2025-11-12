@@ -10,7 +10,7 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/iRavenIO/GoMeta/errors"
+	"github.com/kousha/gometa/errors"
 )
 
 // ProcessIsolator provides process-level isolation for plugins

@@ -9,7 +9,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/iRavenIO/GoMeta/errors"
+	"github.com/kousha/gometa/errors"
 )
 
 // GoValidator implements the Validator interface using Go tools

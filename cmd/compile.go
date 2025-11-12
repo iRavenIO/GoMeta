@@ -3,14 +3,14 @@ package cmd
 import (
 	"fmt"
 
-	"github.com/iRavenIO/GoMeta/core"
-	"github.com/iRavenIO/GoMeta/internal/config"
-	"github.com/iRavenIO/GoMeta/internal/runtime"
-	"github.com/iRavenIO/GoMeta/modules/builder"
-	"github.com/iRavenIO/GoMeta/modules/generator"
-	"github.com/iRavenIO/GoMeta/modules/parser"
-	"github.com/iRavenIO/GoMeta/modules/scaffold"
-	"github.com/iRavenIO/GoMeta/modules/template"
+	"github.com/kousha/gometa/core"
+	"github.com/kousha/gometa/internal/config"
+	"github.com/kousha/gometa/internal/runtime"
+	"github.com/kousha/gometa/modules/builder"
+	"github.com/kousha/gometa/modules/generator"
+	"github.com/kousha/gometa/modules/parser"
+	"github.com/kousha/gometa/modules/scaffold"
+	"github.com/kousha/gometa/modules/template"
 	"github.com/spf13/cobra"
 )
 
@@ -28,9 +28,9 @@ var compileCmd = &cobra.Command{
 generates the main.go file with HTTP server and routing, and builds the executable.
 
 Example:
-  gometa compile
-  gometa compile --config custom.yaml
-  gometa compile --no-build  # Generate code only, don't build`,
+  GoMeta compile
+  GoMeta compile --config custom.yaml
+  GoMeta compile --no-build  # Generate code only, don't build`,
 	RunE: runCompile,
 }
 
@@ -40,7 +40,7 @@ func init() {
 	// Flags
 	compileCmd.Flags().BoolVar(&noBuild, "no-build", false, "Generate code only, don't build executable")
 	compileCmd.Flags().BoolVarP(&generateOnly, "generate-only", "g", false, "Alias for --no-build")
-	compileCmd.Flags().BoolVarP(&verbose, "verbose", "v", false, "Show verbose output with logs")
+	compileCmd.Flags().BoolVarP(&verbose, "verbose", "v", false, "Show verbose output with colors")
 }
 
 func runCompile(cmd *cobra.Command, args []string) error {
@@ -69,6 +69,7 @@ func runCompile(cmd *cobra.Command, args []string) error {
 	logger.Info("Starting code generation pipeline")
 
 	// Register modules in dependency order
+
 	// 1. Parser - parses models
 	if err := rt.RegisterModule(parser.NewParser()); err != nil {
 		return fmt.Errorf("failed to register parser: %w", err)
@@ -99,7 +100,7 @@ func runCompile(cmd *cobra.Command, args []string) error {
 	// Create context for execution
 	ctx := core.NewContext(config, logger)
 
-	// Run the complete pipeline (handles Init -> Process -> Shutdown internally)
+	// Run the complete pipeline
 	if err := rt.Run(ctx); err != nil {
 		return fmt.Errorf("pipeline execution failed: %w", err)
 	}
@@ -107,14 +108,24 @@ func runCompile(cmd *cobra.Command, args []string) error {
 	// Success message
 	if noBuild || generateOnly {
 		logger.Info("Code generation completed successfully")
-		fmt.Println("\n✓ Code generation complete!")
-		fmt.Println("\nGenerated files in ./generated/")
-		fmt.Println("Run 'gometa compile' without --no-build to build the executable")
+		if !verbose {
+			fmt.Println("Code generation complete!")
+			fmt.Println("Generated files in ./generated/")
+		}
 	} else {
 		logger.Info("Build completed successfully")
-		fmt.Println("\n✓ Build complete!")
-		fmt.Printf("\nExecutable: ./bin/%s\n", config.Project.Name)
-		fmt.Printf("Run: ./bin/%s serve\n", config.Project.Name)
+
+		if !verbose {
+			fmt.Println("Build complete!")
+			if len(config.Apps) > 0 {
+				fmt.Printf("Built %d application(s):\n", len(config.Apps))
+				for _, app := range config.Apps {
+					fmt.Printf("  - %s: ./build/artifacts/%s\n", app.Name, app.Name)
+				}
+			} else {
+				fmt.Printf("Binary: ./build/artifacts/%s\n", config.Project.Name)
+			}
+		}
 	}
 
 	return nil

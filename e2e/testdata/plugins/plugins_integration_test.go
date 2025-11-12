@@ -7,7 +7,7 @@ import (
 	"context"
 	"testing"
 
-	"github.com/iRavenIO/GoMeta/core"
+	"github.com/kousha/gometa/core"
 )
 
 // TestPluginsIntegration tests the complete integration of the Plugins module

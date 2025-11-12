@@ -6,11 +6,11 @@ import (
 	"strings"
 	"time"
 
-	"github.com/iRavenIO/GoMeta/core"
-	"github.com/iRavenIO/GoMeta/errors"
-	"github.com/iRavenIO/GoMeta/internal/observability"
-	"github.com/iRavenIO/GoMeta/modules/parser"
-	"github.com/iRavenIO/GoMeta/modules/template"
+	"github.com/kousha/gometa/core"
+	"github.com/kousha/gometa/errors"
+	"github.com/kousha/gometa/internal/observability"
+	"github.com/kousha/gometa/modules/parser"
+	"github.com/kousha/gometa/modules/template"
 )
 
 // GeneratorModule orchestrates code generation from parsed structs

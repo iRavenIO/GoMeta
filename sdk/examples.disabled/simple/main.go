@@ -7,8 +7,8 @@ import (
 	"fmt"
 	"strings"
 
-	gometaplugin "github.com/iRavenIO/GoMeta/modules/plugin"
-	"github.com/iRavenIO/GoMeta/sdk/plugin"
+	gometaplugin "github.com/kousha/gometa/modules/plugin"
+	"github.com/kousha/gometa/sdk/plugin"
 )
 
 // TextTransformer is a simple plugin that transforms text

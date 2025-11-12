@@ -1,4 +1,4 @@
-package unformatted
+package models
 
 import (
 	"fmt"

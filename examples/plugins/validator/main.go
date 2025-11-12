@@ -7,7 +7,7 @@ import (
 	"regexp"
 	"strings"
 
-	pluginpkg "github.com/iRavenIO/GoMeta/modules/plugin"
+	pluginpkg "github.com/kousha/gometa/modules/plugin"
 )
 
 // ValidatorPlugin implements the Plugin interface for validation functionality

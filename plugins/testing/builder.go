@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/iRavenIO/GoMeta/plugins"
+	"github.com/kousha/gometa/plugins"
 )
 
 // TestSuite represents a collection of related tests for a plugin

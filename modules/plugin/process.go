@@ -7,7 +7,7 @@ import (
 	"time"
 
 	goplug "github.com/hashicorp/go-plugin"
-	"github.com/iRavenIO/GoMeta/errors"
+	"github.com/kousha/gometa/errors"
 )
 
 // PluginProcess manages a single plugin process lifecycle.

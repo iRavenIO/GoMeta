@@ -5,7 +5,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/iRavenIO/GoMeta/core"
+	"github.com/kousha/gometa/core"
 )
 
 // SQLGenerator generates SQL migration files from struct definitions

@@ -4,7 +4,7 @@ import (
 	"time"
 
 	"github.com/hashicorp/go-plugin"
-	"github.com/iRavenIO/GoMeta/errors"
+	"github.com/kousha/gometa/errors"
 )
 
 // setState updates the plugin state atomically

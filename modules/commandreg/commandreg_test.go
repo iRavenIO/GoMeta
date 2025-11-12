@@ -5,8 +5,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/iRavenIO/GoMeta/core"
-	"github.com/iRavenIO/GoMeta/internal/config"
+	"github.com/kousha/gometa/core"
+	"github.com/kousha/gometa/internal/config"
 )
 
 func TestCommandRegModule_Name(t *testing.T) {

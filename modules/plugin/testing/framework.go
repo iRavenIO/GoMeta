@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/iRavenIO/GoMeta/modules/plugin"
+	"github.com/kousha/gometa/modules/plugin"
 )
 
 // PluginTestSuite provides utilities for testing plugins

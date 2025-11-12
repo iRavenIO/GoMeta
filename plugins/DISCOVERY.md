@@ -393,6 +393,6 @@ See the [API Documentation](https://pkg.go.dev/github.com/kousha/gometa/plugins)
 ## Related Documentation
 
 - [Plugin Manager](./manager/README.md)
-- [Plugin Interface](INTERFACE_SPEC.md)
-- [RPC Implementation](RPC_IMPLEMENTATION.md)
-- [Configuration Management](config.go)
+- [Plugin Interface](./INTERFACE_SPEC.md)
+- [RPC Implementation](./RPC_IMPLEMENTATION.md)
+- [Configuration Management](./config.go)

@@ -5,8 +5,8 @@ import (
 	"os"
 	"testing"
 
-	"github.com/iRavenIO/GoMeta/core"
-	"github.com/iRavenIO/GoMeta/internal/config"
+	"github.com/kousha/gometa/core"
+	"github.com/kousha/gometa/internal/config"
 )
 
 // TestParserModuleIntegration tests the full parser module lifecycle

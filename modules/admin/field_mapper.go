@@ -4,7 +4,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/iRavenIO/GoMeta/modules/parser"
+	"github.com/kousha/gometa/modules/parser"
 )
 
 // InferWidget determines the appropriate UI widget for a field

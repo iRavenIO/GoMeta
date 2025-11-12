@@ -5,8 +5,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/iRavenIO/GoMeta/core"
-	"github.com/iRavenIO/GoMeta/internal/observability"
+	"github.com/kousha/gometa/core"
+	"github.com/kousha/gometa/internal/observability"
 )
 
 func TestNewPipeline(t *testing.T) {

@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	pluginpkg "github.com/iRavenIO/GoMeta/modules/plugin"
+	pluginpkg "github.com/kousha/gometa/modules/plugin"
 )
 
 func TestGeneratorPlugin_Init(t *testing.T) {

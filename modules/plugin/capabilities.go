@@ -3,7 +3,7 @@ package plugin
 import (
 	"strings"
 
-	"github.com/iRavenIO/GoMeta/errors"
+	"github.com/kousha/gometa/errors"
 )
 
 // PluginCapabilities declares what features a plugin provides.

@@ -514,7 +514,7 @@ PR #200 added comprehensive lifecycle enhancements:
 - Buffer management with overflow protection
 - Worker pools for concurrent event processing
 
-See [plugins/events/README.md](../events/README.md) for event system documentation.
+See [plugins/events/README.md](../../plugins/events/README.md) for event system documentation.
 
 #### Enhanced Testing
 - New lifecycle test suites added
@@ -522,7 +522,7 @@ See [plugins/events/README.md](../events/README.md) for event system documentati
 - Additional test coverage for error scenarios
 - Performance benchmarking for lifecycle operations
 
-See [plugins/testing/README.md](../testing/README.md) for testing framework documentation.
+See [plugins/testing/README.md](../../plugins/testing/README.md) for testing framework documentation.
 
 #### Hot Reload Support
 - Lifecycle management during hot reload operations
@@ -530,7 +530,7 @@ See [plugins/testing/README.md](../testing/README.md) for testing framework docu
 - Event publishing for reload lifecycle events
 - Health verification after reload
 
-See [plugins/reload/README.md](../reload/README.md) for hot reload documentation.
+See [plugins/reload/README.md](../../plugins/reload/README.md) for hot reload documentation.
 
 #### Quality Improvements
 - All errcheck warnings resolved

@@ -7,7 +7,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/iRavenIO/GoMeta/internal/config"
+	"github.com/kousha/gometa/internal/config"
 )
 
 func TestConfig_DefaultValues(t *testing.T) {

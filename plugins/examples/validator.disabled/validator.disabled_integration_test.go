@@ -6,7 +6,7 @@ package validatordisabled
 import (
 	"testing"
 
-	"github.com/iRavenIO/GoMeta/core"
+	"github.com/kousha/gometa/core"
 )
 
 // TestValidatorDisabledIntegration tests the complete integration of the Validator.Disabled module

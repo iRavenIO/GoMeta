@@ -3,8 +3,8 @@ package context_test
 import (
 	"testing"
 
-	"github.com/iRavenIO/GoMeta/core"
-	"github.com/iRavenIO/GoMeta/internal/context"
+	"github.com/kousha/gometa/core"
+	"github.com/kousha/gometa/internal/context"
 	"log/slog"
 	"os"
 )

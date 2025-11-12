@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/iRavenIO/GoMeta/core"
+	"github.com/kousha/gometa/core"
 )
 
 // contains checks if a string contains a substring

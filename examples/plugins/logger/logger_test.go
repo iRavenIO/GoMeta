@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	pluginpkg "github.com/iRavenIO/GoMeta/modules/plugin"
+	pluginpkg "github.com/kousha/gometa/modules/plugin"
 )
 
 // TestLoggerPlugin_Init tests plugin initialization

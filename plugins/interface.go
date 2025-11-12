@@ -9,7 +9,7 @@ import (
 	"time"
 
 	"github.com/hashicorp/go-plugin"
-	"github.com/iRavenIO/GoMeta/core"
+	"github.com/kousha/gometa/core"
 )
 
 // ExtendedPlugin extends the basic Plugin interface with lifecycle and execution methods.

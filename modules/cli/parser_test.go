@@ -3,7 +3,7 @@ package cli
 import (
 	"testing"
 
-	"github.com/iRavenIO/GoMeta/modules/parser"
+	"github.com/kousha/gometa/modules/parser"
 )
 
 func TestExtractCLIAnnotations(t *testing.T) {

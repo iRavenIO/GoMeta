@@ -9,7 +9,7 @@ import (
 	"strings"
 	"text/template"
 
-	pluginpkg "github.com/iRavenIO/GoMeta/modules/plugin"
+	pluginpkg "github.com/kousha/gometa/modules/plugin"
 )
 
 // GeneratorPlugin implements the Plugin interface for code generation

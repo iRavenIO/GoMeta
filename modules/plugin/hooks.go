@@ -6,7 +6,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/iRavenIO/GoMeta/errors"
+	"github.com/kousha/gometa/errors"
 )
 
 // EventType represents the type of plugin lifecycle event

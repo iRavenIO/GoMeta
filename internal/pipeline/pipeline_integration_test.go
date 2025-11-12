@@ -6,7 +6,7 @@ package pipeline
 import (
 	"testing"
 
-	"github.com/iRavenIO/GoMeta/core"
+	"github.com/kousha/gometa/core"
 )
 
 // TestPipelineIntegration tests the complete integration of the Pipeline module

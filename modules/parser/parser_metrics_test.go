@@ -3,9 +3,9 @@ package parser
 import (
 	"testing"
 
-	"github.com/iRavenIO/GoMeta/core"
-	"github.com/iRavenIO/GoMeta/internal/config"
-	"github.com/iRavenIO/GoMeta/internal/observability"
+	"github.com/kousha/gometa/core"
+	"github.com/kousha/gometa/internal/config"
+	"github.com/kousha/gometa/internal/observability"
 	"log/slog"
 	"os"
 )

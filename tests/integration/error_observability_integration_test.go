@@ -7,11 +7,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/iRavenIO/GoMeta/core"
-	"github.com/iRavenIO/GoMeta/errors"
-	internalconfig "github.com/iRavenIO/GoMeta/internal/config"
-	"github.com/iRavenIO/GoMeta/internal/observability"
-	"github.com/iRavenIO/GoMeta/internal/runtime"
+	"github.com/kousha/gometa/core"
+	"github.com/kousha/gometa/errors"
+	internalconfig "github.com/kousha/gometa/internal/config"
+	"github.com/kousha/gometa/internal/observability"
+	"github.com/kousha/gometa/internal/runtime"
 )
 
 // ================================================================================

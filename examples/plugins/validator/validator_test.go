@@ -5,7 +5,7 @@ import (
 	"encoding/json"
 	"testing"
 
-	pluginpkg "github.com/iRavenIO/GoMeta/modules/plugin"
+	pluginpkg "github.com/kousha/gometa/modules/plugin"
 )
 
 // TestValidatorPlugin_Init tests plugin initialization

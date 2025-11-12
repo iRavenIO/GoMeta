@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/iRavenIO/GoMeta/core"
+	"github.com/kousha/gometa/core"
 )
 
 func TestPipeline_SimpleWorkflow(t *testing.T) {

@@ -5,7 +5,7 @@ import (
 	"strings"
 	"unicode"
 
-	"github.com/iRavenIO/GoMeta/errors"
+	"github.com/kousha/gometa/errors"
 )
 
 // ParseAnnotations extracts and parses all directive comments from a comment slice

@@ -7,7 +7,7 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/iRavenIO/GoMeta/core"
+	"github.com/kousha/gometa/core"
 )
 
 func TestConcurrency_ContextThreadSafety(t *testing.T) {

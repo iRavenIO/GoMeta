@@ -6,7 +6,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/iRavenIO/GoMeta/modules/parser"
+	"github.com/kousha/gometa/modules/parser"
 	"golang.org/x/text/cases"
 	"golang.org/x/text/language"
 )

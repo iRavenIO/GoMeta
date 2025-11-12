@@ -1,7 +1,7 @@
 //go:build ignore
 
 // logger/main.go - A production-ready logger plugin demonstrating SDK usage
-package logger
+package main
 
 import (
 	"context"
@@ -12,7 +12,7 @@ import (
 	"time"
 
 	"github.com/hashicorp/go-hclog"
-	"github.com/iRavenIO/GoMeta/modules/plugin"
+	"github.com/kousha/gometa/modules/plugin"
 )
 
 // LoggerPlugin is a comprehensive logger plugin that demonstrates SDK usage

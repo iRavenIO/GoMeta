@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/iRavenIO/GoMeta/errors"
-	"github.com/iRavenIO/GoMeta/modules/parser"
+	"github.com/kousha/gometa/errors"
+	"github.com/kousha/gometa/modules/parser"
 )
 
 // GenerationTarget represents a type of code to generate

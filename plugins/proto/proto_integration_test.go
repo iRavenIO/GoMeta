@@ -6,7 +6,7 @@ package proto
 import (
 	"testing"
 
-	"github.com/iRavenIO/GoMeta/core"
+	"github.com/kousha/gometa/core"
 )
 
 // TestProtoIntegration tests the complete integration of the Proto module

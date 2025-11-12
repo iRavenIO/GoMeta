@@ -14,7 +14,7 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/iRavenIO/GoMeta/errors"
+	"github.com/kousha/gometa/errors"
 )
 
 // LinuxResourceEnforcer implements resource enforcement using cgroups v2

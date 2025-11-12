@@ -3,9 +3,9 @@ package cli
 import (
 	"testing"
 
-	"github.com/iRavenIO/GoMeta/core"
-	"github.com/iRavenIO/GoMeta/internal/config"
-	"github.com/iRavenIO/GoMeta/modules/parser"
+	"github.com/kousha/gometa/core"
+	"github.com/kousha/gometa/internal/config"
+	"github.com/kousha/gometa/modules/parser"
 )
 
 func TestNew(t *testing.T) {

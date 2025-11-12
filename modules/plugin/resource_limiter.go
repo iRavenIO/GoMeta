@@ -8,7 +8,7 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/iRavenIO/GoMeta/errors"
+	"github.com/kousha/gometa/errors"
 )
 
 // ResourceLimiter enforces resource limits on plugins

@@ -5,7 +5,7 @@ import (
 	"os"
 	"testing"
 
-	"github.com/iRavenIO/GoMeta/modules/parser"
+	"github.com/kousha/gometa/modules/parser"
 )
 
 func createTestLogger() *slog.Logger {

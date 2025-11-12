@@ -3,8 +3,8 @@ package plugin
 import (
 	"fmt"
 
-	"github.com/iRavenIO/GoMeta/core"
-	"github.com/iRavenIO/GoMeta/errors"
+	"github.com/kousha/gometa/core"
+	"github.com/kousha/gometa/errors"
 )
 
 // PluginModule integrates the PluginManager into GoMeta's module system

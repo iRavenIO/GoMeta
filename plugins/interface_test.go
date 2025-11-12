@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/iRavenIO/GoMeta/plugins/manager"
+	"github.com/kousha/gometa/plugins/manager"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )

@@ -8,10 +8,10 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/iRavenIO/GoMeta/core"
-	"github.com/iRavenIO/GoMeta/internal/config"
-	"github.com/iRavenIO/GoMeta/modules/parser"
-	"github.com/iRavenIO/GoMeta/modules/policy"
+	"github.com/kousha/gometa/core"
+	"github.com/kousha/gometa/internal/config"
+	"github.com/kousha/gometa/modules/parser"
+	"github.com/kousha/gometa/modules/policy"
 )
 
 // TestPolicyModule_EndToEndWorkflow tests complete policy generation workflow

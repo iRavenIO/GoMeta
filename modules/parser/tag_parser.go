@@ -5,7 +5,7 @@ import (
 	"reflect"
 	"strings"
 
-	"github.com/iRavenIO/GoMeta/errors"
+	"github.com/kousha/gometa/errors"
 )
 
 // TagParser handles struct tag parsing and validation

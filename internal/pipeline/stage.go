@@ -6,7 +6,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/iRavenIO/GoMeta/core"
+	"github.com/kousha/gometa/core"
 )
 
 // StageHooks defines callback functions for stage lifecycle events.

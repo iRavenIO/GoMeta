@@ -608,11 +608,11 @@ func TestScenario(t *testing.T) {
 
 ## Related Documentation
 
-- [TESTING.md](TESTING.md) - General testing guide
-- [PROMETHEUS_EXPORT.md](PROMETHEUS_EXPORT.md) - Prometheus export specification
+- [TESTING.md](./TESTING.md) - General testing guide
+- [PROMETHEUS_EXPORT.md](./PROMETHEUS_EXPORT.md) - Prometheus export specification
 - [OBSERVABILITY.md](../../docs/OBSERVABILITY.md) - Observability system overview
-- [metrics.go](metrics.go) - Core metrics implementation
-- [prometheus.go](prometheus.go) - Prometheus exporter implementation
+- [metrics.go](./metrics.go) - Core metrics implementation
+- [prometheus.go](./prometheus.go) - Prometheus exporter implementation
 
 ## Summary
 

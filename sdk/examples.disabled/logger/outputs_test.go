@@ -1,7 +1,7 @@
 //go:build ignore
 
 // outputs_test.go - Tests for output implementations
-package logger
+package main
 
 import (
 	"bytes"

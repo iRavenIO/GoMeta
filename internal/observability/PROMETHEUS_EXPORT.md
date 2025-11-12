@@ -719,8 +719,8 @@ The GoMeta Prometheus exporter provides:
 
 For more information, see:
 - [Prometheus Documentation](https://prometheus.io/docs/)
-- [GoMeta Metrics System](metrics.go)
-- [Observability Package Tests](prometheus_test.go)
+- [GoMeta Metrics System](./metrics.go)
+- [Observability Package Tests](./prometheus_test.go)
 
 ---
 

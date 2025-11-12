@@ -7,7 +7,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/iRavenIO/GoMeta/errors"
+	"github.com/kousha/gometa/errors"
 )
 
 // SecurePluginWrapper wraps plugin execution with comprehensive security controls

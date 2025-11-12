@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"sync"
 
-	"github.com/iRavenIO/GoMeta/internal/dag"
+	"github.com/kousha/gometa/internal/dag"
 )
 
 // Registry manages module registration and dependency resolution.

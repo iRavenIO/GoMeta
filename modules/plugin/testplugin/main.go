@@ -1,7 +1,7 @@
 package main
 
 import (
-	"github.com/iRavenIO/GoMeta/modules/plugin"
+	"github.com/kousha/gometa/modules/plugin"
 )
 
 // main is the entry point for the test plugin binary.

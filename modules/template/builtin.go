@@ -1,7 +1,7 @@
 package template
 
 import (
-	"github.com/iRavenIO/GoMeta/errors"
+	"github.com/kousha/gometa/errors"
 )
 
 // BuiltinTemplates contains predefined templates for common code generation tasks

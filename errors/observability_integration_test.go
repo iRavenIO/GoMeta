@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/iRavenIO/GoMeta/internal/observability"
+	"github.com/kousha/gometa/internal/observability"
 )
 
 // ================================================================================

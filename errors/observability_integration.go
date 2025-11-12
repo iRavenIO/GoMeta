@@ -11,7 +11,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/iRavenIO/GoMeta/internal/observability"
+	"github.com/kousha/gometa/internal/observability"
 )
 
 // ObservabilityIntegration connects errors with the observability system.

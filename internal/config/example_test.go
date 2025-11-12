@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/iRavenIO/GoMeta/internal/config"
+	"github.com/kousha/gometa/internal/config"
 )
 
 func TestLoadGometaExampleYAML(t *testing.T) {

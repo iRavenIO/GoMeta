@@ -8,7 +8,7 @@ import (
 	"os"
 	"time"
 
-	pluginpkg "github.com/iRavenIO/GoMeta/modules/plugin"
+	pluginpkg "github.com/kousha/gometa/modules/plugin"
 )
 
 // LoggerPlugin implements the Plugin interface for logging functionality

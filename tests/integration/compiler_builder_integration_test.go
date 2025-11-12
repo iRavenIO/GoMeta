@@ -9,10 +9,10 @@ import (
 	"runtime"
 	"testing"
 
-	"github.com/iRavenIO/GoMeta/core"
-	"github.com/iRavenIO/GoMeta/internal/config"
-	"github.com/iRavenIO/GoMeta/modules/builder"
-	"github.com/iRavenIO/GoMeta/modules/compiler"
+	"github.com/kousha/gometa/core"
+	"github.com/kousha/gometa/internal/config"
+	"github.com/kousha/gometa/modules/builder"
+	"github.com/kousha/gometa/modules/compiler"
 )
 
 // TestCompilerMultiPlatform tests compilation for multiple platforms

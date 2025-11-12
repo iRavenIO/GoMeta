@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/iRavenIO/GoMeta/core"
-	"github.com/iRavenIO/GoMeta/internal/observability"
+	"github.com/kousha/gometa/core"
+	"github.com/kousha/gometa/internal/observability"
 )
 
 // Pipeline represents a complete execution pipeline with stages and modules.

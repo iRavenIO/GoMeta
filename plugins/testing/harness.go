@@ -7,7 +7,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/iRavenIO/GoMeta/plugins"
+	"github.com/kousha/gometa/plugins"
 )
 
 // TestHarness provides an isolated environment for testing plugins

@@ -6,7 +6,7 @@ package context_test
 import (
 	"testing"
 
-	"github.com/iRavenIO/GoMeta/core"
+	"github.com/kousha/gometa/core"
 )
 
 // TestContextIntegration tests the complete integration of the Context module

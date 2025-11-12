@@ -8,8 +8,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/iRavenIO/GoMeta/internal/config"
-	"github.com/iRavenIO/GoMeta/internal/events"
+	"github.com/kousha/gometa/internal/config"
+	"github.com/kousha/gometa/internal/events"
 )
 
 // Context provides thread-safe shared state for GoMeta modules.

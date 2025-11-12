@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/iRavenIO/GoMeta/plugins/manager"
+	"github.com/kousha/gometa/plugins/manager"
 )
 
 // PluginError represents a base error type for plugin-related errors

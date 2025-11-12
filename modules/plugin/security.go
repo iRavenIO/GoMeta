@@ -9,7 +9,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/iRavenIO/GoMeta/errors"
+	"github.com/kousha/gometa/errors"
 )
 
 // SecurityPolicy defines the security constraints for a plugin

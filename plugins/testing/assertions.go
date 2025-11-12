@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/iRavenIO/GoMeta/plugins"
+	"github.com/kousha/gometa/plugins"
 )
 
 // Assertions provides plugin-specific assertion methods

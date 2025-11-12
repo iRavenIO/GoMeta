@@ -5,7 +5,7 @@ import (
 	"io"
 	"text/template"
 
-	"github.com/iRavenIO/GoMeta/errors"
+	"github.com/kousha/gometa/errors"
 )
 
 // Engine is the core template engine using text/template

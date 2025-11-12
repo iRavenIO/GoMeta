@@ -7,8 +7,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/iRavenIO/GoMeta/plugins"
-	"github.com/iRavenIO/GoMeta/plugins/manager"
+	"github.com/kousha/gometa/plugins"
+	"github.com/kousha/gometa/plugins/manager"
 )
 
 // MockPluginManager provides a mock implementation of the plugin manager

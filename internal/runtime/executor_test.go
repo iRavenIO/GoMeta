@@ -7,10 +7,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/iRavenIO/GoMeta/core"
-	internalconfig "github.com/iRavenIO/GoMeta/internal/config"
-	"github.com/iRavenIO/GoMeta/internal/events"
-	"github.com/iRavenIO/GoMeta/internal/observability"
+	"github.com/kousha/gometa/core"
+	internalconfig "github.com/kousha/gometa/internal/config"
+	"github.com/kousha/gometa/internal/events"
+	"github.com/kousha/gometa/internal/observability"
 )
 
 // Mock module for testing

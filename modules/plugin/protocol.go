@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/iRavenIO/GoMeta/errors"
+	"github.com/kousha/gometa/errors"
 )
 
 // Protocol version constants define the plugin protocol versions supported.

@@ -7,7 +7,7 @@ import (
 	"net/rpc"
 
 	"github.com/hashicorp/go-plugin"
-	"github.com/iRavenIO/GoMeta/plugins/proto"
+	"github.com/kousha/gometa/plugins/proto"
 	"google.golang.org/grpc"
 )
 

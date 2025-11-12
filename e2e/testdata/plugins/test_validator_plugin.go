@@ -3,7 +3,7 @@ package plugins
 import (
 	"fmt"
 
-	"github.com/iRavenIO/GoMeta/core"
+	"github.com/kousha/gometa/core"
 )
 
 // TestValidatorPlugin is a simple validation plugin for E2E testing

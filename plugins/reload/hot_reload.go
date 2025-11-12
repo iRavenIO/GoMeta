@@ -13,8 +13,8 @@ import (
 	"time"
 
 	"github.com/fsnotify/fsnotify"
-	"github.com/iRavenIO/GoMeta/plugins"
-	"github.com/iRavenIO/GoMeta/plugins/manager"
+	"github.com/kousha/gometa/plugins"
+	"github.com/kousha/gometa/plugins/manager"
 )
 
 // HotReloadManager manages hot reload capabilities for plugins

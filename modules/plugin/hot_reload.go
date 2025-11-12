@@ -7,7 +7,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/iRavenIO/GoMeta/errors"
+	"github.com/kousha/gometa/errors"
 )
 
 // ReloadResult contains the results of a plugin reload operation

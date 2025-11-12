@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/iRavenIO/GoMeta/plugins/manager"
+	"github.com/kousha/gometa/plugins/manager"
 )
 
 func TestNewHotReloadManager(t *testing.T) {

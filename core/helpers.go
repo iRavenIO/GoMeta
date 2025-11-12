@@ -3,10 +3,10 @@ package core
 import (
 	"log/slog"
 
-	internalconfig "github.com/iRavenIO/GoMeta/internal/config"
-	internalcontext "github.com/iRavenIO/GoMeta/internal/context"
-	"github.com/iRavenIO/GoMeta/internal/logger"
-	"github.com/iRavenIO/GoMeta/internal/output"
+	internalconfig "github.com/kousha/gometa/internal/config"
+	internalcontext "github.com/kousha/gometa/internal/context"
+	"github.com/kousha/gometa/internal/logger"
+	"github.com/kousha/gometa/internal/output"
 )
 
 // Config is a type alias for backward compatibility.

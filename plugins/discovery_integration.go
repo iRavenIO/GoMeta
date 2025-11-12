@@ -8,7 +8,7 @@ import (
 	"time"
 
 	"github.com/hashicorp/go-plugin"
-	"github.com/iRavenIO/GoMeta/plugins/manager"
+	"github.com/kousha/gometa/plugins/manager"
 )
 
 // DiscoveryIntegration provides integration between discovery and manager

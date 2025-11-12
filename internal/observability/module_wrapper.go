@@ -7,7 +7,7 @@ package observability
 import (
 	"context"
 
-	"github.com/iRavenIO/GoMeta/core"
+	"github.com/kousha/gometa/core"
 )
 
 // InstrumentedModule wraps a module with automatic metrics and tracing.

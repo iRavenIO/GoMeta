@@ -3,7 +3,7 @@ package migration
 import (
 	"fmt"
 
-	"github.com/iRavenIO/GoMeta/core"
+	"github.com/kousha/gometa/core"
 )
 
 // RollbackManager handles migration rollback operations

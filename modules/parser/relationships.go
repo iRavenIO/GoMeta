@@ -3,7 +3,7 @@ package parser
 import (
 	"fmt"
 
-	"github.com/iRavenIO/GoMeta/errors"
+	"github.com/kousha/gometa/errors"
 )
 
 // RelationType categorizes the relationship

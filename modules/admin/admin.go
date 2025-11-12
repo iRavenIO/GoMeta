@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/iRavenIO/GoMeta/core"
-	"github.com/iRavenIO/GoMeta/modules/parser"
+	"github.com/kousha/gometa/core"
+	"github.com/kousha/gometa/modules/parser"
 )
 
 // AdminModule generates admin panel metadata from parsed structs

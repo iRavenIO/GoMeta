@@ -6,8 +6,8 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/iRavenIO/GoMeta/core"
-	"github.com/iRavenIO/GoMeta/modules/parser"
+	"github.com/kousha/gometa/core"
+	"github.com/kousha/gometa/modules/parser"
 )
 
 // ServerGenerator generates the main.go file with HTTP server and routing

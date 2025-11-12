@@ -10,11 +10,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/iRavenIO/GoMeta/core"
-	"github.com/iRavenIO/GoMeta/internal/config"
-	"github.com/iRavenIO/GoMeta/modules/admin"
-	"github.com/iRavenIO/GoMeta/modules/cli"
-	"github.com/iRavenIO/GoMeta/modules/parser"
+	"github.com/kousha/gometa/core"
+	"github.com/kousha/gometa/internal/config"
+	"github.com/kousha/gometa/modules/admin"
+	"github.com/kousha/gometa/modules/cli"
+	"github.com/kousha/gometa/modules/parser"
 )
 
 // TestAdminModule_EndToEndWorkflow tests complete admin interface generation

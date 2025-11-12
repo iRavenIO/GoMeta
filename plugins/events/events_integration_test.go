@@ -6,7 +6,7 @@ package events
 import (
 	"testing"
 
-	"github.com/iRavenIO/GoMeta/core"
+	"github.com/kousha/gometa/core"
 )
 
 // TestEventsIntegration tests the complete integration of the Events module

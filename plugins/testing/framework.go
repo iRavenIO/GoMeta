@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/iRavenIO/GoMeta/plugins"
+	"github.com/kousha/gometa/plugins"
 )
 
 // TestFramework provides the main interface for plugin testing utilities

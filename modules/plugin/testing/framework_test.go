@@ -8,7 +8,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/iRavenIO/GoMeta/modules/plugin"
+	"github.com/kousha/gometa/modules/plugin"
 )
 
 func TestNewPluginTestSuite(t *testing.T) {

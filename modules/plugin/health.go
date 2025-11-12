@@ -4,7 +4,7 @@ import (
 	"context"
 	"time"
 
-	"github.com/iRavenIO/GoMeta/errors"
+	"github.com/kousha/gometa/errors"
 )
 
 // HealthStatus represents the health status of a plugin at a point in time.

@@ -1,7 +1,7 @@
 package core
 
 import (
-	internalcontext "github.com/iRavenIO/GoMeta/internal/context"
+	internalcontext "github.com/kousha/gometa/internal/context"
 )
 
 // Context is a type alias for backward compatibility.

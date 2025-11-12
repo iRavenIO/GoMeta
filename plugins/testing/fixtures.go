@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/iRavenIO/GoMeta/plugins"
+	"github.com/kousha/gometa/plugins"
 )
 
 // SimpleFixturePlugin provides a simple test plugin implementation

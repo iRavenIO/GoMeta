@@ -4,9 +4,9 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/iRavenIO/GoMeta/core"
-	"github.com/iRavenIO/GoMeta/errors"
-	"github.com/iRavenIO/GoMeta/internal/observability"
+	"github.com/kousha/gometa/core"
+	"github.com/kousha/gometa/errors"
+	"github.com/kousha/gometa/internal/observability"
 )
 
 // TemplateModule is the template engine module

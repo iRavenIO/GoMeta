@@ -10,16 +10,16 @@ import (
 	"testing"
 	"time"
 
-	"github.com/iRavenIO/GoMeta/core"
-	"github.com/iRavenIO/GoMeta/internal/config"
-	"github.com/iRavenIO/GoMeta/modules/admin"
-	"github.com/iRavenIO/GoMeta/modules/cli"
-	"github.com/iRavenIO/GoMeta/modules/commandreg"
-	"github.com/iRavenIO/GoMeta/modules/generator"
-	"github.com/iRavenIO/GoMeta/modules/migration"
-	"github.com/iRavenIO/GoMeta/modules/parser"
-	"github.com/iRavenIO/GoMeta/modules/policy"
-	"github.com/iRavenIO/GoMeta/modules/template"
+	"github.com/kousha/gometa/core"
+	"github.com/kousha/gometa/internal/config"
+	"github.com/kousha/gometa/modules/admin"
+	"github.com/kousha/gometa/modules/cli"
+	"github.com/kousha/gometa/modules/commandreg"
+	"github.com/kousha/gometa/modules/generator"
+	"github.com/kousha/gometa/modules/migration"
+	"github.com/kousha/gometa/modules/parser"
+	"github.com/kousha/gometa/modules/policy"
+	"github.com/kousha/gometa/modules/template"
 )
 
 // TestCompletePipeline_FullWorkflow tests the complete end-to-end pipeline

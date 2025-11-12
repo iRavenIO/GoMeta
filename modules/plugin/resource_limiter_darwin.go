@@ -13,7 +13,7 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/iRavenIO/GoMeta/errors"
+	"github.com/kousha/gometa/errors"
 )
 
 // DarwinResourceEnforcer implements resource enforcement for macOS

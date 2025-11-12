@@ -3,8 +3,8 @@ package policy
 import (
 	"fmt"
 
-	"github.com/iRavenIO/GoMeta/core"
-	"github.com/iRavenIO/GoMeta/modules/parser"
+	"github.com/kousha/gometa/core"
+	"github.com/kousha/gometa/modules/parser"
 )
 
 // PolicyModule implements the core policy infrastructure for GoMeta

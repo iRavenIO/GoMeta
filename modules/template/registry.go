@@ -7,7 +7,7 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/iRavenIO/GoMeta/errors"
+	"github.com/kousha/gometa/errors"
 )
 
 // Registry manages a collection of templates with categorization

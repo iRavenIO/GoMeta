@@ -7,7 +7,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/iRavenIO/GoMeta/errors"
+	"github.com/kousha/gometa/errors"
 	"golang.org/x/tools/imports"
 )
 

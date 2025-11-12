@@ -3,7 +3,7 @@ package pipeline
 import (
 	"fmt"
 
-	"github.com/iRavenIO/GoMeta/core"
+	"github.com/kousha/gometa/core"
 )
 
 // StageDefinition represents a standard pipeline stage configuration.

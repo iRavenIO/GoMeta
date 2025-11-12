@@ -3,7 +3,7 @@ package main
 import (
 	"os"
 
-	"github.com/iRavenIO/GoMeta/cmd"
+	"github.com/kousha/gometa/cmd"
 )
 
 func main() {

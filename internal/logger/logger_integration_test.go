@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/iRavenIO/GoMeta/internal/logger"
+	"github.com/kousha/gometa/internal/logger"
 )
 
 // TestLoggerIntegration tests the complete logger integration

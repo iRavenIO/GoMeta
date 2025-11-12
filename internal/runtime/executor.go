@@ -11,9 +11,9 @@ import (
 	"runtime/debug"
 	"time"
 
-	"github.com/iRavenIO/GoMeta/core"
-	"github.com/iRavenIO/GoMeta/errors"
-	"github.com/iRavenIO/GoMeta/internal/observability"
+	"github.com/kousha/gometa/core"
+	"github.com/kousha/gometa/errors"
+	"github.com/kousha/gometa/internal/observability"
 )
 
 // RecoveryPolicy defines how the executor should handle module errors.

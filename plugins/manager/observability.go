@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/iRavenIO/GoMeta/internal/observability"
+	"github.com/kousha/gometa/internal/observability"
 )
 
 // ObservabilityIntegration integrates plugin manager with unified observability system.

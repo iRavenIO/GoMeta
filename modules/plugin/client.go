@@ -5,7 +5,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/iRavenIO/GoMeta/errors"
+	"github.com/kousha/gometa/errors"
 )
 
 // EnhancedClient wraps a Plugin with health checking and monitoring capabilities.

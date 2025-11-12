@@ -13,7 +13,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/iRavenIO/GoMeta/errors"
+	"github.com/kousha/gometa/errors"
 )
 
 // FileArtifactManager implements the ArtifactManager interface using the file system

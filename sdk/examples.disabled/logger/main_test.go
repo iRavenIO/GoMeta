@@ -1,7 +1,7 @@
 //go:build ignore
 
 // main_test.go - Comprehensive tests for the logger plugin
-package logger
+package main
 
 import (
 	"context"
@@ -14,7 +14,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/iRavenIO/GoMeta/modules/plugin"
+	"github.com/kousha/gometa/modules/plugin"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )

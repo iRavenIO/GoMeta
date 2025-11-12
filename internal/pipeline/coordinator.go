@@ -6,7 +6,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/iRavenIO/GoMeta/core"
+	"github.com/kousha/gometa/core"
 )
 
 // CoordinatorMetrics tracks execution statistics for the entire pipeline

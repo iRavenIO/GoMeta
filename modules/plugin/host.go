@@ -5,7 +5,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/iRavenIO/GoMeta/errors"
+	"github.com/kousha/gometa/errors"
 )
 
 // HostInterface defines the sandboxed API that plugins can use to interact

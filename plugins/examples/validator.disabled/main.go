@@ -12,13 +12,13 @@ import (
 	"time"
 
 	"github.com/hashicorp/go-plugin"
-	pluginpkg "github.com/iRavenIO/GoMeta/modules/plugin"
-	"github.com/iRavenIO/GoMeta/plugins/examples/validator/config"
-	"github.com/iRavenIO/GoMeta/plugins/examples/validator/reporters"
-	"github.com/iRavenIO/GoMeta/plugins/examples/validator/rules"
-	"github.com/iRavenIO/GoMeta/plugins/examples/validator/validators"
-	"github.com/iRavenIO/GoMeta/plugins/shared"
-	sdkplugin "github.com/iRavenIO/GoMeta/sdk/plugin"
+	pluginpkg "github.com/kousha/gometa/modules/plugin"
+	"github.com/kousha/gometa/plugins/examples/validator/config"
+	"github.com/kousha/gometa/plugins/examples/validator/reporters"
+	"github.com/kousha/gometa/plugins/examples/validator/rules"
+	"github.com/kousha/gometa/plugins/examples/validator/validators"
+	"github.com/kousha/gometa/plugins/shared"
+	sdkplugin "github.com/kousha/gometa/sdk/plugin"
 )
 
 // ValidatorPlugin implements comprehensive validation for GoMeta.

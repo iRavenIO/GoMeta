@@ -1,7 +1,7 @@
 //go:build ignore
 
 // outputs.go - Output implementations for the logger plugin
-package logger
+package main
 
 import (
 	"compress/gzip"

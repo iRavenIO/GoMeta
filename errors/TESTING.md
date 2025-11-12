@@ -343,7 +343,7 @@ When adding new error types or features:
 
 - [Go Error Handling Best Practices](https://go.dev/blog/error-handling-and-go)
 - [errors package documentation](https://pkg.go.dev/errors)
-- [GoMeta Error Package README](README.md)
+- [GoMeta Error Package README](./README.md)
 
 ---
 

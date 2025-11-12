@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/iRavenIO/GoMeta/plugins"
+	"github.com/kousha/gometa/plugins"
 )
 
 // BenchmarkRunner runs performance benchmarks on plugins

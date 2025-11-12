@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/iRavenIO/GoMeta/modules/parser"
+	"github.com/kousha/gometa/modules/parser"
 )
 
 // GenerateCommand generates a Command from enriched struct and CLI annotations

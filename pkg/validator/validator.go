@@ -3,7 +3,7 @@ package validator
 
 import (
 	"fmt"
-	"github.com/iRavenIO/GoMeta/pkg/utils/validation"
+	"github.com/kousha/gometa/pkg/utils/validation"
 )
 
 // Validator validates GoMeta configuration.

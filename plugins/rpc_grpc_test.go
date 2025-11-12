@@ -8,8 +8,8 @@ import (
 	"time"
 
 	// "github.com/hashicorp/go-plugin"
-	"github.com/iRavenIO/GoMeta/internal/observability"
-	"github.com/iRavenIO/GoMeta/plugins/proto"
+	"github.com/kousha/gometa/internal/observability"
+	"github.com/kousha/gometa/plugins/proto"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"google.golang.org/grpc"
