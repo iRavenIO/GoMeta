@@ -1,10 +1,11 @@
-package cmd
+package application
 
 import (
 	"fmt"
 	"os"
 
 	"github.com/kousha/gometa/core"
+	"github.com/kousha/gometa/internal/apputil"
 	"github.com/kousha/gometa/internal/config"
 	"github.com/kousha/gometa/modules/scaffold"
 	"github.com/spf13/cobra"
@@ -19,42 +20,42 @@ var (
 	initVerbose bool
 )
 
-// initCmd represents the init command
-var initCmd = &cobra.Command{
-	Use:   "init <project-name>",
-	Short: "Initialize a new GoMeta project",
-	Long: `Initialize a new GoMeta project with the necessary directory structure,
+// NewInitCommand creates the init command
+func NewInitCommand() *cobra.Command {
+	cmd := &cobra.Command{
+		Use:   "init <project-name>",
+		Short: "Initialize a new GoMeta project",
+		Long: `Initialize a new GoMeta project with the necessary directory structure,
 configuration files, and shared libraries.
 
-This creates the project structure but does not create any applications.
-After initialization, use 'GoMeta make application <app-name>' to create your first application.
+This creates the project structure and automatically creates a default 'main' application.
 
 Examples:
   # Initialize with auto-generated module name
-  GoMeta init my-api
+  gometa application init my-api
+  gometa app init my-api
 
   # Initialize with custom module name (recommended)
-  GoMeta init my-api --module github.com/user/my-api
+  gometa app init my-api --module github.com/user/my-api
 
   # Initialize with PostgreSQL instead of SQLite
-  GoMeta init blog-api --module github.com/company/blog-api --dialect postgres
+  gometa app init blog-api --module github.com/company/blog-api --dialect postgres
 
   # Initialize in a specific directory
-  GoMeta init my-app -m github.com/company/my-app -o ./projects/my-app`,
-	Args: cobra.ExactArgs(1),
-	RunE: runInit,
-}
-
-func init() {
-	rootCmd.AddCommand(initCmd)
+  gometa app init my-app -m github.com/company/my-app -o ./projects/my-app`,
+		Args: cobra.ExactArgs(1),
+		RunE: runInit,
+	}
 
 	// Flags
-	initCmd.Flags().StringVarP(&moduleName, "module", "m", "", "Go module name (e.g., github.com/user/project) - RECOMMENDED")
-	initCmd.Flags().StringVarP(&outputDir, "output", "o", "", "Output directory (default: current directory/<project-name>)")
-	initCmd.Flags().IntVar(&serverPort, "port", 8080, "Default server port for applications")
-	initCmd.Flags().StringVar(&serverHost, "host", "0.0.0.0", "Default server host for applications")
-	initCmd.Flags().StringVarP(&dbDialect, "dialect", "d", "sqlite3", "Database dialect: sqlite3 (default), postgres, or mysql")
-	initCmd.Flags().BoolVarP(&initVerbose, "verbose", "v", false, "Show verbose output with logs")
+	cmd.Flags().StringVarP(&moduleName, "module", "m", "", "Go module name (e.g., github.com/user/project) - RECOMMENDED")
+	cmd.Flags().StringVarP(&outputDir, "output", "o", "", "Output directory (default: current directory/<project-name>)")
+	cmd.Flags().IntVar(&serverPort, "port", 8080, "Default server port for applications")
+	cmd.Flags().StringVar(&serverHost, "host", "0.0.0.0", "Default server host for applications")
+	cmd.Flags().StringVarP(&dbDialect, "dialect", "d", "sqlite3", "Database dialect: sqlite3 (default), postgres, or mysql")
+	cmd.Flags().BoolVarP(&initVerbose, "verbose", "v", false, "Show verbose output with logs")
+
+	return cmd
 }
 
 func runInit(cmd *cobra.Command, args []string) error {
@@ -131,7 +132,7 @@ func runInit(cmd *cobra.Command, args []string) error {
 	cli.Info("Creating default application 'main'...")
 	if err := createDefaultApplication(outputDir, projectName); err != nil {
 		cli.Warning("Failed to create default application: %v", err)
-		cli.Info("You can manually create it later with: GoMeta make application main")
+		cli.Info("You may need to manually create the application structure")
 	} else {
 		cli.Success("✅ Default application 'main' created!")
 	}
@@ -139,17 +140,17 @@ func runInit(cmd *cobra.Command, args []string) error {
 	cli.Blank()
 	cli.Header("📁 Project Structure")
 	cli.List("Configuration: %s/gometa.yaml", projectName)
-	cli.List("Models: %s/app/domain/", projectName)
-	cli.List("Generated Code: %s/generated/", projectName)
+	cli.List("Models: %s/app/manifests/", projectName)
+	cli.List("Domains: %s/app/domains/", projectName)
 	cli.List("Application: %s/cmd/main/", projectName)
 	cli.List("Migrations: %s/database/migrations/", projectName)
 	cli.Blank()
 	cli.Header("🚀 Next Steps")
 	cli.List("1. cd %s", projectName)
 	cli.List("2. go mod tidy                         # Install dependencies")
-	cli.List("3. GoMeta make model User              # Create a model")
-	cli.List("4. GoMeta compile                      # Generate CRUD API code")
-	cli.List("5. ./bin/main serve                    # Run your application")
+	cli.List("3. gometa app manifest add User        # Create a model")
+	cli.List("4. gometa build                        # Generate CRUD API code")
+	cli.List("5. ./build/artifacts/main              # Run your application")
 	cli.Blank()
 	cli.Info("📖 Read QUICK_START.md for detailed instructions")
 	cli.Blank()
@@ -178,5 +179,5 @@ func createDefaultApplication(projectDir, projectName string) error {
 	}
 
 	// Create the default "main" application
-	return createApplication(cfg, "main", false)
+	return apputil.CreateApplication(cfg, "main", false, "")
 }
