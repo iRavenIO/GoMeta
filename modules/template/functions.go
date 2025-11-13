@@ -2,6 +2,7 @@ package template
 
 import (
 	"fmt"
+	"reflect"
 	"regexp"
 	"strings"
 	"text/template"
@@ -44,8 +45,10 @@ func DefaultFunctions() template.FuncMap {
 
 		// Code generation helpers
 		"goType":            GoType,
+		"qualifiedGoType":   QualifiedGoType,
 		"sqlType":           SQLType,
 		"sqlTypeForDialect": SQLTypeForDialect,
+		"sqlFieldType":      SQLFieldType,
 		"sqlPlaceholder":    SQLPlaceholder,
 		"sqlPrimaryKey":     SQLPrimaryKey,
 		"sqlTimestampType":  SQLTimestampType,
@@ -71,9 +74,23 @@ func DefaultFunctions() template.FuncMap {
 
 		// Map/dict helpers
 		"dict": Dict,
+		"set":  Set,
 
 		// Field filtering
-		"isStandardField": IsStandardField,
+		"isStandardField":         IsStandardField,
+		"isRelationshipField":     IsRelationshipField,
+		"nonStandardFieldIndex":   NonStandardFieldIndex,
+		"countNonStandardFields":  CountNonStandardFields,
+		"sqlInsertPlaceholders":   SQLInsertPlaceholders,
+		"nonStandardFieldsBefore": NonStandardFieldsBefore,
+
+		// Additional functions for fixes
+		"isPascalCase":      IsPascalCase,
+		"qualifyDomainType": QualifyDomainType,
+		"hasGormTag":        HasGormTag,
+		"getGormType":       GetGormType,
+		"seq":               Seq,
+		"trimPrefix":        strings.TrimPrefix,
 	}
 }
 
@@ -110,6 +127,21 @@ func ToCamelCase(s string) string {
 func ToPascalCase(s string) string {
 	if s == "" {
 		return ""
+	}
+
+	// If already in PascalCase (no underscores, no hyphens, starts with uppercase), return as-is
+	if len(s) > 0 && unicode.IsUpper(rune(s[0])) && !strings.Contains(s, "_") && !strings.Contains(s, "-") {
+		// Check if it's already properly formatted (has mixed case)
+		hasLower := false
+		for _, r := range s {
+			if unicode.IsLower(r) {
+				hasLower = true
+				break
+			}
+		}
+		if hasLower {
+			return s // Already in PascalCase
+		}
 	}
 
 	words := splitWords(s)
@@ -282,9 +314,104 @@ func GoType(typeStr string) string {
 	return typeStr
 }
 
+// QualifiedGoType returns a qualified Go type (with package prefix for domain types)
+// This is used in generated DTOs to properly reference types from other domain packages
+func QualifiedGoType(typeStr string, currentPackage string) string {
+	// Handle pointers
+	isPointer := strings.HasPrefix(typeStr, "*")
+	if isPointer {
+		typeStr = strings.TrimPrefix(typeStr, "*")
+	}
+
+	// Handle slices
+	isSlice := strings.HasPrefix(typeStr, "[]")
+	if isSlice {
+		typeStr = strings.TrimPrefix(typeStr, "[]")
+	}
+
+	// Check if it's a primitive type
+	primitives := map[string]bool{
+		"string":  true,
+		"int":     true,
+		"int8":    true,
+		"int16":   true,
+		"int32":   true,
+		"int64":   true,
+		"uint":    true,
+		"uint8":   true,
+		"uint16":  true,
+		"uint32":  true,
+		"uint64":  true,
+		"float32": true,
+		"float64": true,
+		"bool":    true,
+		"byte":    true,
+		"rune":    true,
+	}
+
+	// Get base type name for qualification check
+	baseType := typeStr
+	if strings.Contains(typeStr, ".") {
+		// Already qualified (e.g., "time.Time")
+		baseType = typeStr
+	} else if IsPascalCase(typeStr) && !primitives[typeStr] {
+		// This is a domain type that needs qualification
+		// Convert to snake_case for package name
+		packageName := ToSnakeCase(typeStr)
+		baseType = packageName + "." + typeStr
+	}
+
+	// Reconstruct with pointer/slice prefix
+	result := baseType
+	if isSlice {
+		result = "[]" + result
+	}
+	if isPointer {
+		result = "*" + result
+	}
+
+	return result
+}
+
 // SQLType converts Go types to SQL types (uses postgres as default for backward compatibility)
 func SQLType(typeStr string) string {
 	return SQLTypeForDialect(typeStr, "postgres")
+}
+
+// SQLFieldType returns the SQL type for a field, respecting @gometa:db type annotations
+// This function takes a field interface and extracts the type from annotations or falls back to the Go type
+func SQLFieldType(field interface{}, dialect string) string {
+	// Use reflection to get the field's annotations and type
+	v := reflect.ValueOf(field)
+
+	// Handle struct fields
+	if v.Kind() == reflect.Struct {
+		// Try to get Annotations map
+		annotationsField := v.FieldByName("Annotations")
+		if annotationsField.IsValid() && annotationsField.Kind() == reflect.Map {
+			// Look for "db.type" annotation
+			dbTypeKey := reflect.ValueOf("db.type")
+			dbTypeVal := annotationsField.MapIndex(dbTypeKey)
+			if dbTypeVal.IsValid() && dbTypeVal.Elem().Kind() == reflect.String {
+				// Found custom type annotation, return it directly
+				return dbTypeVal.Elem().String()
+			}
+		}
+
+		// No custom type found, use the Go type
+		typeField := v.FieldByName("Type")
+		if typeField.IsValid() && typeField.Kind() == reflect.String {
+			goType := typeField.String()
+			return SQLTypeForDialect(goType, dialect)
+		}
+	}
+
+	// Fallback: treat as type string
+	if v.Kind() == reflect.String {
+		return SQLTypeForDialect(v.String(), dialect)
+	}
+
+	return "TEXT"
 }
 
 // SQLTypeForDialect converts Go types to SQL types for a specific database dialect
@@ -666,4 +793,556 @@ func IsStandardField(fieldName string) bool {
 		"Updatedat":  true,
 	}
 	return standardFields[fieldName]
+}
+
+// IsRelationshipField checks if a field is a GORM relationship field
+// Relationship fields should be excluded from DTOs to avoid circular dependencies
+func IsRelationshipField(field interface{}) bool {
+	// Use reflection to get field information
+	v := reflect.ValueOf(field)
+	if v.Kind() == reflect.Ptr {
+		v = v.Elem()
+	}
+
+	if v.Kind() != reflect.Struct {
+		return false
+	}
+
+	// Get the Tags field from FieldDefinition
+	tagsField := v.FieldByName("Tags")
+	if !tagsField.IsValid() || tagsField.Kind() != reflect.Map {
+		return false
+	}
+
+	// Look for GORM relationship tags
+	gormKey := reflect.ValueOf("gorm")
+	gormVal := tagsField.MapIndex(gormKey)
+	if !gormVal.IsValid() {
+		return false
+	}
+
+	gormTag := gormVal.String()
+	if gormTag == "" {
+		return false
+	}
+
+	// Check for relationship keywords in GORM tag
+	relationshipKeywords := []string{
+		"foreignKey:",
+		"references:",
+		"many2many:",
+		"polymorphic:",
+		"polymorphicValue:",
+		"joinForeignKey:",
+		"joinReferences:",
+	}
+
+	for _, keyword := range relationshipKeywords {
+		if strings.Contains(gormTag, keyword) {
+			return true
+		}
+	}
+
+	return false
+}
+
+// NonStandardFieldIndex returns the index of a field among non-standard fields only
+// This is useful for generating SQL placeholders in INSERT statements
+// Example: If fields are [ID, Title, Content, Author, CreatedAt, UpdatedAt]
+// NonStandardFieldIndex(fields, 1) returns 0 (Title is first non-standard)
+// NonStandardFieldIndex(fields, 2) returns 1 (Content is second non-standard)
+func NonStandardFieldIndex(fields interface{}, currentIndex int) int {
+	// Type assertion to get slice of fields
+	var fieldNames []string
+
+	switch v := fields.(type) {
+	case []string:
+		fieldNames = v
+	case []interface{}:
+		for _, f := range v {
+			if name, ok := f.(string); ok {
+				fieldNames = append(fieldNames, name)
+			} else if fieldStruct, ok := f.(map[string]interface{}); ok {
+				if name, ok := fieldStruct["Name"].(string); ok {
+					fieldNames = append(fieldNames, name)
+				}
+			}
+		}
+	default:
+		return -1
+	}
+
+	if currentIndex < 0 || currentIndex >= len(fieldNames) {
+		return -1
+	}
+
+	// Count non-standard fields before current index
+	count := 0
+	for i := 0; i < currentIndex; i++ {
+		if !IsStandardField(fieldNames[i]) {
+			count++
+		}
+	}
+
+	return count
+}
+
+// CountNonStandardFields counts the number of non-standard fields in a struct
+func CountNonStandardFields(fields interface{}) int {
+	count := 0
+
+	// Use reflection to handle any slice type
+	v := reflect.ValueOf(fields)
+	if v.Kind() != reflect.Slice {
+		return 0
+	}
+
+	// Count non-standard fields
+	for i := 0; i < v.Len(); i++ {
+		item := v.Index(i)
+
+		// Try to get the Name field from struct
+		if item.Kind() == reflect.Struct {
+			nameField := item.FieldByName("Name")
+			if nameField.IsValid() && nameField.Kind() == reflect.String {
+				fieldName := nameField.String()
+				if !IsStandardField(fieldName) {
+					count++
+				}
+			}
+		} else if item.Kind() == reflect.Map {
+			// Handle map[string]interface{} case
+			nameVal := item.MapIndex(reflect.ValueOf("Name"))
+			if nameVal.IsValid() && nameVal.Elem().Kind() == reflect.String {
+				fieldName := nameVal.Elem().String()
+				if !IsStandardField(fieldName) {
+					count++
+				}
+			}
+		} else if item.Kind() == reflect.String {
+			// Handle []string case
+			fieldName := item.String()
+			if !IsStandardField(fieldName) {
+				count++
+			}
+		}
+	}
+
+	return count
+}
+
+// NonStandardFieldsBefore counts the number of non-standard fields before the given index
+// This is used in templates to correctly number SQL placeholders
+func NonStandardFieldsBefore(fields interface{}, beforeIndex int) int {
+	count := 0
+
+	// Use reflection to handle any slice type
+	v := reflect.ValueOf(fields)
+	if v.Kind() != reflect.Slice {
+		return 0
+	}
+
+	// Count non-standard fields before the given index
+	for i := 0; i < beforeIndex && i < v.Len(); i++ {
+		item := v.Index(i)
+
+		// Try to get the Name field from struct
+		if item.Kind() == reflect.Struct {
+			nameField := item.FieldByName("Name")
+			if nameField.IsValid() && nameField.Kind() == reflect.String {
+				fieldName := nameField.String()
+				if !IsStandardField(fieldName) {
+					count++
+				}
+			}
+		} else if item.Kind() == reflect.Map {
+			// Handle map[string]interface{} case
+			nameVal := item.MapIndex(reflect.ValueOf("Name"))
+			if nameVal.IsValid() && nameVal.Elem().Kind() == reflect.String {
+				fieldName := nameVal.Elem().String()
+				if !IsStandardField(fieldName) {
+					count++
+				}
+			}
+		}
+	}
+
+	return count
+}
+
+// SQLInsertPlaceholders generates SQL placeholder string for INSERT VALUES clause
+// For PostgreSQL: returns ", $3, $4, $5" (starting from position 3 after ID and timestamps)
+// For SQLite/MySQL: returns ", ?, ?, ?"
+// This properly counts only non-standard fields
+func SQLInsertPlaceholders(dialect string, fields interface{}, startPosition int) string {
+	// Extract field names using reflection
+	var fieldNames []string
+
+	// Use reflection to handle any slice type
+	v := reflect.ValueOf(fields)
+	if v.Kind() == reflect.Slice {
+		for i := 0; i < v.Len(); i++ {
+			item := v.Index(i)
+
+			// Handle pointer types by dereferencing
+			if item.Kind() == reflect.Ptr {
+				item = item.Elem()
+			}
+
+			// Try to get the Name field
+			if item.Kind() == reflect.Struct {
+				nameField := item.FieldByName("Name")
+				if nameField.IsValid() && nameField.Kind() == reflect.String {
+					fieldNames = append(fieldNames, nameField.String())
+				}
+			} else if item.Kind() == reflect.Map {
+				// Handle map[string]interface{} case
+				nameVal := item.MapIndex(reflect.ValueOf("Name"))
+				if nameVal.IsValid() && nameVal.Elem().Kind() == reflect.String {
+					fieldNames = append(fieldNames, nameVal.Elem().String())
+				}
+			} else if item.Kind() == reflect.String {
+				// Handle []string case
+				fieldNames = append(fieldNames, item.String())
+			}
+		}
+	}
+
+	// Count non-standard, non-relationship fields and generate placeholders
+	var placeholders []string
+	position := startPosition
+
+	// We need to check against the original fields to determine relationships
+	v2 := reflect.ValueOf(fields)
+	for i, name := range fieldNames {
+		if !IsStandardField(name) {
+			// Check if this is a relationship field
+			isRel := false
+			if v2.Kind() == reflect.Slice && i < v2.Len() {
+				field := v2.Index(i)
+				if field.Kind() == reflect.Ptr {
+					field = field.Elem()
+				}
+				if field.Kind() == reflect.Struct {
+					isRel = IsRelationshipField(field.Interface())
+				}
+			}
+
+			if !isRel {
+				placeholder := SQLPlaceholder(dialect, position)
+				placeholders = append(placeholders, placeholder)
+				position++
+			}
+		}
+	}
+
+	if len(placeholders) == 0 {
+		return ""
+	}
+
+	// Return with leading comma and space
+	return ", " + strings.Join(placeholders, ", ")
+}
+
+// IsPascalCase checks if a string is in PascalCase
+func IsPascalCase(s string) bool {
+	if s == "" {
+		return false
+	}
+
+	// Check if first character is uppercase
+	if !unicode.IsUpper(rune(s[0])) {
+		return false
+	}
+
+	// Check if it doesn't contain underscores or hyphens
+	if strings.Contains(s, "_") || strings.Contains(s, "-") {
+		return false
+	}
+
+	// Check if it has at least one lowercase letter (to distinguish from all caps)
+	hasLower := false
+	for _, r := range s {
+		if unicode.IsLower(r) {
+			hasLower = true
+			break
+		}
+	}
+
+	return hasLower
+}
+
+// QualifyDomainType adds domain package prefix to domain types
+func QualifyDomainType(typeName string) string {
+	// Handle pointer types
+	if strings.HasPrefix(typeName, "*") {
+		baseType := strings.TrimPrefix(typeName, "*")
+		if IsPascalCase(baseType) && !IsBuiltinType(baseType) {
+			return "*domain." + baseType
+		}
+		return typeName
+	}
+
+	// Handle slice types
+	if strings.HasPrefix(typeName, "[]") {
+		baseType := strings.TrimPrefix(typeName, "[]")
+		if IsPascalCase(baseType) && !IsBuiltinType(baseType) {
+			return "[]domain." + baseType
+		}
+		return typeName
+	}
+
+	// Handle regular types
+	if IsPascalCase(typeName) && !IsBuiltinType(typeName) {
+		return "domain." + typeName
+	}
+
+	return typeName
+}
+
+// IsBuiltinType checks if a type is a Go builtin type
+func IsBuiltinType(typeName string) bool {
+	builtinTypes := map[string]bool{
+		"bool":       true,
+		"string":     true,
+		"int":        true,
+		"int8":       true,
+		"int16":      true,
+		"int32":      true,
+		"int64":      true,
+		"uint":       true,
+		"uint8":      true,
+		"uint16":     true,
+		"uint32":     true,
+		"uint64":     true,
+		"uintptr":    true,
+		"byte":       true,
+		"rune":       true,
+		"float32":    true,
+		"float64":    true,
+		"complex64":  true,
+		"complex128": true,
+		"error":      true,
+		"Time":       true, // time.Time
+	}
+
+	return builtinTypes[typeName]
+}
+
+// HasGormTag checks if a field has a specific GORM tag
+func HasGormTag(field interface{}, tagName string) bool {
+	// Use reflection to get field tags
+	v := reflect.ValueOf(field)
+	if v.Kind() == reflect.Ptr {
+		v = v.Elem()
+	}
+
+	if v.Kind() != reflect.Struct {
+		return false
+	}
+
+	// Try to find Tags field
+	tagsField := v.FieldByName("Tags")
+	if !tagsField.IsValid() {
+		return false
+	}
+
+	tags := tagsField.String()
+	if tags == "" {
+		return false
+	}
+
+	// Parse GORM tags
+	gormTag := ExtractTag(tags, "gorm")
+	if gormTag == "" {
+		return false
+	}
+
+	// Check if the specific tag is present
+	gormParts := strings.Split(gormTag, ";")
+	for _, part := range gormParts {
+		part = strings.TrimSpace(part)
+		if part == tagName {
+			return true
+		}
+		// Check for tags with values like "type:varchar(255)"
+		if strings.HasPrefix(part, tagName+":") {
+			return true
+		}
+		// Check for composite tags like "uniqueIndex"
+		if strings.Contains(part, tagName) {
+			return true
+		}
+	}
+
+	return false
+}
+
+// GetGormType extracts the type from GORM tags or returns default SQL type
+func GetGormType(field interface{}, dialect string) string {
+	// Use reflection to get field information
+	v := reflect.ValueOf(field)
+	if v.Kind() == reflect.Ptr {
+		v = v.Elem()
+	}
+
+	if v.Kind() != reflect.Struct {
+		return "TEXT" // Default
+	}
+
+	// Get the field type
+	typeField := v.FieldByName("Type")
+	if !typeField.IsValid() {
+		return "TEXT"
+	}
+	fieldType := typeField.String()
+
+	// Try to get GORM type from tags
+	tagsField := v.FieldByName("Tags")
+	if tagsField.IsValid() {
+		tags := tagsField.String()
+		gormTag := ExtractTag(tags, "gorm")
+		if gormTag != "" {
+			// Look for type: specification
+			gormParts := strings.Split(gormTag, ";")
+			for _, part := range gormParts {
+				part = strings.TrimSpace(part)
+				if strings.HasPrefix(part, "type:") {
+					typeSpec := strings.TrimPrefix(part, "type:")
+					// Convert to appropriate dialect
+					return ConvertTypeToDialect(typeSpec, dialect)
+				}
+			}
+		}
+	}
+
+	// Return default type based on Go type
+	return GetDefaultSQLType(fieldType, dialect)
+}
+
+// ExtractTag extracts a specific tag value from struct tags
+func ExtractTag(tags string, tagName string) string {
+	// Parse struct tags
+	parts := strings.Fields(tags)
+	for _, part := range parts {
+		if strings.HasPrefix(part, tagName+":") {
+			value := strings.TrimPrefix(part, tagName+":")
+			// Remove quotes if present
+			value = strings.Trim(value, `"`)
+			return value
+		}
+	}
+	return ""
+}
+
+// ConvertTypeToDialect converts a GORM type to specific SQL dialect
+func ConvertTypeToDialect(typeSpec string, dialect string) string {
+	// Remove any size specifications for processing
+	baseType := strings.ToUpper(typeSpec)
+	if idx := strings.Index(baseType, "("); idx > 0 {
+		baseType = baseType[:idx]
+	}
+
+	switch dialect {
+	case "sqlite", "sqlite3":
+		// SQLite type mappings
+		switch baseType {
+		case "VARCHAR", "CHAR", "TEXT", "CLOB":
+			return "TEXT"
+		case "BOOLEAN", "BOOL":
+			return "BOOLEAN"
+		case "INTEGER", "INT", "BIGINT", "SMALLINT", "TINYINT":
+			return "INTEGER"
+		case "REAL", "DOUBLE", "FLOAT", "DECIMAL", "NUMERIC":
+			return "REAL"
+		case "DATETIME", "TIMESTAMP", "DATE", "TIME":
+			return "DATETIME"
+		case "BLOB", "BINARY", "VARBINARY":
+			return "BLOB"
+		default:
+			if strings.Contains(strings.ToUpper(typeSpec), "VARCHAR") {
+				return "TEXT"
+			}
+			return typeSpec // Keep original if unknown
+		}
+	case "postgres", "postgresql":
+		// PostgreSQL supports most standard types
+		return typeSpec
+	case "mysql":
+		// MySQL supports most standard types
+		return typeSpec
+	default:
+		return typeSpec
+	}
+}
+
+// GetDefaultSQLType returns default SQL type based on Go type
+func GetDefaultSQLType(goType string, dialect string) string {
+	// Clean the type
+	goType = strings.TrimPrefix(goType, "*")
+	goType = strings.TrimPrefix(goType, "[]")
+
+	switch goType {
+	case "string":
+		if dialect == "sqlite" || dialect == "sqlite3" {
+			return "TEXT"
+		}
+		return "VARCHAR(255)"
+	case "int", "int32", "int64", "uint", "uint32", "uint64":
+		if dialect == "sqlite" || dialect == "sqlite3" {
+			return "INTEGER"
+		}
+		return "INTEGER"
+	case "float32", "float64":
+		if dialect == "sqlite" || dialect == "sqlite3" {
+			return "REAL"
+		}
+		return "DECIMAL(10,2)"
+	case "bool":
+		if dialect == "sqlite" || dialect == "sqlite3" {
+			return "BOOLEAN"
+		}
+		return "BOOLEAN"
+	case "time.Time", "Time":
+		if dialect == "sqlite" || dialect == "sqlite3" {
+			return "DATETIME"
+		}
+		return "TIMESTAMP"
+	default:
+		if dialect == "sqlite" || dialect == "sqlite3" {
+			return "TEXT"
+		}
+		return "TEXT"
+	}
+}
+
+// Seq generates a sequence of integers from start to end (exclusive)
+func Seq(start, end int) []int {
+	if start >= end {
+		return []int{}
+	}
+
+	result := make([]int, end-start)
+	for i := range result {
+		result[i] = start + i
+	}
+	return result
+}
+
+// FormatSnakeCase properly converts snake_case to PascalCase for function names
+func FormatSnakeCase(name string) string {
+	parts := strings.Split(name, "_")
+	result := ""
+	for _, part := range parts {
+		if part != "" {
+			result += strings.Title(part)
+		}
+	}
+	return result
+}
+
+// Set sets a value in a map and returns an empty string (useful in templates for side effects)
+func Set(m map[string]interface{}, key string, value interface{}) string {
+	m[key] = value
+	return ""
 }

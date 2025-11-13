@@ -339,20 +339,24 @@ func Register{{pascalCase .Struct.Name}}Routes(router *mux.Router, handler *{{pa
 // modelStructTemplate generates model structs
 const modelStructTemplate = `package {{snakeCase .Struct.Name}}
 
+import (
+	"time"
+)
+
 // Note: The main {{pascalCase .Struct.Name}} struct is defined in {{snakeCase .Struct.Name}}.go
 // This file contains only the DTO (Data Transfer Object) types for API requests and responses
 
 // Create{{pascalCase .Struct.Name}}Request is the request payload for creating a {{.Struct.Name}}
 type Create{{pascalCase .Struct.Name}}Request struct {
-{{range .Struct.Fields}}{{if not (isStandardField .Name)}}
-	{{pascalCase .Name}} {{goType .Type}} {{jsonTag .Name true}}
+{{range .Struct.Fields}}{{if and (not (isStandardField .Name)) (not (isRelationshipField .))}}
+	{{pascalCase .Name}} {{qualifiedGoType .Type (snakeCase $.Struct.Name)}} {{jsonTag .Name true}}
 {{end}}{{end}}
 }
 
 // Update{{pascalCase .Struct.Name}}Request is the request payload for updating a {{.Struct.Name}}
 type Update{{pascalCase .Struct.Name}}Request struct {
-{{range .Struct.Fields}}{{if not (isStandardField .Name)}}
-	{{pascalCase .Name}} {{goType .Type}} {{jsonTag .Name true}}
+{{range .Struct.Fields}}{{if and (not (isStandardField .Name)) (not (isRelationshipField .))}}
+	{{pascalCase .Name}} {{qualifiedGoType .Type (snakeCase $.Struct.Name)}} {{jsonTag .Name true}}
 {{end}}{{end}}
 }
 
@@ -361,8 +365,8 @@ type {{pascalCase .Struct.Name}}Response struct {
 	ID        int64  {{structTag (dict "json" "id")}}
 	CreatedAt string {{structTag (dict "json" "created_at")}}
 	UpdatedAt string {{structTag (dict "json" "updated_at")}}
-{{range .Struct.Fields}}{{if not (isStandardField .Name)}}
-	{{pascalCase .Name}} {{goType .Type}} {{structTag (dict "json" (snakeCase .Name))}}
+{{range .Struct.Fields}}{{if and (not (isStandardField .Name)) (not (isRelationshipField .))}}
+	{{pascalCase .Name}} {{qualifiedGoType .Type (snakeCase $.Struct.Name)}} {{structTag (dict "json" (snakeCase .Name))}}
 {{end}}{{end}}
 }
 `
@@ -395,11 +399,11 @@ func (r *{{camelCase .Struct.Name}}RepositoryImpl) Create(c echo.Context, req *C
 	now := time.Now()
 {{if eq (index .Config "db_dialect") "sqlite"}}
 	query := ` + "`" + `
-		INSERT INTO {{snakeCase (pluralize .Struct.Name)}} (created_at, updated_at{{range .Struct.Fields}}{{if not (isStandardField .Name)}}, {{snakeCase .Name}}{{end}}{{end}})
-		VALUES (?, ?{{range .Struct.Fields}}{{if not (isStandardField .Name)}}, ?{{end}}{{end}})
+		INSERT INTO {{snakeCase (pluralize .Struct.Name)}} (created_at, updated_at{{range .Struct.Fields}}{{if and (not (isStandardField .Name)) (not (isRelationshipField .))}}, {{snakeCase .Name}}{{end}}{{end}})
+		VALUES (?, ?{{range .Struct.Fields}}{{if and (not (isStandardField .Name)) (not (isRelationshipField .))}}, ?{{end}}{{end}})
 	` + "`" + `
 
-	result, err := r.db.ExecContext(c.Request().Context(), query, now.Format(time.RFC3339), now.Format(time.RFC3339){{range .Struct.Fields}}{{if not (isStandardField .Name)}}, req.{{pascalCase .Name}}{{end}}{{end}})
+	result, err := r.db.ExecContext(c.Request().Context(), query, now.Format(time.RFC3339), now.Format(time.RFC3339){{range .Struct.Fields}}{{if and (not (isStandardField .Name)) (not (isRelationshipField .))}}, req.{{pascalCase .Name}}{{end}}{{end}})
 	if err != nil {
 		return 0, fmt.Errorf("failed to create {{.Struct.Name}}: %w", err)
 	}
@@ -412,13 +416,13 @@ func (r *{{camelCase .Struct.Name}}RepositoryImpl) Create(c echo.Context, req *C
 	return id, nil
 {{else}}
 	query := ` + "`" + `
-		INSERT INTO {{snakeCase (pluralize .Struct.Name)}} (created_at, updated_at{{range .Struct.Fields}}{{if not (isStandardField .Name)}}, {{snakeCase .Name}}{{end}}{{end}})
-		VALUES ($1, $2{{range $i, $f := .Struct.Fields}}{{if not (isStandardField .Name)}}, ${{add $i 3}}{{end}}{{end}})
+		INSERT INTO {{snakeCase (pluralize .Struct.Name)}} (created_at, updated_at{{range .Struct.Fields}}{{if and (not (isStandardField .Name)) (not (isRelationshipField .))}}, {{snakeCase .Name}}{{end}}{{end}})
+		VALUES ($1, $2{{sqlInsertPlaceholders (index .Config "db_dialect") .Struct.Fields 3}})
 		RETURNING id
 	` + "`" + `
 
 	var id int64
-	err := r.db.QueryRowContext(c.Request().Context(), query, now, now{{range .Struct.Fields}}{{if not (isStandardField .Name)}}, req.{{pascalCase .Name}}{{end}}{{end}}).Scan(&id)
+	err := r.db.QueryRowContext(c.Request().Context(), query, now, now{{range .Struct.Fields}}{{if and (not (isStandardField .Name)) (not (isRelationshipField .))}}, req.{{pascalCase .Name}}{{end}}{{end}}).Scan(&id)
 	if err != nil {
 		return 0, fmt.Errorf("failed to create {{.Struct.Name}}: %w", err)
 	}
@@ -431,7 +435,7 @@ func (r *{{camelCase .Struct.Name}}RepositoryImpl) Create(c echo.Context, req *C
 func (r *{{camelCase .Struct.Name}}RepositoryImpl) GetByID(c echo.Context, id int64) (*{{pascalCase .Struct.Name}}Response, error) {
 {{if eq (index .Config "db_dialect") "sqlite"}}
 	query := ` + "`" + `
-		SELECT id, created_at, updated_at{{range .Struct.Fields}}{{if not (isStandardField .Name)}}, {{snakeCase .Name}}{{end}}{{end}}
+		SELECT id, created_at, updated_at{{range .Struct.Fields}}{{if and (not (isStandardField .Name)) (not (isRelationshipField .))}}, {{snakeCase .Name}}{{end}}{{end}}
 		FROM {{snakeCase (pluralize .Struct.Name)}}
 		WHERE id = ?
 	` + "`" + `
@@ -441,13 +445,13 @@ func (r *{{camelCase .Struct.Name}}RepositoryImpl) GetByID(c echo.Context, id in
 		&{{camelCase .Struct.Name}}.ID,
 		&{{camelCase .Struct.Name}}.CreatedAt,
 		&{{camelCase .Struct.Name}}.UpdatedAt,
-{{range .Struct.Fields}}{{if not (isStandardField .Name)}}		&{{camelCase $.Struct.Name}}.{{pascalCase .Name}},
+{{range .Struct.Fields}}{{if and (not (isStandardField .Name)) (not (isRelationshipField .))}}		&{{camelCase $.Struct.Name}}.{{pascalCase .Name}},
 {{end}}{{end}}	)
 {{else}}
 	query := ` + "`" + `
-		SELECT id, created_at, updated_at{{range .Struct.Fields}}{{if not (isStandardField .Name)}}, {{snakeCase .Name}}{{end}}{{end}}
+		SELECT id, created_at, updated_at{{range .Struct.Fields}}{{if and (not (isStandardField .Name)) (not (isRelationshipField .))}}, {{snakeCase .Name}}{{end}}{{end}}
 		FROM {{snakeCase (pluralize .Struct.Name)}}
-		WHERE id = $1
+		WHERE id = {{sqlPlaceholder (index .Config "db_dialect") 1}}
 	` + "`" + `
 
 	{{camelCase .Struct.Name}} := &{{pascalCase .Struct.Name}}Response{}
@@ -456,7 +460,7 @@ func (r *{{camelCase .Struct.Name}}RepositoryImpl) GetByID(c echo.Context, id in
 		&{{camelCase .Struct.Name}}.ID,
 		&createdAt,
 		&updatedAt,
-{{range .Struct.Fields}}{{if not (isStandardField .Name)}}		&{{camelCase $.Struct.Name}}.{{pascalCase .Name}},
+{{range .Struct.Fields}}{{if and (not (isStandardField .Name)) (not (isRelationshipField .))}}		&{{camelCase $.Struct.Name}}.{{pascalCase .Name}},
 {{end}}{{end}}	)
 
 	if err == nil {
@@ -478,7 +482,7 @@ func (r *{{camelCase .Struct.Name}}RepositoryImpl) GetByID(c echo.Context, id in
 // List retrieves all {{pluralize .Struct.Name}}
 func (r *{{camelCase .Struct.Name}}RepositoryImpl) List(c echo.Context) ([]*{{pascalCase .Struct.Name}}Response, error) {
 	query := ` + "`" + `
-		SELECT id, created_at, updated_at{{range .Struct.Fields}}{{if not (isStandardField .Name)}}, {{snakeCase .Name}}{{end}}{{end}}
+		SELECT id, created_at, updated_at{{range .Struct.Fields}}{{if and (not (isStandardField .Name)) (not (isRelationshipField .))}}, {{snakeCase .Name}}{{end}}{{end}}
 		FROM {{snakeCase (pluralize .Struct.Name)}}
 		ORDER BY created_at DESC
 	` + "`" + `
@@ -497,7 +501,7 @@ func (r *{{camelCase .Struct.Name}}RepositoryImpl) List(c echo.Context) ([]*{{pa
 			&{{camelCase .Struct.Name}}.ID,
 			&{{camelCase .Struct.Name}}.CreatedAt,
 			&{{camelCase .Struct.Name}}.UpdatedAt,
-{{range .Struct.Fields}}{{if not (isStandardField .Name)}}			&{{camelCase $.Struct.Name}}.{{pascalCase .Name}},
+{{range .Struct.Fields}}{{if and (not (isStandardField .Name)) (not (isRelationshipField .))}}			&{{camelCase $.Struct.Name}}.{{pascalCase .Name}},
 {{end}}{{end}}		); err != nil {
 			return nil, fmt.Errorf("failed to scan {{.Struct.Name}}: %w", err)
 		}
@@ -507,7 +511,7 @@ func (r *{{camelCase .Struct.Name}}RepositoryImpl) List(c echo.Context) ([]*{{pa
 			&{{camelCase .Struct.Name}}.ID,
 			&createdAt,
 			&updatedAt,
-{{range .Struct.Fields}}{{if not (isStandardField .Name)}}			&{{camelCase $.Struct.Name}}.{{pascalCase .Name}},
+{{range .Struct.Fields}}{{if and (not (isStandardField .Name)) (not (isRelationshipField .))}}			&{{camelCase $.Struct.Name}}.{{pascalCase .Name}},
 {{end}}{{end}}		); err != nil {
 			return nil, fmt.Errorf("failed to scan {{.Struct.Name}}: %w", err)
 		}
@@ -526,19 +530,19 @@ func (r *{{camelCase .Struct.Name}}RepositoryImpl) Update(c echo.Context, id int
 {{if eq (index .Config "db_dialect") "sqlite"}}
 	query := ` + "`" + `
 		UPDATE {{snakeCase (pluralize .Struct.Name)}}
-		SET updated_at = ?{{range .Struct.Fields}}{{if not (isStandardField .Name)}}, {{snakeCase .Name}} = ?{{end}}{{end}}
+		SET updated_at = ?{{range .Struct.Fields}}{{if and (not (isStandardField .Name)) (not (isRelationshipField .))}}, {{snakeCase .Name}} = ?{{end}}{{end}}
 		WHERE id = ?
 	` + "`" + `
 
-	_, err := r.db.ExecContext(c.Request().Context(), query, now.Format(time.RFC3339){{range .Struct.Fields}}{{if not (isStandardField .Name)}}, req.{{pascalCase .Name}}{{end}}{{end}}, id)
+	_, err := r.db.ExecContext(c.Request().Context(), query, now.Format(time.RFC3339){{range .Struct.Fields}}{{if and (not (isStandardField .Name)) (not (isRelationshipField .))}}, req.{{pascalCase .Name}}{{end}}{{end}}, id)
 {{else}}
 	query := ` + "`" + `
 		UPDATE {{snakeCase (pluralize .Struct.Name)}}
-		SET updated_at = $1{{range $i, $f := .Struct.Fields}}{{if not (isStandardField .Name)}}, {{snakeCase .Name}} = ${{add $i 2}}{{end}}{{end}}
-		WHERE id = ${{add (len .Struct.Fields) 2}}
+		SET updated_at = $1{{range $i, $f := .Struct.Fields}}{{if and (not (isStandardField $f.Name)) (not (isRelationshipField $f))}}, {{snakeCase $f.Name}} = ${{add (nonStandardFieldIndex $.Struct.Fields $i) 2}}{{end}}{{end}}
+		WHERE id = ${{add (countNonStandardFields .Struct.Fields) 2}}
 	` + "`" + `
 
-	_, err := r.db.ExecContext(c.Request().Context(), query, now{{range .Struct.Fields}}{{if not (isStandardField .Name)}}, req.{{pascalCase .Name}}{{end}}{{end}}, id)
+	_, err := r.db.ExecContext(c.Request().Context(), query, now{{range .Struct.Fields}}{{if and (not (isStandardField .Name)) (not (isRelationshipField .))}}, req.{{pascalCase .Name}}{{end}}{{end}}, id)
 {{end}}
 	if err != nil {
 		return fmt.Errorf("failed to update {{.Struct.Name}}: %w", err)
@@ -549,11 +553,7 @@ func (r *{{camelCase .Struct.Name}}RepositoryImpl) Update(c echo.Context, id int
 
 // Delete deletes a {{.Struct.Name}}
 func (r *{{camelCase .Struct.Name}}RepositoryImpl) Delete(c echo.Context, id int64) error {
-{{if eq (index .Config "db_dialect") "sqlite"}}
-	query := ` + "`" + `DELETE FROM {{snakeCase (pluralize .Struct.Name)}} WHERE id = ?` + "`" + `
-{{else}}
-	query := ` + "`" + `DELETE FROM {{snakeCase (pluralize .Struct.Name)}} WHERE id = $1` + "`" + `
-{{end}}
+	query := ` + "`" + `DELETE FROM {{snakeCase (pluralize .Struct.Name)}} WHERE id = {{sqlPlaceholder (index .Config "db_dialect") 1}}` + "`" + `
 	_, err := r.db.ExecContext(c.Request().Context(), query, id)
 	if err != nil {
 		return fmt.Errorf("failed to delete {{.Struct.Name}}: %w", err)
@@ -571,7 +571,7 @@ CREATE TABLE IF NOT EXISTS {{snakeCase (pluralize .Struct.Name)}} (
     created_at {{sqlTimestampType $dialect true}},
     updated_at {{sqlTimestampType $dialect true}}
 {{range .Struct.Fields}}{{if and (ne .Name "ID") (ne .Name "Id") (ne .Name "CreatedAt") (ne .Name "Createdat") (ne .Name "UpdatedAt") (ne .Name "Updatedat")}},
-    {{snakeCase .Name}} {{sqlTypeForDialect .Type $dialect}}{{end}}
+    {{snakeCase .Name}} {{sqlFieldType . $dialect}}{{end}}
 {{end}}
 );
 
@@ -757,10 +757,6 @@ const dtoTemplate = `package {{snakeCase .Struct.Name}}
 // validatorTemplate generates validation logic
 const validatorTemplate = `package {{snakeCase .Struct.Name}}
 
-import (
-	"fmt"
-)
-
 // {{pascalCase .Struct.Name}}Validator validates {{.Struct.Name}} data
 type {{pascalCase .Struct.Name}}Validator struct{}
 
@@ -769,9 +765,21 @@ func New{{pascalCase .Struct.Name}}Validator() *{{pascalCase .Struct.Name}}Valid
 	return &{{pascalCase .Struct.Name}}Validator{}
 }
 
+// ValidateCreate validates data for creating {{.Struct.Name}}
+func (v *{{pascalCase .Struct.Name}}Validator) ValidateCreate(req *Create{{pascalCase .Struct.Name}}Request) error {
+	// TODO: Add validation using go-playground/validator
+	return nil
+}
+
+// ValidateUpdate validates data for updating {{.Struct.Name}}
+func (v *{{pascalCase .Struct.Name}}Validator) ValidateUpdate(req *Update{{pascalCase .Struct.Name}}Request) error {
+	// TODO: Add validation using go-playground/validator
+	return nil
+}
+
 // Validate validates {{.Struct.Name}} fields
 func (v *{{pascalCase .Struct.Name}}Validator) Validate(data interface{}) error {
-	// TODO: Implement validation logic
+	// TODO: Add validation using go-playground/validator
 	return nil
 }
 `

@@ -1,0 +1,19 @@
+version: "1.0"
+plugins:
+  - name: auth
+    type: built-in
+    source: plugins/auth
+    version: v1.0.0
+    enabled: true
+  
+  - name: admin
+    type: built-in
+    source: plugins/admin
+    version: v1.0.0
+    enabled: true
+  
+  - name: migration
+    type: built-in
+    source: plugins/migration
+    version: v1.0.0
+    enabled: true

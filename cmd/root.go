@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"os"
 
+	"github.com/kousha/gometa/cmd/plugin"
 	"github.com/spf13/cobra"
 )
 
@@ -33,6 +34,10 @@ func Execute() error {
 func init() {
 	// Global flags
 	rootCmd.PersistentFlags().StringVarP(&cfgFile, "config", "c", "GoMeta.yaml", "config file")
+
+	// Register commands
+	rootCmd.AddCommand(NewCompileCommand())
+	rootCmd.AddCommand(plugin.NewPluginCommand())
 }
 
 // exitError prints the error message and exits with code 1
