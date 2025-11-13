@@ -73,8 +73,8 @@ func (g *GeneratorModule) Init(ctx *core.Context) error {
 			ctx.Logger.Info("Using custom migrations path", "path", migrationsPath)
 		}
 
-		// Set output dir from paths.generated (only if not already set)
-		if g.config.OutputDir == "" && ctx.Config.Paths.Generated != "" {
+		// Always use the path from gometa.yaml config if available
+		if ctx.Config.Paths.Generated != "" {
 			g.config.OutputDir = ctx.Config.Paths.Generated
 		}
 
