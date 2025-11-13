@@ -24,24 +24,25 @@ var (
 	noPlugins    bool // Option to disable plugins
 )
 
-// NewCompileCommand creates the compile command with plugin support
-func NewCompileCommand() *cobra.Command {
+// NewBuildCommand creates the build command with plugin support
+func NewBuildCommand() *cobra.Command {
 	cmd := &cobra.Command{
-		Use:   "compile",
+		Use:   "build",
 		Short: "Generate code and build executable",
-		Long: `Compile parses your models, generates code (handlers, services, repositories, etc.),
-generates the main.go file with HTTP server and routing, and builds the executable.
+		Long: `Build parses your models, generates code (handlers, services, repositories, etc.),
+generates the main.go file with HTTP server and routing, runs go mod tidy,
+downloads dependencies, and builds all applications.
 
 This command now supports the plugin system. Enabled plugins will participate in the
 code generation pipeline.
 
 Example:
-  gometa compile
-  gometa compile --config custom.yaml
-  gometa compile --no-build    # Generate code only, don't build
-  gometa compile --no-plugins  # Run without plugins
-  gometa compile --verbose     # Show detailed output`,
-		RunE: runCompileWithPlugins,
+  gometa build
+  gometa build --config custom.yaml
+  gometa build --no-build      # Generate code only, don't build
+  gometa build --no-plugins    # Run without plugins
+  gometa build --verbose       # Show detailed output`,
+		RunE: runBuildWithPlugins,
 	}
 
 	// Flags
@@ -53,7 +54,7 @@ Example:
 	return cmd
 }
 
-func runCompileWithPlugins(cmd *cobra.Command, args []string) error {
+func runBuildWithPlugins(cmd *cobra.Command, args []string) error {
 	// Load configuration with validation
 	config, err := config.LoadWithDefaults()
 	if err != nil {
@@ -139,16 +140,16 @@ func runCompileWithPlugins(cmd *cobra.Command, args []string) error {
 	// Execute the runtime with all modules and plugins
 	if err := rt.Execute(ctx); err != nil {
 		log.Error("Code generation pipeline failed", "error", err)
-		return fmt.Errorf("compilation failed: %w", err)
+		return fmt.Errorf("build failed: %w", err)
 	}
 
 	// Display success message
 	if noBuild || generateOnly {
 		log.Info("Code generation completed successfully")
-		log.Info("Run 'go build' to build the executable")
+		log.Info("Run 'gometa build' to build the executable")
 	} else {
-		log.Info("Compilation completed successfully")
-		log.Info("Executable built: ./bin/app")
+		log.Info("Build completed successfully")
+		log.Info("All applications built successfully")
 	}
 
 	// Show plugin commands if any plugins are enabled
@@ -195,8 +196,8 @@ func registerCoreModules(rt *runtime.PluginRuntime, log logger.Logger) error {
 	return nil
 }
 
-// Helper function to display compilation summary
-func displayCompilationSummary(rt *runtime.PluginRuntime, ctx *core.Context, log logger.Logger) {
+// Helper function to display build summary
+func displayBuildSummary(rt *runtime.PluginRuntime, ctx *core.Context, log logger.Logger) {
 	// Count generated files
 	if generatedFiles, ok := ctx.Get("generated_files"); ok {
 		if files, ok := generatedFiles.([]string); ok {
