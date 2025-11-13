@@ -11,12 +11,12 @@ import (
 
 // Registry manages all plugins (built-in and external)
 type Registry struct {
-	mu       sync.RWMutex
-	builtIn  map[string]Plugin    // Default plugins that ship with GoMeta
-	external map[string]Plugin    // User-installed plugins
-	manifest *PluginsManifest     // From plugins.yaml
-	configs  map[string]PluginConfig // Plugin configurations indexed by name
-	logger   logger.Logger
+	mu          sync.RWMutex
+	builtIn     map[string]Plugin       // Default plugins that ship with GoMeta
+	external    map[string]Plugin       // User-installed plugins
+	manifest    *PluginsManifest        // From plugins.yaml
+	configs     map[string]PluginConfig // Plugin configurations indexed by name
+	logger      logger.Logger
 	projectPath string
 }
 

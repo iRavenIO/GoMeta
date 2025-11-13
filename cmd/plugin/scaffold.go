@@ -204,8 +204,8 @@ func (s *PluginScaffolder) generateManifest(opts ScaffoldOptions) error {
 			"go":     ">=1.21",
 		},
 		"provides": map[string]interface{}{
-			"packages": s.buildPackageExports(opts),
-			"commands": s.buildCommandExports(opts),
+			"packages":  s.buildPackageExports(opts),
+			"commands":  s.buildCommandExports(opts),
 			"templates": []string{"*.tmpl"},
 		},
 		"config": map[string]interface{}{
@@ -418,7 +418,7 @@ gometa get file://$(pwd)
 
 ## Configuration
 
-The plugin can be configured in ` + "`app/config/%s.yaml`" + `:
+The plugin can be configured in `+"`app/config/%s.yaml`"+`:
 
 ~~~yaml
 enabled: true

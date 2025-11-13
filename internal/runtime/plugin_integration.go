@@ -151,9 +151,9 @@ func NewPluginAdapter(p plugin.Plugin) core.Module {
 }
 
 // Implement core.Module interface
-func (pa *PluginAdapter) Name() string           { return pa.plugin.Name() }
-func (pa *PluginAdapter) DependsOn() []string    { return pa.plugin.DependsOn() }
-func (pa *PluginAdapter) Priority() int          { return pa.plugin.Priority() }
+func (pa *PluginAdapter) Name() string                        { return pa.plugin.Name() }
+func (pa *PluginAdapter) DependsOn() []string                 { return pa.plugin.DependsOn() }
+func (pa *PluginAdapter) Priority() int                       { return pa.plugin.Priority() }
 func (pa *PluginAdapter) Init(ctx *context.Context) error     { return pa.plugin.Init(ctx) }
 func (pa *PluginAdapter) Process(ctx *context.Context) error  { return pa.plugin.Process(ctx) }
 func (pa *PluginAdapter) Shutdown(ctx *context.Context) error { return pa.plugin.Shutdown(ctx) }

@@ -1043,6 +1043,7 @@ func SQLInsertPlaceholders(dialect string, fields interface{}, startPosition int
 	// Return with leading comma and space
 	return ", " + strings.Join(placeholders, ", ")
 }
+
 // IsPascalCase checks if a string is in PascalCase
 func IsPascalCase(s string) bool {
 	if s == "" {

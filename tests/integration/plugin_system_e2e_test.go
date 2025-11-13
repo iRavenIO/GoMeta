@@ -12,8 +12,8 @@ import (
 	"github.com/kousha/gometa/pkg/plugin"
 
 	// Import plugins for testing
-	authPlugin "github.com/kousha/gometa/plugins/auth"
 	adminPlugin "github.com/kousha/gometa/plugins/admin"
+	authPlugin "github.com/kousha/gometa/plugins/auth"
 	migrationPlugin "github.com/kousha/gometa/plugins/migration"
 
 	"github.com/stretchr/testify/assert"

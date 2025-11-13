@@ -16,12 +16,12 @@ import (
 // ExternalPlugin represents an external (user-installed) plugin
 type ExternalPlugin struct {
 	*core.BaseModule
-	manifest    *Manifest
-	pluginPath  string
-	status      Status
-	logger      logger.Logger
-	commands    []*cobra.Command
-	routes      []RouteRegistrar
+	manifest   *Manifest
+	pluginPath string
+	status     Status
+	logger     logger.Logger
+	commands   []*cobra.Command
+	routes     []RouteRegistrar
 }
 
 // NewExternalPlugin creates a new external plugin instance

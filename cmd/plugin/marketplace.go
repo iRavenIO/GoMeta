@@ -286,9 +286,9 @@ func displayPluginList(plugins []plugin.MarketplacePlugin, verbose bool) {
 // Add marketplace commands to the main plugin command
 func addMarketplaceCommands(cmd *cobra.Command) {
 	marketplaceCmd := &cobra.Command{
-		Use:   "marketplace",
-		Short: "Plugin marketplace operations",
-		Long:  "Search, discover, and publish plugins in the GoMeta marketplace.",
+		Use:     "marketplace",
+		Short:   "Plugin marketplace operations",
+		Long:    "Search, discover, and publish plugins in the GoMeta marketplace.",
 		Aliases: []string{"market", "mp"},
 	}
 

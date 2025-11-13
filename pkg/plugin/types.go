@@ -24,10 +24,10 @@ const (
 type Status string
 
 const (
-	StatusInstalled   Status = "installed"
+	StatusInstalled    Status = "installed"
 	StatusNotInstalled Status = "not-installed"
-	StatusUpdating    Status = "updating"
-	StatusError       Status = "error"
+	StatusUpdating     Status = "updating"
+	StatusError        Status = "error"
 )
 
 // Plugin extends the Module interface with plugin-specific functionality
@@ -51,18 +51,18 @@ type Plugin interface {
 
 // Manifest represents the plugin manifest (gometa.plugin.yaml)
 type Manifest struct {
-	Name        string          `yaml:"name" json:"name"`
-	Version     string          `yaml:"version" json:"version"`
-	Description string          `yaml:"description" json:"description"`
-	Author      string          `yaml:"author" json:"author"`
-	Repository  string          `yaml:"repository" json:"repository"`
-	License     string          `yaml:"license" json:"license"`
-	Type        Type            `yaml:"type" json:"type"`
+	Name          string        `yaml:"name" json:"name"`
+	Version       string        `yaml:"version" json:"version"`
+	Description   string        `yaml:"description" json:"description"`
+	Author        string        `yaml:"author" json:"author"`
+	Repository    string        `yaml:"repository" json:"repository"`
+	License       string        `yaml:"license" json:"license"`
+	Type          Type          `yaml:"type" json:"type"`
 	Compatibility Compatibility `yaml:"compatibility" json:"compatibility"`
-	Provides    Provides        `yaml:"provides" json:"provides"`
-	Dependencies []Dependency   `yaml:"dependencies" json:"dependencies"`
-	Config      ConfigSchema    `yaml:"config" json:"config"`
-	Hooks       Hooks          `yaml:"hooks" json:"hooks"`
+	Provides      Provides      `yaml:"provides" json:"provides"`
+	Dependencies  []Dependency  `yaml:"dependencies" json:"dependencies"`
+	Config        ConfigSchema  `yaml:"config" json:"config"`
+	Hooks         Hooks         `yaml:"hooks" json:"hooks"`
 }
 
 // Compatibility defines version requirements
@@ -73,12 +73,12 @@ type Compatibility struct {
 
 // Provides defines what the plugin provides to the system
 type Provides struct {
-	Packages  []PackageExport  `yaml:"packages" json:"packages"`
-	Commands  []CommandExport  `yaml:"commands" json:"commands"`
-	Routes    []RouteExport    `yaml:"routes" json:"routes"`
-	Templates []string         `yaml:"templates" json:"templates"`
+	Packages   []PackageExport `yaml:"packages" json:"packages"`
+	Commands   []CommandExport `yaml:"commands" json:"commands"`
+	Routes     []RouteExport   `yaml:"routes" json:"routes"`
+	Templates  []string        `yaml:"templates" json:"templates"`
 	Migrations []string        `yaml:"migrations" json:"migrations"`
-	Config    ConfigProvision  `yaml:"config" json:"config"`
+	Config     ConfigProvision `yaml:"config" json:"config"`
 }
 
 // PackageExport defines a package exported by the plugin
@@ -122,12 +122,12 @@ type ConfigSchema struct {
 
 // Hooks defines lifecycle hooks for the plugin
 type Hooks struct {
-	PreInstall   []Hook `yaml:"pre_install" json:"pre_install"`
-	PostInstall  []Hook `yaml:"post_install" json:"post_install"`
-	PreUninstall []Hook `yaml:"pre_uninstall" json:"pre_uninstall"`
+	PreInstall    []Hook `yaml:"pre_install" json:"pre_install"`
+	PostInstall   []Hook `yaml:"post_install" json:"post_install"`
+	PreUninstall  []Hook `yaml:"pre_uninstall" json:"pre_uninstall"`
 	PostUninstall []Hook `yaml:"post_uninstall" json:"post_uninstall"`
-	PreUpdate    []Hook `yaml:"pre_update" json:"pre_update"`
-	PostUpdate   []Hook `yaml:"post_update" json:"post_update"`
+	PreUpdate     []Hook `yaml:"pre_update" json:"pre_update"`
+	PostUpdate    []Hook `yaml:"post_update" json:"post_update"`
 }
 
 // Hook represents a lifecycle hook

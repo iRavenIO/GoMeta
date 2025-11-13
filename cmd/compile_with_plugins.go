@@ -16,8 +16,8 @@ import (
 	"github.com/kousha/gometa/pkg/plugin"
 
 	// Import built-in plugins
-	authPlugin "github.com/kousha/gometa/plugins/auth"
 	adminPlugin "github.com/kousha/gometa/plugins/admin"
+	authPlugin "github.com/kousha/gometa/plugins/auth"
 	migrationPlugin "github.com/kousha/gometa/plugins/migration"
 
 	"github.com/spf13/cobra"
@@ -27,7 +27,7 @@ var (
 	generateOnly bool
 	noBuild      bool
 	verbose      bool
-	noPlugins    bool  // Option to disable plugins
+	noPlugins    bool // Option to disable plugins
 )
 
 // NewCompileCommand creates the compile command with plugin support

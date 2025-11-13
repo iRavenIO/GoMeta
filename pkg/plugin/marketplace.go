@@ -377,7 +377,7 @@ type PublishOptions struct {
 
 // MarketplaceAPI provides REST API client for marketplace
 type MarketplaceAPI struct {
-	client *http.Client
+	client  *http.Client
 	baseURL string
 	apiKey  string
 }

@@ -80,11 +80,11 @@ option1: value1`
 
 func TestLoader_parsePluginSource(t *testing.T) {
 	tests := []struct {
-		name        string
-		pluginURL   string
-		wantType    SourceType
-		wantName    string
-		wantErr     bool
+		name      string
+		pluginURL string
+		wantType  SourceType
+		wantName  string
+		wantErr   bool
 	}{
 		{
 			name:      "github shorthand",
