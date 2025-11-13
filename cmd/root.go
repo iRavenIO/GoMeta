@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"os"
 
+	"github.com/kousha/gometa/cmd/application"
 	"github.com/kousha/gometa/cmd/plugin"
 	"github.com/spf13/cobra"
 )
@@ -19,9 +20,8 @@ var rootCmd = &cobra.Command{
 	Long: `GoMeta is a powerful code generation framework that creates
 production-ready Go code from annotated models.
 
-Use 'GoMeta init' to create a new project, 'GoMeta make application'
-to create an app, 'GoMeta make model' to create models, and 'GoMeta compile'
-to generate code and build your application.`,
+Use 'gometa app init' to create a new project, 'gometa app manifest add' to create
+models, and 'gometa build' to generate code and build your application.`,
 	Version: "1.0.0",
 }
 
@@ -36,7 +36,8 @@ func init() {
 	rootCmd.PersistentFlags().StringVarP(&cfgFile, "config", "c", "GoMeta.yaml", "config file")
 
 	// Register commands
-	rootCmd.AddCommand(NewCompileCommand())
+	rootCmd.AddCommand(NewBuildCommand())
+	rootCmd.AddCommand(application.NewApplicationCommand())
 	rootCmd.AddCommand(plugin.NewPluginCommand())
 }
 
