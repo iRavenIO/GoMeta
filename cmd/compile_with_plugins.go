@@ -13,12 +13,6 @@ import (
 	"github.com/kousha/gometa/modules/parser"
 	"github.com/kousha/gometa/modules/scaffold"
 	"github.com/kousha/gometa/modules/template"
-	"github.com/kousha/gometa/pkg/plugin"
-
-	// Import built-in plugins
-	adminPlugin "github.com/kousha/gometa/plugins/admin"
-	authPlugin "github.com/kousha/gometa/plugins/auth"
-	migrationPlugin "github.com/kousha/gometa/plugins/migration"
 
 	"github.com/spf13/cobra"
 )
@@ -92,19 +86,6 @@ func runCompileWithPlugins(cmd *cobra.Command, args []string) error {
 
 	// Register and load plugins unless disabled
 	if !noPlugins {
-		// Create built-in plugins (don't register as modules yet)
-		builtInPlugins, err := registerBuiltInPlugins(rt, log)
-		if err != nil {
-			return fmt.Errorf("failed to create built-in plugins: %w", err)
-		}
-
-		// Register built-in plugins to registry (not as modules)
-		for _, p := range builtInPlugins {
-			if err := rt.RegisterPluginToRegistry(p); err != nil {
-				log.Warn("Failed to register built-in plugin", "plugin", p.Name(), "error", err)
-			}
-		}
-
 		// Load manifest and enable/disable from it
 		if err := rt.LoadPlugins(); err != nil {
 			log.Warn("Failed to load plugin manifest", "error", err)
@@ -212,30 +193,6 @@ func registerCoreModules(rt *runtime.PluginRuntime, log logger.Logger) error {
 	}
 
 	return nil
-}
-
-// registerBuiltInPlugins creates and returns built-in plugins without registering them as modules
-func registerBuiltInPlugins(rt *runtime.PluginRuntime, log logger.Logger) ([]plugin.Plugin, error) {
-	log.Debug("Creating built-in plugins")
-
-	var plugins []plugin.Plugin
-
-	// Create authentication plugin
-	authP := authPlugin.New(log)
-	plugins = append(plugins, authP)
-
-	// Create admin plugin
-	adminP := adminPlugin.New(log)
-	plugins = append(plugins, adminP)
-
-	// Create migration plugin
-	migrationP := migrationPlugin.New(log)
-	plugins = append(plugins, migrationP)
-
-	// Note: More built-in plugins can be added here as they are developed
-	// Examples: API plugin, Policy plugin, etc.
-
-	return plugins, nil
 }
 
 // Helper function to display compilation summary
