@@ -56,4 +56,5 @@ go tool cover -html=coverage.out
 
 - [integration/](./integration/) - Integration test documentation
 - [e2e/](./e2e/) - E2E test documentation
-- [../TESTING_SUMMARY.md](../TESTING_SUMMARY.md) - Complete test suite overview
+- [../FINAL_VERIFICATION_CHECKLIST.md](../FINAL_VERIFICATION_CHECKLIST.md) - Testing checklist and verification
+- [../CLAUDE.md](../CLAUDE.md) - Testing strategy

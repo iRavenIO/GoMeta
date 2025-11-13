@@ -363,4 +363,5 @@ Current version: `v1.0.0`
 - [SHARED_PACKAGES.md](../SHARED_PACKAGES.md) - Shared packages architecture
 - [internal/](../internal/) - Internal packages (not public API)
 - [modules/](../modules/) - GoMeta modules
-- [ARCHITECTURE.md](../ARCHITECTURE.md) - System architecture
+- [CLAUDE.md](../CLAUDE.md) - System architecture
+- [PROJECT_STRUCTURE.md](../PROJECT_STRUCTURE.md) - Project organization

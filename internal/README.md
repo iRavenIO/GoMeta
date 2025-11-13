@@ -52,5 +52,6 @@ Prometheus metrics, tracing, health checks
 
 ## See Also
 
-- [../ARCHITECTURE.md](../ARCHITECTURE.md) - Internal architecture
+- [../CLAUDE.md](../CLAUDE.md) - Internal architecture
+- [../PROJECT_STRUCTURE.md](../PROJECT_STRUCTURE.md) - Project organization
 - [../pkg/](../pkg/) - Public packages

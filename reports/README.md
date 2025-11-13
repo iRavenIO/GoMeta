@@ -17,8 +17,8 @@ Historical development reports documenting:
 
 These are historical documents. For current documentation, see:
 - [../README.md](../README.md) - Project overview
-- [../ARCHITECTURE.md](../ARCHITECTURE.md) - Current architecture
-- [../CLAUDE.md](../CLAUDE.md) - Development guide
+- [../CLAUDE.md](../CLAUDE.md) - Development guide and architecture
+- [../PROJECT_STRUCTURE.md](../PROJECT_STRUCTURE.md) - Project organization
 - [../PROJECT_COMPLETION_SUMMARY.md](../PROJECT_COMPLETION_SUMMARY.md) - Latest status
 
 ## See Also

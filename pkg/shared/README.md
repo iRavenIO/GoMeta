@@ -203,4 +203,4 @@ Shared packages follow GoMeta versioning. Breaking changes only in major version
 
 - [SHARED_PACKAGES.md](../../SHARED_PACKAGES.md) - Complete shared packages documentation
 - [cmd/vendor.go](../../cmd/vendor.go) - Vendor command implementation
-- [ARCHITECTURE.md](../../ARCHITECTURE.md) - Shared packages in architecture
+- [CLAUDE.md](../../CLAUDE.md) - Shared packages in architecture

@@ -58,5 +58,5 @@ type Module interface {
 
 ## See Also
 
-- [ARCHITECTURE.md](../ARCHITECTURE.md) - Module architecture
-- [CLAUDE.md](../CLAUDE.md) - Module patterns and usage
+- [CLAUDE.md](../CLAUDE.md) - Module architecture and patterns
+- [PROJECT_STRUCTURE.md](../PROJECT_STRUCTURE.md) - Project organization

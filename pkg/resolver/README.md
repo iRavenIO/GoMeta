@@ -386,4 +386,5 @@ go test -run TestCircularDependency ./pkg/resolver/...
 - [internal/dag/](../../internal/dag/) - DAG implementation (internal)
 - [core/registry.go](../../core/registry.go) - Module registry using resolver
 - [internal/runtime/](../../internal/runtime/) - Runtime uses resolver for module ordering
-- [ARCHITECTURE.md](../../ARCHITECTURE.md) - Dependency resolution in architecture
+- [CLAUDE.md](../../CLAUDE.md) - Dependency resolution in architecture
+- [PROJECT_STRUCTURE.md](../../PROJECT_STRUCTURE.md) - Project organization
