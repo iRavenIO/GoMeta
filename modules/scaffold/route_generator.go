@@ -401,12 +401,28 @@ func toSnakeCase(s string) string {
 	return result.String()
 }
 
-// toTitleCase converts a string to TitleCase (first letter uppercase)
+// toTitleCase converts snake_case to PascalCase
+// cart_item -> CartItem, user -> User
 func toTitleCase(s string) string {
 	if len(s) == 0 {
 		return s
 	}
-	runes := []rune(s)
-	runes[0] = runes[0] - ('a' - 'A')
-	return string(runes)
+
+	// Split by underscores
+	parts := strings.Split(s, "_")
+	var result strings.Builder
+
+	for _, part := range parts {
+		if len(part) == 0 {
+			continue
+		}
+		// Capitalize first letter of each part
+		runes := []rune(part)
+		if runes[0] >= 'a' && runes[0] <= 'z' {
+			runes[0] = runes[0] - ('a' - 'A')
+		}
+		result.WriteString(string(runes))
+	}
+
+	return result.String()
 }

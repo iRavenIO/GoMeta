@@ -1,0 +1,67 @@
+name: migration
+version: 1.0.0
+description: Database migration management system for GoMeta applications
+author: GoMeta Team
+repository: github.com/kousha/gometa/plugins/migration
+license: MIT
+
+compatibility:
+  gometa: ">=2.0.0 <3.0.0"
+  go: ">=1.21"
+
+provides:
+  packages:
+    - name: migration
+      path: pkg/migration
+    - name: migration/driver
+      path: pkg/driver
+
+  commands:
+    - name: make:migration
+      description: Create a new migration file
+    - name: migrate
+      description: Run database migrations
+    - name: migrate:up
+      description: Run pending migrations
+    - name: migrate:down
+      description: Rollback migrations
+    - name: migrate:status
+      description: Show migration status
+    - name: migrate:reset
+      description: Reset all migrations
+    - name: migrate:fresh
+      description: Drop all tables and re-run migrations
+
+  templates:
+    - "migration/*.tmpl"
+    - "seeder/*.tmpl"
+
+  config:
+    file: config/default.yaml
+    required:
+      - database.driver
+      - database.dsn
+    optional:
+      - migrations_path
+      - migrations_table
+      - auto_migrate
+
+dependencies:
+  - package: github.com/golang-migrate/migrate/v4
+    version: v4.16.2
+  - package: github.com/lib/pq
+    version: v1.10.9
+  - package: github.com/go-sql-driver/mysql
+    version: v1.7.1
+  - package: github.com/mattn/go-sqlite3
+    version: v1.14.17
+
+hooks:
+  post_install:
+    - message: "Migration plugin installed!"
+    - run: "go mod tidy"
+    - message: "Run 'gometa make:migration' to create your first migration"
+
+  post_update:
+    - message: "Migration plugin updated!"
+    - message: "Run 'gometa migrate:status' to check migration status"

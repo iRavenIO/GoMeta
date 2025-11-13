@@ -1,0 +1,83 @@
+name: auth
+version: 1.0.0
+description: "Authentication plugin providing JWT and session management"
+
+author: "GoMeta Team"
+license: "MIT"
+
+shared_packages:
+  - name: jwt
+    description: "JWT token generation and verification"
+    exports:
+      - TokenManager
+      - Claims
+      - Generate
+      - Verify
+      - Refresh
+    dependencies:
+      - github.com/golang-jwt/jwt/v5
+
+  - name: session
+    description: "Session management with multiple backends"
+    exports:
+      - SessionManager
+      - Store
+      - MemoryStore
+      - RedisStore
+    dependencies:
+      - github.com/go-redis/redis/v8
+
+  - name: middleware
+    description: "Echo middleware for JWT authentication"
+    exports:
+      - JWTAuth
+      - RequireRole
+      - GetUser
+    dependencies:
+      - github.com/labstack/echo/v4
+      - github.com/kousha/gometa/plugins/auth/shared/jwt
+
+features:
+  - JWT token generation and verification
+  - Session management (memory, Redis)
+  - Role-based access control
+  - Echo middleware integration
+  - Token refresh mechanism
+
+configuration:
+  jwt_secret:
+    type: string
+    required: true
+    description: "Secret key for JWT signing"
+
+  jwt_issuer:
+    type: string
+    default: "gometa"
+    description: "JWT issuer name"
+
+  jwt_duration:
+    type: duration
+    default: "24h"
+    description: "JWT token expiration duration"
+
+  session_backend:
+    type: string
+    default: "memory"
+    enum: [memory, redis]
+    description: "Session storage backend"
+
+examples:
+  - name: "Basic JWT Usage"
+    code: |
+      import "github.com/kousha/gometa/plugins/auth/shared/jwt"
+
+      tm := jwt.NewTokenManager("secret", "myapp", 24*time.Hour)
+      token, err := tm.Generate(1, "john", "john@example.com", "admin")
+
+  - name: "Middleware Usage"
+    code: |
+      import "github.com/kousha/gometa/plugins/auth/shared/middleware"
+
+      e.Use(middleware.JWTAuth(middleware.Config{
+          TokenManager: tokenManager,
+      }))

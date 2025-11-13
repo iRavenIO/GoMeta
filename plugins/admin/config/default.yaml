@@ -1,0 +1,233 @@
+# Admin Plugin Configuration
+
+# Admin panel settings
+admin:
+  # Base path for admin panel (required)
+  path: "/admin"
+
+  # Admin panel theme (optional, default: default)
+  # Options: default, dark, light, material
+  theme: "default"
+
+  # Allow public admin registration (optional, default: false)
+  allow_registration: false
+
+  # Session timeout in seconds (optional, default: 3600)
+  session_timeout: 3600
+
+  # Items per page in lists (optional, default: 20)
+  items_per_page: 20
+
+  # Enable two-factor authentication (optional, default: false)
+  enable_2fa: false
+
+# Dashboard configuration
+dashboard:
+  # Refresh interval in seconds (optional, default: 30)
+  refresh_interval: 30
+
+  # Default widgets to show (optional)
+  default_widgets:
+    - metrics
+    - recent_activity
+    - system_health
+    - user_statistics
+
+  # Metric cards to display
+  metrics:
+    - name: "Total Users"
+      query: "SELECT COUNT(*) FROM users"
+      icon: "users"
+      color: "primary"
+
+    - name: "Active Sessions"
+      query: "SELECT COUNT(*) FROM user_sessions WHERE expires_at > NOW()"
+      icon: "activity"
+      color: "success"
+
+    - name: "Daily Signups"
+      query: "SELECT COUNT(*) FROM users WHERE created_at > NOW() - INTERVAL '24 hours'"
+      icon: "user-plus"
+      color: "info"
+
+# Model CRUD settings
+crud:
+  # Models to exclude from admin panel
+  excluded_models:
+    - "Migration"
+    - "Session"
+
+  # Custom model configurations
+  models:
+    User:
+      # Fields to show in list view
+      list_fields:
+        - id
+        - email
+        - username
+        - role
+        - is_active
+        - created_at
+
+      # Fields to show in form
+      form_fields:
+        - email
+        - username
+        - first_name
+        - last_name
+        - role
+        - is_active
+
+      # Fields that are read-only
+      readonly_fields:
+        - id
+        - created_at
+        - updated_at
+
+      # Enable soft delete
+      soft_delete: true
+
+      # Custom actions
+      actions:
+        - name: "Reset Password"
+          endpoint: "/admin/users/reset-password"
+        - name: "Send Email"
+          endpoint: "/admin/users/send-email"
+
+# User management
+users:
+  # Default role for new admin users
+  default_role: "admin"
+
+  # Available roles
+  roles:
+    - super_admin
+    - admin
+    - moderator
+    - viewer
+
+  # Password requirements for admin users
+  password:
+    min_length: 12
+    require_uppercase: true
+    require_lowercase: true
+    require_numbers: true
+    require_special: true
+
+# Activity logging
+activity:
+  # Enable activity logging
+  enabled: true
+
+  # Events to log
+  log_events:
+    - user_created
+    - user_updated
+    - user_deleted
+    - login
+    - logout
+    - password_reset
+    - settings_changed
+
+  # Retention period in days
+  retention_days: 90
+
+# Security settings
+security:
+  # IP whitelist for admin access (optional)
+  ip_whitelist:
+    enabled: false
+    allowed_ips:
+      - "127.0.0.1"
+      - "::1"
+
+  # Rate limiting for admin endpoints
+  rate_limiting:
+    enabled: true
+    requests_per_minute: 60
+
+  # CSRF protection
+  csrf:
+    enabled: true
+    token_length: 32
+
+  # Content Security Policy
+  csp:
+    enabled: true
+    directives:
+      default-src: "'self'"
+      script-src: "'self' 'unsafe-inline'"
+      style-src: "'self' 'unsafe-inline'"
+      img-src: "'self' data:"
+
+# Notification settings
+notifications:
+  # Email notifications for admin events
+  email:
+    enabled: false
+    admin_email: "admin@example.com"
+
+    events:
+      - new_user_registration
+      - suspicious_activity
+      - system_error
+
+  # Slack notifications
+  slack:
+    enabled: false
+    webhook_url: ${SLACK_WEBHOOK_URL}
+    channel: "#admin-alerts"
+
+# Database settings for admin-specific tables
+database:
+  # Table prefix for admin tables
+  table_prefix: "admin_"
+
+  # Create admin tables on first run
+  auto_migrate: true
+
+# API settings
+api:
+  # Enable admin API
+  enabled: true
+
+  # API base path
+  base_path: "/api/admin"
+
+  # API key for external access
+  require_api_key: true
+  api_key: ${ADMIN_API_KEY}
+
+  # Rate limiting for API
+  rate_limit: 1000 # requests per hour
+
+# Export/Import settings
+export:
+  # Allow data export
+  enabled: true
+
+  # Export formats
+  formats:
+    - csv
+    - json
+    - xlsx
+
+  # Max export rows
+  max_rows: 10000
+
+# Customization
+customization:
+  # Company/App name
+  app_name: "GoMeta Admin"
+
+  # Logo URL
+  logo_url: "/assets/logo.png"
+
+  # Footer text
+  footer_text: "© 2024 GoMeta. All rights reserved."
+
+  # Custom CSS file
+  custom_css: "/assets/admin-custom.css"
+
+  # Custom JavaScript file
+  custom_js: "/assets/admin-custom.js"
