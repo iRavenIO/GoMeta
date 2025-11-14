@@ -7,6 +7,8 @@ import (
 	"testing"
 )
 
+// setupTestModule is defined in compiler_test.go (shared helper)
+
 func TestNewGoValidator(t *testing.T) {
 	tests := []struct {
 		name      string
@@ -119,7 +121,7 @@ func TestGoValidatorValidate(t *testing.T) {
 			name:  "validation vet on valid code",
 			level: ValidationVet,
 			setupFunc: func(t *testing.T) string {
-				tempDir := t.TempDir()
+				tempDir := setupTestModule(t, "testmodule")
 				testFile := filepath.Join(tempDir, "clean.go")
 				code := `package testpkg
 
@@ -181,7 +183,7 @@ func TestGoValidatorRunVet(t *testing.T) {
 		{
 			name: "vet clean code",
 			setupFunc: func(t *testing.T) string {
-				tempDir := t.TempDir()
+				tempDir := setupTestModule(t, "testmodule")
 				testFile := filepath.Join(tempDir, "clean.go")
 				code := `package testpkg
 
@@ -209,7 +211,7 @@ func PrintMessage(msg string) {
 		{
 			name: "vet code with issues",
 			setupFunc: func(t *testing.T) string {
-				tempDir := t.TempDir()
+				tempDir := setupTestModule(t, "testmodule")
 				testFile := filepath.Join(tempDir, "issues.go")
 				// Code with potential vet issues (Printf without format specifier)
 				code := `package testpkg
@@ -277,7 +279,7 @@ func TestGoValidatorRunTests(t *testing.T) {
 		{
 			name: "run passing tests",
 			setupFunc: func(t *testing.T) string {
-				tempDir := t.TempDir()
+				tempDir := setupTestModule(t, "testmodule")
 
 				// Create source file
 				sourceFile := filepath.Join(tempDir, "math.go")
@@ -326,7 +328,7 @@ func TestAdd(t *testing.T) {
 		{
 			name: "run failing tests",
 			setupFunc: func(t *testing.T) string {
-				tempDir := t.TempDir()
+				tempDir := setupTestModule(t, "testmodule")
 
 				// Create source file
 				sourceFile := filepath.Join(tempDir, "math.go")
@@ -546,7 +548,7 @@ func TestGoValidatorRunTestWithCoverage(t *testing.T) {
 		t.Fatalf("NewGoValidator() failed: %v", err)
 	}
 
-	tempDir := t.TempDir()
+	tempDir := setupTestModule(t, "testmodule")
 
 	// Create source file
 	sourceFile := filepath.Join(tempDir, "math.go")
@@ -613,7 +615,7 @@ func TestGoValidatorRunBenchmark(t *testing.T) {
 		t.Fatalf("NewGoValidator() failed: %v", err)
 	}
 
-	tempDir := t.TempDir()
+	tempDir := setupTestModule(t, "testmodule")
 
 	// Create source file
 	sourceFile := filepath.Join(tempDir, "strings.go")

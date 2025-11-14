@@ -7,6 +7,21 @@ import (
 	"testing"
 )
 
+// setupTestModule creates a proper Go module in a temp directory to avoid
+// "directory outside main module" errors in Go 1.18+
+func setupTestModule(t *testing.T, moduleName string) string {
+	t.Helper()
+	tempDir := t.TempDir()
+
+	// Create go.mod file
+	goModContent := "module " + moduleName + "\n\ngo 1.24\n"
+	if err := os.WriteFile(filepath.Join(tempDir, "go.mod"), []byte(goModContent), 0644); err != nil {
+		t.Fatalf("Failed to create go.mod: %v", err)
+	}
+
+	return tempDir
+}
+
 func TestNewGoCompiler(t *testing.T) {
 	tests := []struct {
 		name      string
@@ -402,8 +417,8 @@ func TestGoCompilerCompilePackage(t *testing.T) {
 		t.Fatalf("NewGoCompiler() failed: %v", err)
 	}
 
-	// Create a valid package
-	tempDir := t.TempDir()
+	// Create a valid package with proper module setup
+	tempDir := setupTestModule(t, "testmodule")
 	pkgDir := filepath.Join(tempDir, "testpkg")
 	if err := os.MkdirAll(pkgDir, 0755); err != nil {
 		t.Fatalf("Failed to create package dir: %v", err)
