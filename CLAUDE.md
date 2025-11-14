@@ -75,6 +75,10 @@ godoc -http=:6060
 # Add a model/manifest to an application
 ./bin/gometa application manifest add <ModelName> -d "Description" -r /resource-path
 
+# Check project status and health
+./bin/gometa status           # Show project overview
+./bin/gometa status --verbose # Show detailed information
+
 # Generate code and build
 ./bin/gometa build
 
