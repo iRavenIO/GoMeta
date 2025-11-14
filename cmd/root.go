@@ -37,6 +37,7 @@ func init() {
 
 	// Register commands
 	rootCmd.AddCommand(NewBuildCommand())
+	rootCmd.AddCommand(NewStatusCommand())
 	rootCmd.AddCommand(application.NewApplicationCommand())
 	rootCmd.AddCommand(plugin.NewPluginCommand())
 }
