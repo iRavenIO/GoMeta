@@ -397,7 +397,7 @@ func New{{pascalCase .Struct.Name}}Repository(db *sql.DB) {{pascalCase .Struct.N
 // Create creates a new {{.Struct.Name}} and returns the ID
 func (r *{{camelCase .Struct.Name}}RepositoryImpl) Create(c echo.Context, req *Create{{pascalCase .Struct.Name}}Request) (int64, error) {
 	now := time.Now()
-{{if eq (index .Config "db_dialect") "sqlite"}}
+{{if or (eq (index .Config "db_dialect") "sqlite") (eq (index .Config "db_dialect") "sqlite3")}}
 	query := ` + "`" + `
 		INSERT INTO {{snakeCase (pluralize .Struct.Name)}} (created_at, updated_at{{range .Struct.Fields}}{{if and (not (isStandardField .Name)) (not (isRelationshipField .))}}, {{snakeCase .Name}}{{end}}{{end}})
 		VALUES (?, ?{{range .Struct.Fields}}{{if and (not (isStandardField .Name)) (not (isRelationshipField .))}}, ?{{end}}{{end}})
@@ -433,7 +433,7 @@ func (r *{{camelCase .Struct.Name}}RepositoryImpl) Create(c echo.Context, req *C
 
 // GetByID retrieves a {{.Struct.Name}} by ID
 func (r *{{camelCase .Struct.Name}}RepositoryImpl) GetByID(c echo.Context, id int64) (*{{pascalCase .Struct.Name}}Response, error) {
-{{if eq (index .Config "db_dialect") "sqlite"}}
+{{if or (eq (index .Config "db_dialect") "sqlite") (eq (index .Config "db_dialect") "sqlite3")}}
 	query := ` + "`" + `
 		SELECT id, created_at, updated_at{{range .Struct.Fields}}{{if and (not (isStandardField .Name)) (not (isRelationshipField .))}}, {{snakeCase .Name}}{{end}}{{end}}
 		FROM {{snakeCase (pluralize .Struct.Name)}}
@@ -496,7 +496,7 @@ func (r *{{camelCase .Struct.Name}}RepositoryImpl) List(c echo.Context) ([]*{{pa
 	{{camelCase (pluralize .Struct.Name)}} := make([]*{{pascalCase .Struct.Name}}Response, 0)
 	for rows.Next() {
 		{{camelCase .Struct.Name}} := &{{pascalCase .Struct.Name}}Response{}
-{{if eq (index .Config "db_dialect") "sqlite"}}
+{{if or (eq (index .Config "db_dialect") "sqlite") (eq (index .Config "db_dialect") "sqlite3")}}
 		if err := rows.Scan(
 			&{{camelCase .Struct.Name}}.ID,
 			&{{camelCase .Struct.Name}}.CreatedAt,
@@ -527,7 +527,7 @@ func (r *{{camelCase .Struct.Name}}RepositoryImpl) List(c echo.Context) ([]*{{pa
 // Update updates a {{.Struct.Name}}
 func (r *{{camelCase .Struct.Name}}RepositoryImpl) Update(c echo.Context, id int64, req *Update{{pascalCase .Struct.Name}}Request) error {
 	now := time.Now()
-{{if eq (index .Config "db_dialect") "sqlite"}}
+{{if or (eq (index .Config "db_dialect") "sqlite") (eq (index .Config "db_dialect") "sqlite3")}}
 	query := ` + "`" + `
 		UPDATE {{snakeCase (pluralize .Struct.Name)}}
 		SET updated_at = ?{{range .Struct.Fields}}{{if and (not (isStandardField .Name)) (not (isRelationshipField .))}}, {{snakeCase .Name}} = ?{{end}}{{end}}

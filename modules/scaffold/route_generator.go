@@ -117,12 +117,12 @@ func (g *RouteGenerator) generateAppRoutes(ctx *core.Context, appName string, st
 		}
 
 		// Update provider.yaml to register the domain
-		if err := g.updateProviderYAML(appName, domainName); err != nil {
+		if err := g.updateProviderYAML(appName, domainName, ctx.Config.Paths.Generated); err != nil {
 			return fmt.Errorf("failed to update provider.yaml for %s: %w", domainName, err)
 		}
 
 		// Update main provider.go to add domain to switch statement
-		if err := g.updateMainProvider(ctx.Config.Project.Module, appName, domainName, providerPath); err != nil {
+		if err := g.updateMainProvider(ctx.Config.Project.Module, appName, domainName, providerPath, ctx.Config.Paths.Generated); err != nil {
 			return fmt.Errorf("failed to update main provider for %s: %w", domainName, err)
 		}
 
@@ -243,7 +243,7 @@ func (g *RouteGenerator) generateDomainProvider(moduleName, domainName, domainPa
 }
 
 // updateProviderYAML updates the provider.yaml file to register the new domain
-func (g *RouteGenerator) updateProviderYAML(appName, domainName string) error {
+func (g *RouteGenerator) updateProviderYAML(appName, domainName, generatedPath string) error {
 	yamlPath := filepath.Join("cmd", appName, "config", "provider.yaml")
 
 	// Initialize config map
@@ -275,8 +275,8 @@ func (g *RouteGenerator) updateProviderYAML(appName, domainName string) error {
 	if _, exists := domains[domainName]; !exists {
 		domains[domainName] = map[string]interface{}{
 			"enabled":          true,
-			"path":             fmt.Sprintf("generated/%s", domainName),
-			"route_prefix":     fmt.Sprintf("/api/v1/%s", toKebabCase(pluralize(domainName))),
+			"path":             filepath.Join(generatedPath, domainName),
+			"route_prefix":     fmt.Sprintf("/api/%s", toKebabCase(pluralize(domainName))),
 			"middleware_group": "api",
 			"auto_register":    true,
 		}
@@ -303,7 +303,7 @@ func (g *RouteGenerator) updateProviderYAML(appName, domainName string) error {
 }
 
 // updateMainProvider updates the main provider.go to add domain to switch statement
-func (g *RouteGenerator) updateMainProvider(moduleName, appName, domainName, providerPath string) error {
+func (g *RouteGenerator) updateMainProvider(moduleName, appName, domainName, providerPath, generatedPath string) error {
 	providerFile := filepath.Join(providerPath, "provider.go")
 
 	// Read existing provider.go
@@ -315,7 +315,8 @@ func (g *RouteGenerator) updateMainProvider(moduleName, appName, domainName, pro
 	fileContent := string(content)
 
 	// Check if import already exists
-	importLine := fmt.Sprintf("\"%s/generated/%s\"", moduleName, domainName)
+	importPath := filepath.ToSlash(filepath.Join(generatedPath, domainName))
+	importLine := fmt.Sprintf("\"%s/%s\"", moduleName, importPath)
 	if !strings.Contains(fileContent, importLine) {
 		// Add import - find the imports section and add before baseprovider import
 		baseproviderImport := fmt.Sprintf("baseprovider \"%s/app/pkg/provider\"", moduleName)

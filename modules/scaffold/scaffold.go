@@ -534,8 +534,8 @@ func Close() {
 func (s *Scaffolder) getDirectoryStructure() []string {
 	// Only create directories that are actually used
 	return []string{
-		// Domain folder - where model definitions go
-		filepath.Join(s.config.OutputDir, "app", "domain"),
+		// Manifests folder - where model definitions go
+		filepath.Join(s.config.OutputDir, "app", "manifests"),
 
 		// Pkg folders - only the ones we actually generate files for
 		filepath.Join(s.config.OutputDir, "app", "pkg", "database"),
@@ -544,8 +544,8 @@ func (s *Scaffolder) getDirectoryStructure() []string {
 		// cmd folder - applications will be created here
 		filepath.Join(s.config.OutputDir, "cmd"),
 
-		// generated folder - where generated code goes
-		filepath.Join(s.config.OutputDir, "generated"),
+		// domains folder - where generated domain code goes
+		filepath.Join(s.config.OutputDir, "app", "domains"),
 
 		// database migrations - actually used
 		filepath.Join(s.config.OutputDir, "database", "migrations"),
@@ -557,14 +557,14 @@ func (s *Scaffolder) getDirectoryStructure() []string {
 
 // getModelsPath returns the models directory path
 func (s *Scaffolder) getModelsPath() string {
-	// Models are now inside domain directories, not in a centralized pkg/model
-	return "./app/domain"
+	// Models are now inside manifests directories, not in a centralized pkg/model
+	return "./app/manifests"
 }
 
 // getGeneratedPath returns the generated directory path
 func (s *Scaffolder) getGeneratedPath() string {
-	// Generated code goes to a separate directory to avoid conflicts
-	return "./generated"
+	// Generated code goes inside app/domains directory
+	return "./app/domains"
 }
 
 // getMigrationsPath returns the migrations directory path
@@ -953,13 +953,13 @@ For each model, GoMeta generates these endpoints:
 
 `+"```bash"+`
 # Run all tests
-go test ./app/domain/...
+go test ./app/domains/...
 
 # Run tests for specific domain
-go test ./app/domain/user -v
+go test ./app/domains/user -v
 
 # Run with coverage
-go test ./app/domain/... -cover
+go test ./app/domains/... -cover
 `+"```"+`
 
 **Example output:**
@@ -975,7 +975,7 @@ go test ./app/domain/... -cover
 === RUN   TestDeleteUser
 --- PASS: TestDeleteUser (0.00s)
 PASS
-ok      %s/app/domain/user    0.438s
+ok      %s/app/domains/user    0.438s
 `+"```"+`
 
 ---
@@ -985,24 +985,25 @@ ok      %s/app/domain/user    0.438s
 `+"```"+`
 %s/
 ├── app/
-│   ├── domain/              # Generated domain code
-│   │   └── user/            # User domain (after gometa compile)
+│   ├── manifests/           # Your model definitions (you edit these)
+│   │   ├── user.go          # User model with @gometa annotations
+│   │   ├── post.go          # Post model
+│   │   └── category.go      # Category model
+│   │
+│   ├── domains/             # Generated domain code (after gometa compile)
+│   │   └── user/            # User domain (CRUD implementation)
 │   │       ├── user_handler.go      # HTTP handlers
 │   │       ├── user_service.go      # Business logic
 │   │       ├── user_repository.go   # Database access
 │   │       ├── user_dto.go          # DTOs
 │   │       ├── user_validator.go    # Validation
-│   │       ├── user_model.go        # Domain model
+│   │       ├── user_model.go        # Enhanced model
 │   │       └── user_test.go         # Tests
 │   │
-│   ├── lib/                 # Shared libraries
-│   │   ├── database/        # Database connection
-│   │   ├── logger/          # Logging
-│   │   └── middleware/      # Middleware
-│   │
 │   └── pkg/                 # Shared packages
-│       └── model/           # Your models (you edit these)
-│           └── user.go
+│       ├── database/        # Database utilities
+│       ├── logger/          # Logger utilities
+│       └── provider/        # Application provider
 │
 ├── cmd/                     # Applications
 │   └── api/                 # API application (after gometa create)
@@ -1046,8 +1047,8 @@ server:
   host: "%s"
 
 paths:
-  models: "./app/pkg/model"
-  generated: "./app/domain"
+  models: "./app/manifests"
+  generated: "./app/domains"
   templates: "./templates"
 
 database:
@@ -1069,7 +1070,7 @@ gometa compile
 ### 2. Add Relationships
 
 `+"```go"+`
-// app/pkg/model/order.go
+// app/manifests/order.go
 type Order struct {
     ID     int64 `+"`json:\"id\" db:\"id\"`"+`
     UserID int64 `+"`json:\"user_id\" db:\"user_id\"`"+` // Foreign key
@@ -1079,7 +1080,7 @@ type Order struct {
 
 ### 3. Customize Handlers
 
-After generation, customize in `+"`app/domain/{model}/{model}_handler.go`"+`:
+After generation, customize in `+"`app/domains/{model}/{model}_handler.go`"+`:
 
 `+"```go"+`
 func (h *UserHandler) Create(c echo.Context) error {
