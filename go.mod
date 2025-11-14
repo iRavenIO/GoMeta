@@ -2,7 +2,7 @@ module github.com/kousha/gometa
 
 go 1.24.0
 
-toolchain go1.24.9
+toolchain go1.24.7
 
 require (
 	github.com/Masterminds/semver/v3 v3.4.0

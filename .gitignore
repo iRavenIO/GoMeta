@@ -45,3 +45,9 @@ modules/builder/main
 # Exclude generated test artifacts but keep directory structure
 modules/generator/generated/*
 !modules/generator/generated/.gitkeep
+
+# Test-generated migrations
+modules/generator/migrations/
+
+# Test output files
+test_results.txt

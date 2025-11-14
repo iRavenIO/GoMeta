@@ -70,22 +70,23 @@ godoc -http=:6060
 ### Using GoMeta CLI
 ```bash
 # Initialize a new project
-./bin/gometa init <project-name> --module <module-path> --dialect sqlite
+./bin/gometa application init <project-name> --module <module-path>
 
-# Create application
-./bin/gometa create <app-name> --description "Description"
+# Add a model/manifest to an application
+./bin/gometa application manifest add <ModelName> -d "Description" -r /resource-path
 
-# Create model (interactive)
-./bin/gometa make model <ModelName>
+# Generate code and build
+./bin/gometa build
 
-# Generate code from models
-./bin/gometa compile
-
-# Generate without building binary
-./bin/gometa compile --no-build
+# Copy shared packages to your project (optional vendoring)
+./bin/gometa vendor
 
 # Show version
-./bin/gometa version
+./bin/gometa --version
+
+# Get help
+./bin/gometa --help
+./bin/gometa application --help
 ```
 
 ## Architecture Overview
@@ -590,7 +591,7 @@ The following files have **high AI context priority** (should be loaded first):
 5. core/doc.go, errors/doc.go (package overviews)
 
 ### Framework Understanding
-- GoMeta uses **Go 1.24.0** with toolchain go1.24.9
+- GoMeta uses **Go 1.24.0** with toolchain go1.24.7
 - Main web framework: **Echo v4** (labstack/echo/v4)
 - Plugin system: **HashiCorp go-plugin v1.7.0**
 - Configuration: **Viper v1.21.0** (spf13/viper)
