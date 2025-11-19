@@ -1,0 +1,418 @@
+name: auth-advanced
+version: 2.0.0
+description: Advanced authentication plugin with OAuth2, OIDC, and enhanced JWT support
+author: GoMeta Development Team
+license: MIT
+
+# Plugin metadata
+metadata:
+  category: security
+  tags:
+    - authentication
+    - authorization
+    - oauth2
+    - oidc
+    - jwt
+    - session-management
+  website: https://github.com/kousha/gometa
+  documentation: ./docs/README.md
+
+# Plugin capabilities
+capabilities:
+  - authenticate
+  - authorize
+  - oauth2
+  - oidc
+  - jwt
+  - session-management
+  - user-management
+  - password-auth
+  - rate-limiting
+  - csrf-protection
+
+# Dependencies (other plugins this plugin depends on)
+dependencies: []
+
+# Configuration schema
+config:
+  # JWT Configuration
+  jwt:
+    secret_key:
+      type: string
+      required: false
+      description: JWT signing secret (auto-generated if not provided)
+      min_length: 16
+    algorithm:
+      type: string
+      required: false
+      default: HS256
+      allowed_values: [HS256, HS384, HS512, RS256, RS384, RS512, ES256, ES384, ES512]
+      description: JWT signing algorithm
+    token_expiry:
+      type: integer
+      required: false
+      default: 24
+      description: Access token expiry in hours
+    refresh_expiry:
+      type: integer
+      required: false
+      default: 168
+      description: Refresh token expiry in hours (7 days)
+    issuer:
+      type: string
+      required: false
+      default: gometa
+      description: Token issuer name
+
+  # Session Configuration
+  session:
+    driver:
+      type: string
+      required: false
+      default: memory
+      allowed_values: [memory, redis, database]
+      description: Session storage driver
+    ttl:
+      type: integer
+      required: false
+      default: 3600
+      description: Session TTL in seconds (1 hour)
+    redis_url:
+      type: string
+      required: false
+      description: Redis connection URL (required if driver=redis)
+
+  # Password Authentication
+  password:
+    min_length:
+      type: integer
+      required: false
+      default: 8
+      description: Minimum password length
+    require_uppercase:
+      type: boolean
+      required: false
+      default: true
+      description: Require at least one uppercase letter
+    require_lowercase:
+      type: boolean
+      required: false
+      default: true
+      description: Require at least one lowercase letter
+    require_number:
+      type: boolean
+      required: false
+      default: true
+      description: Require at least one number
+    require_special:
+      type: boolean
+      required: false
+      default: false
+      description: Require at least one special character
+    bcrypt_cost:
+      type: integer
+      required: false
+      default: 12
+      description: Bcrypt hashing cost (10-14 recommended)
+
+  # OAuth2 Configuration
+  oauth2:
+    enabled:
+      type: boolean
+      required: false
+      default: false
+      description: Enable OAuth2 authentication
+    callback_url:
+      type: string
+      required: false
+      description: OAuth2 callback URL base (e.g., https://example.com)
+    providers:
+      google:
+        enabled:
+          type: boolean
+          required: false
+          default: false
+        client_id:
+          type: string
+          required: false
+          description: Google OAuth2 client ID
+        client_secret:
+          type: string
+          required: false
+          description: Google OAuth2 client secret
+        scopes:
+          type: array
+          required: false
+          default: [openid, profile, email]
+          description: OAuth2 scopes to request
+      github:
+        enabled:
+          type: boolean
+          required: false
+          default: false
+        client_id:
+          type: string
+          required: false
+        client_secret:
+          type: string
+          required: false
+        scopes:
+          type: array
+          required: false
+          default: [user:email]
+      microsoft:
+        enabled:
+          type: boolean
+          required: false
+          default: false
+        client_id:
+          type: string
+          required: false
+        client_secret:
+          type: string
+          required: false
+        tenant:
+          type: string
+          required: false
+          default: common
+          description: Azure AD tenant ID or 'common'
+        scopes:
+          type: array
+          required: false
+          default: [openid, profile, email]
+
+  # OIDC Configuration
+  oidc:
+    enabled:
+      type: boolean
+      required: false
+      default: false
+      description: Enable generic OIDC provider
+    issuer_url:
+      type: string
+      required: false
+      description: OIDC issuer URL (auto-discovers .well-known/openid-configuration)
+    client_id:
+      type: string
+      required: false
+    client_secret:
+      type: string
+      required: false
+    scopes:
+      type: array
+      required: false
+      default: [openid, profile, email]
+
+  # Rate Limiting
+  rate_limiting:
+    enabled:
+      type: boolean
+      required: false
+      default: true
+      description: Enable rate limiting
+    login_attempts:
+      type: integer
+      required: false
+      default: 5
+      description: Max login attempts per window
+    window_seconds:
+      type: integer
+      required: false
+      default: 300
+      description: Rate limit window in seconds (5 minutes)
+
+  # Security
+  security:
+    csrf_protection:
+      type: boolean
+      required: false
+      default: true
+      description: Enable CSRF protection for OAuth2
+    require_https:
+      type: boolean
+      required: false
+      default: false
+      description: Require HTTPS in production (recommended)
+    cookie_secure:
+      type: boolean
+      required: false
+      default: true
+      description: Set Secure flag on cookies
+    cookie_http_only:
+      type: boolean
+      required: false
+      default: true
+      description: Set HttpOnly flag on cookies
+    cookie_same_site:
+      type: string
+      required: false
+      default: Strict
+      allowed_values: [Strict, Lax, None]
+      description: SameSite cookie attribute
+
+# Operations supported by this plugin
+operations:
+  # JWT Operations (backward compatible with auth v1.0)
+  - name: generate_token
+    description: Generate JWT access and refresh tokens
+    input:
+      user_id: required
+      username: optional
+      role: optional
+      claims: optional
+    output:
+      token: string
+      refresh_token: string
+      expires_in: integer
+      token_type: string
+
+  - name: validate_token
+    description: Validate a JWT token
+    input:
+      token: required
+    output:
+      valid: boolean
+      claims: object
+      error: string
+
+  - name: refresh_token
+    description: Refresh an access token using refresh token
+    input:
+      refresh_token: required
+    output:
+      token: string
+      refresh_token: string
+      expires_in: integer
+      token_type: string
+
+  - name: get_config
+    description: Get public configuration
+    input: {}
+    output:
+      config: object
+
+  # Password Authentication Operations
+  - name: register
+    description: Register a new user with password
+    input:
+      email: required
+      password: required
+      username: optional
+      profile: optional
+    output:
+      user_id: string
+      token: string
+      refresh_token: string
+
+  - name: login
+    description: Login with email/password
+    input:
+      email: required
+      password: required
+    output:
+      user_id: string
+      token: string
+      refresh_token: string
+      user: object
+
+  - name: logout
+    description: Logout and invalidate session
+    input:
+      token: required
+    output:
+      success: boolean
+
+  # OAuth2/OIDC Operations
+  - name: oauth_authorize_url
+    description: Get OAuth2 authorization URL
+    input:
+      provider: required
+      state: optional
+      redirect_uri: optional
+    output:
+      url: string
+      state: string
+
+  - name: oauth_callback
+    description: Handle OAuth2 callback
+    input:
+      provider: required
+      code: required
+      state: required
+    output:
+      user_id: string
+      token: string
+      refresh_token: string
+      user: object
+      is_new_user: boolean
+
+  # Session Operations
+  - name: create_session
+    description: Create a new session
+    input:
+      user_id: required
+      metadata: optional
+    output:
+      session_id: string
+      expires_at: string
+
+  - name: get_session
+    description: Get session by ID
+    input:
+      session_id: required
+    output:
+      session: object
+
+  - name: delete_session
+    description: Delete a session
+    input:
+      session_id: required
+    output:
+      success: boolean
+
+# Events published by this plugin
+events:
+  - auth.login.success
+  - auth.login.failed
+  - auth.register.success
+  - auth.register.failed
+  - auth.oauth.callback.success
+  - auth.oauth.callback.failed
+  - auth.token.refreshed
+  - auth.token.revoked
+  - auth.session.created
+  - auth.session.expired
+  - auth.session.deleted
+  - auth.password.reset.requested
+  - auth.password.reset.completed
+  - auth.rate.limit.exceeded
+
+# Resource requirements
+resources:
+  memory_limit_mb: 256
+  cpu_limit_percent: 50
+  timeout_seconds: 30
+
+# Health check configuration
+health_check:
+  enabled: true
+  interval_seconds: 60
+  timeout_seconds: 5
+
+# Backward compatibility
+backward_compatible_with:
+  - auth@1.0.0
+
+# Migration notes
+migration:
+  from_version: 1.0.0
+  notes: |
+    This plugin is backward compatible with auth v1.0.0.
+    All existing JWT operations (generate_token, validate_token, refresh_token, get_config) work unchanged.
+    New features (OAuth2, OIDC, sessions) are opt-in via configuration.
+
+    To migrate:
+    1. Update plugin reference from 'auth' to 'auth-advanced'
+    2. Existing configuration will continue to work
+    3. Optionally enable new features via config
+    4. Run database migrations if using sessions/user management
