@@ -1,0 +1,23 @@
+# Binary
+auth-advanced
+
+# Test binaries
+*.test
+
+# Coverage reports
+*.out
+coverage.html
+
+# Temporary files
+*.tmp
+*.swp
+*~
+
+# IDE
+.vscode/
+.idea/
+*.iml
+
+# OS files
+.DS_Store
+Thumbs.db
