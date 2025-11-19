@@ -654,8 +654,14 @@ func (r *Runtime) UseStages() *Runtime {
 		r.pipeline.SetMetricsCollector(r.metricsCollector)
 	}
 
-	// Get all registered modules
-	allModules := r.registry.All()
+	// Get all registered modules in dependency order
+	allModules, err := r.registry.GetExecutionOrder()
+	if err != nil {
+		// Log error but continue with empty modules list
+		// This allows the pipeline to be created even if there are dependency issues
+		logger.Error("Failed to resolve module execution order", "error", err)
+		allModules = []core.Module{}
+	}
 
 	// Categorize modules by priority into stage groups
 	// PriorityCritical (0) → Init
