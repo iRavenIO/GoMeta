@@ -70,22 +70,28 @@ godoc -http=:6060
 ### Using GoMeta CLI
 ```bash
 # Initialize a new project
-./bin/gometa init <project-name> --module <module-path> --dialect sqlite
+./bin/gometa app init <project-name> --module <module-path> --dialect sqlite
 
-# Create application
-./bin/gometa create <app-name> --description "Description"
+# Create application within project
+./bin/gometa app create <app-name> --description "Description" --port 8080
 
-# Create model (interactive)
-./bin/gometa make model <ModelName>
+# Manage model manifests (create models)
+./bin/gometa app manifest add <ModelName>
+./bin/gometa app manifest list
+./bin/gometa app manifest remove <ModelName>
 
-# Generate code from models
-./bin/gometa compile
+# Generate code from models and build
+./bin/gometa build
 
-# Generate without building binary
-./bin/gometa compile --no-build
+# Generate code without building binary
+./bin/gometa build --no-build
+
+# Manage plugins
+./bin/gometa plugin list
+./bin/gometa plugin install <plugin-path>
 
 # Show version
-./bin/gometa version
+./bin/gometa --version
 ```
 
 ## Architecture Overview

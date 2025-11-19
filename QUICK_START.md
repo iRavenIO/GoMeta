@@ -60,7 +60,7 @@ mkdir blog-api
 cd blog-api
 
 # Initialize project with SQLite
-/path/to/gometa init blog-api \
+/path/to/gometa app init blog-api \
   --module github.com/yourusername/blog-api \
   --dialect sqlite
 ```
@@ -113,9 +113,9 @@ Application structure:
   cmd/api/provider/provider.go
 
 Next steps:
-  1. Run 'gometa make model <ModelName>' to create models
-  2. Run 'gometa compile' to generate RESTful API code
-  3. Run './bin/api' to start the application
+  1. Run 'gometa app manifest add <ModelName>' to create models
+  2. Run 'gometa build' to generate RESTful API code
+  3. Run './build/artifacts/<app-name>' to start the application
 ```
 
 **What was created:**
@@ -141,7 +141,7 @@ The provider includes:
 Let's create a `Post` model for our blog:
 
 ```bash
-/path/to/gometa make model Post
+/path/to/gometa app manifest add Post
 ```
 
 **Interactive prompts:**
@@ -194,7 +194,7 @@ type Post struct {
 This is where the magic happens! One command generates everything:
 
 ```bash
-/path/to/gometa compile
+/path/to/gometa build
 ```
 
 **Generation progress:**
@@ -594,7 +594,7 @@ blog-api/
 
 ```bash
 # Create a Comment model
-/path/to/gometa make model Comment
+/path/to/gometa app manifest add Comment
 
 # Edit app/pkg/model/comment.go to add fields:
 # - PostID (foreign key to Post)
@@ -602,7 +602,7 @@ blog-api/
 # - Author
 
 # Regenerate code
-/path/to/gometa compile
+/path/to/gometa build
 ```
 
 ### Add Relationships
@@ -705,7 +705,7 @@ func Init() error {
 }
 
 # 4. Regenerate code
-/path/to/gometa compile
+/path/to/gometa build
 ```
 
 ---
@@ -796,7 +796,7 @@ rm database/blog-api.db
 # Clean and rebuild
 go clean -cache
 go mod tidy
-/path/to/gometa compile
+/path/to/gometa build
 ```
 
 ### Issue: Test failures

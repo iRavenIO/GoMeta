@@ -79,11 +79,21 @@ GoMeta includes comprehensive configuration validation to ensure correctness bef
 ### Quick Start
 
 ```bash
-# Create required directories
-mkdir -p app generated templates plugins
+# Initialize a new GoMeta project
+./bin/gometa app init my-project --module github.com/user/my-project --dialect sqlite
 
-# Run with default configuration
-./bin/gometa
+# Create a model manifest
+cd my-project
+../bin/gometa app manifest add User
+
+# Generate code and build
+../bin/gometa build
+
+# Create additional applications (optional)
+../bin/gometa app create admin --description "Admin panel" --port 8081
+
+# Run the generated application
+./build/artifacts/my-project
 ```
 
 ### Configuration Example
