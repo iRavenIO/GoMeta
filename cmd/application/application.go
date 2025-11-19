@@ -22,6 +22,7 @@ This command provides subcommands for:
 	// Register subcommands
 	cmd.AddCommand(NewInitCommand())
 	cmd.AddCommand(NewManifestCommand())
+	cmd.AddCommand(NewCreateCommand())
 
 	return cmd
 }
