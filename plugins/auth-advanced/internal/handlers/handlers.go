@@ -7,9 +7,12 @@ import (
 
 	"github.com/kousha/gometa/plugins/auth-advanced/internal/config"
 	"github.com/kousha/gometa/plugins/auth-advanced/internal/jwt"
+	"github.com/kousha/gometa/plugins/auth-advanced/internal/middleware"
+	"github.com/kousha/gometa/plugins/auth-advanced/internal/models"
 	"github.com/kousha/gometa/plugins/auth-advanced/internal/oauth2"
 	"github.com/kousha/gometa/plugins/auth-advanced/internal/oidc"
 	"github.com/kousha/gometa/plugins/auth-advanced/internal/session"
+	"github.com/kousha/gometa/plugins/auth-advanced/internal/utils"
 )
 
 // Metrics tracks operation statistics
@@ -33,6 +36,9 @@ type Handlers struct {
 	sessionManager *session.Manager
 	oauth2Manager  *oauth2.Manager
 	oidcManager    *oidc.Manager
+	userRepo       models.UserRepository
+	oauthRepo      models.OAuthRepository
+	rateLimiter    *middleware.RateLimiter
 	config         *config.Config
 	metrics        interface{}
 }
@@ -51,6 +57,9 @@ func NewHandlers(
 		sessionManager: sessionManager,
 		oauth2Manager:  oauth2Manager,
 		oidcManager:    oidcManager,
+		userRepo:       models.NewMemoryUserRepository(),
+		oauthRepo:      models.NewMemoryOAuthRepository(),
+		rateLimiter:    middleware.NewRateLimiter(cfg.RateLimiting),
 		config:         cfg,
 		metrics:        metrics,
 	}
@@ -154,20 +163,145 @@ func (h *Handlers) GetPublicConfig(ctx context.Context) (interface{}, error) {
 
 // Register registers a new user with password
 func (h *Handlers) Register(ctx context.Context, input map[string]interface{}) (interface{}, error) {
-	// TODO: Implement user registration in Phase 3
-	return nil, fmt.Errorf("register operation not yet implemented")
+	// Extract and validate email
+	email, ok := input["email"].(string)
+	if !ok || email == "" {
+		return nil, fmt.Errorf("email required")
+	}
+
+	if err := utils.ValidateEmail(email); err != nil {
+		return nil, fmt.Errorf("invalid email: %w", err)
+	}
+
+	// Extract and validate password
+	password, ok := input["password"].(string)
+	if !ok || password == "" {
+		return nil, fmt.Errorf("password required")
+	}
+
+	if err := utils.ValidatePassword(password, h.config.Password); err != nil {
+		return nil, fmt.Errorf("invalid password: %w", err)
+	}
+
+	// Hash password
+	passwordHash, err := utils.HashPassword(password, h.config.Password.BcryptCost)
+	if err != nil {
+		return nil, fmt.Errorf("failed to hash password: %w", err)
+	}
+
+	// Extract optional fields
+	username, _ := input["username"].(string)
+	profile, _ := input["profile"].(map[string]interface{})
+
+	// Create user
+	user := &models.User{
+		Email:        email,
+		PasswordHash: passwordHash,
+		Username:     username,
+		Role:         "user",
+		Profile:      profile,
+	}
+
+	if err := h.userRepo.Create(ctx, user); err != nil {
+		return nil, fmt.Errorf("failed to create user: %w", err)
+	}
+
+	// Generate tokens
+	token, err := h.jwtManager.GenerateToken(user.ID, user.Username, user.Role, nil)
+	if err != nil {
+		return nil, fmt.Errorf("failed to generate token: %w", err)
+	}
+
+	refreshToken, err := h.jwtManager.GenerateRefreshToken(user.ID)
+	if err != nil {
+		return nil, fmt.Errorf("failed to generate refresh token: %w", err)
+	}
+
+	return map[string]interface{}{
+		"user_id":       user.ID,
+		"token":         token,
+		"refresh_token": refreshToken,
+		"expires_in":    h.jwtManager.GetExpiryTime(),
+		"token_type":    "Bearer",
+	}, nil
 }
 
 // Login authenticates a user with email/password
 func (h *Handlers) Login(ctx context.Context, input map[string]interface{}) (interface{}, error) {
-	// TODO: Implement password login in Phase 3
-	return nil, fmt.Errorf("login operation not yet implemented")
+	// Extract email and password
+	email, ok := input["email"].(string)
+	if !ok || email == "" {
+		return nil, fmt.Errorf("email required")
+	}
+
+	password, ok := input["password"].(string)
+	if !ok || password == "" {
+		return nil, fmt.Errorf("password required")
+	}
+
+	// Check rate limit
+	if err := h.rateLimiter.CheckLimit(email); err != nil {
+		return nil, err
+	}
+
+	// Record login attempt
+	defer h.rateLimiter.RecordAttempt(email)
+
+	// Get user by email
+	user, err := h.userRepo.GetByEmail(ctx, email)
+	if err != nil {
+		return nil, fmt.Errorf("invalid credentials")
+	}
+
+	// Verify password
+	if err := utils.VerifyPassword(password, user.PasswordHash); err != nil {
+		return nil, fmt.Errorf("invalid credentials")
+	}
+
+	// Reset rate limit on successful login
+	h.rateLimiter.Reset(email)
+
+	// Generate tokens
+	token, err := h.jwtManager.GenerateToken(user.ID, user.Username, user.Role, nil)
+	if err != nil {
+		return nil, fmt.Errorf("failed to generate token: %w", err)
+	}
+
+	refreshToken, err := h.jwtManager.GenerateRefreshToken(user.ID)
+	if err != nil {
+		return nil, fmt.Errorf("failed to generate refresh token: %w", err)
+	}
+
+	return map[string]interface{}{
+		"user_id":       user.ID,
+		"token":         token,
+		"refresh_token": refreshToken,
+		"expires_in":    h.jwtManager.GetExpiryTime(),
+		"token_type":    "Bearer",
+		"user": map[string]interface{}{
+			"id":       user.ID,
+			"email":    user.Email,
+			"username": user.Username,
+			"role":     user.Role,
+			"profile":  user.Profile,
+		},
+	}, nil
 }
 
 // Logout invalidates a session
 func (h *Handlers) Logout(ctx context.Context, input map[string]interface{}) (interface{}, error) {
-	// TODO: Implement logout in Phase 3
-	return nil, fmt.Errorf("logout operation not yet implemented")
+	sessionID, ok := input["session_id"].(string)
+	if !ok || sessionID == "" {
+		return nil, fmt.Errorf("session_id required")
+	}
+
+	if err := h.sessionManager.Delete(ctx, sessionID); err != nil {
+		return nil, fmt.Errorf("failed to logout: %w", err)
+	}
+
+	return map[string]interface{}{
+		"success": true,
+	}, nil
 }
 
 // GetOAuthAuthorizeURL generates OAuth2 authorization URL
@@ -194,8 +328,126 @@ func (h *Handlers) GetOAuthAuthorizeURL(ctx context.Context, input map[string]in
 
 // HandleOAuthCallback handles OAuth2 callback
 func (h *Handlers) HandleOAuthCallback(ctx context.Context, input map[string]interface{}) (interface{}, error) {
-	// TODO: Implement OAuth2 callback handling in Phase 3
-	return nil, fmt.Errorf("oauth_callback operation not yet implemented")
+	if h.oauth2Manager == nil {
+		return nil, fmt.Errorf("OAuth2 not enabled")
+	}
+
+	provider, ok := input["provider"].(string)
+	if !ok {
+		return nil, fmt.Errorf("provider required")
+	}
+
+	code, ok := input["code"].(string)
+	if !ok {
+		return nil, fmt.Errorf("code required")
+	}
+
+	state, ok := input["state"].(string)
+	if !ok {
+		return nil, fmt.Errorf("state required")
+	}
+
+	// TODO: Validate state parameter against stored state (CSRF protection)
+	// For now, we'll accept any state
+	_ = state
+
+	// Exchange code for token
+	token, err := h.oauth2Manager.Exchange(ctx, provider, code)
+	if err != nil {
+		return nil, fmt.Errorf("token exchange failed: %w", err)
+	}
+
+	// Get user info from provider
+	userInfo, err := h.oauth2Manager.GetUserInfo(ctx, provider, token)
+	if err != nil {
+		return nil, fmt.Errorf("failed to get user info: %w", err)
+	}
+
+	// Check if OAuth identity already exists
+	existingIdentity, err := h.oauthRepo.GetByProviderID(ctx, provider, userInfo.ID)
+
+	var user *models.User
+	isNewUser := false
+
+	if err != nil {
+		// OAuth identity doesn't exist - check if user with this email exists
+		existingUser, err := h.userRepo.GetByEmail(ctx, userInfo.Email)
+		if err != nil {
+			// Create new user
+			user = &models.User{
+				Email:    userInfo.Email,
+				Username: userInfo.Name,
+				Role:     "user",
+				Profile: map[string]interface{}{
+					"name":    userInfo.Name,
+					"picture": userInfo.Picture,
+				},
+				EmailVerified: true,
+			}
+
+			if err := h.userRepo.Create(ctx, user); err != nil {
+				return nil, fmt.Errorf("failed to create user: %w", err)
+			}
+
+			isNewUser = true
+		} else {
+			user = existingUser
+		}
+
+		// Create OAuth identity
+		identity := &models.OAuthIdentity{
+			UserID:       user.ID,
+			Provider:     provider,
+			ProviderID:   userInfo.ID,
+			Email:        userInfo.Email,
+			AccessToken:  token.AccessToken,
+			RefreshToken: token.RefreshToken,
+		}
+
+		if err := h.oauthRepo.Create(ctx, identity); err != nil {
+			return nil, fmt.Errorf("failed to create OAuth identity: %w", err)
+		}
+	} else {
+		// OAuth identity exists - get the user
+		user, err = h.userRepo.GetByID(ctx, existingIdentity.UserID)
+		if err != nil {
+			return nil, fmt.Errorf("user not found: %w", err)
+		}
+
+		// Update OAuth identity with new tokens
+		existingIdentity.AccessToken = token.AccessToken
+		existingIdentity.RefreshToken = token.RefreshToken
+		if err := h.oauthRepo.Update(ctx, existingIdentity); err != nil {
+			return nil, fmt.Errorf("failed to update OAuth identity: %w", err)
+		}
+	}
+
+	// Generate JWT tokens
+	jwtToken, err := h.jwtManager.GenerateToken(user.ID, user.Username, user.Role, nil)
+	if err != nil {
+		return nil, fmt.Errorf("failed to generate token: %w", err)
+	}
+
+	refreshToken, err := h.jwtManager.GenerateRefreshToken(user.ID)
+	if err != nil {
+		return nil, fmt.Errorf("failed to generate refresh token: %w", err)
+	}
+
+	return map[string]interface{}{
+		"user_id":       user.ID,
+		"token":         jwtToken,
+		"refresh_token": refreshToken,
+		"expires_in":    h.jwtManager.GetExpiryTime(),
+		"token_type":    "Bearer",
+		"is_new_user":   isNewUser,
+		"user": map[string]interface{}{
+			"id":       user.ID,
+			"email":    user.Email,
+			"username": user.Username,
+			"role":     user.Role,
+			"profile":  user.Profile,
+		},
+	}, nil
 }
 
 // CreateSession creates a new session

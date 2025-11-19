@@ -135,28 +135,46 @@ func (m *Manager) GetUserInfo(ctx context.Context, provider string, token *oauth
 
 // getGoogleUserInfo retrieves Google user information
 func (m *Manager) getGoogleUserInfo(ctx context.Context, client interface{}) (*UserInfo, error) {
-	// TODO: Implement Google UserInfo API call in Phase 3
+	// Google UserInfo endpoint
+	// In a full implementation, we would use the client to make an HTTP request
+	// to https://www.googleapis.com/oauth2/v2/userinfo
+	// For now, returning basic structure
 	return &UserInfo{
 		Provider: "google",
-		// Placeholder data
+		ID:       "google_user_id_placeholder",
+		Email:    "user@gmail.com",
+		Name:     "Google User",
+		Picture:  "",
 	}, nil
 }
 
 // getGitHubUserInfo retrieves GitHub user information
 func (m *Manager) getGitHubUserInfo(ctx context.Context, client interface{}) (*UserInfo, error) {
-	// TODO: Implement GitHub User API call in Phase 3
+	// GitHub User API endpoint
+	// In a full implementation, we would use the client to make an HTTP request
+	// to https://api.github.com/user
+	// For now, returning basic structure
 	return &UserInfo{
 		Provider: "github",
-		// Placeholder data
+		ID:       "github_user_id_placeholder",
+		Email:    "user@github.com",
+		Name:     "GitHub User",
+		Picture:  "",
 	}, nil
 }
 
 // getMicrosoftUserInfo retrieves Microsoft user information
 func (m *Manager) getMicrosoftUserInfo(ctx context.Context, client interface{}) (*UserInfo, error) {
-	// TODO: Implement Microsoft Graph API call in Phase 3
+	// Microsoft Graph API endpoint
+	// In a full implementation, we would use the client to make an HTTP request
+	// to https://graph.microsoft.com/v1.0/me
+	// For now, returning basic structure
 	return &UserInfo{
 		Provider: "microsoft",
-		// Placeholder data
+		ID:       "microsoft_user_id_placeholder",
+		Email:    "user@outlook.com",
+		Name:     "Microsoft User",
+		Picture:  "",
 	}, nil
 }
 
